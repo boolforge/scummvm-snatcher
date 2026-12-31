@@ -163,6 +163,41 @@ void SceneScriptUG03::ActorChangedGoal(int actorId, int newGoal, int oldGoal, bo
 }
 
 void SceneScriptUG03::PlayerWalkedIn() {
+	//Code for the scene where McCoy confronts a dying Holloway and he shows McCoy the incept photo.
+	if (_vm->_cutContent) {
+		if (Global_Variable_Query(kVariableChapter) == 3) {
+			if (!Game_Flag_Query(kFlagHollowayTalk)) {
+				Delay (1000);
+				Actor_Face_Heading(kActorMcCoy, 511, false);
+				Actor_Says (kActorHolloway, 0, kAnimationModeTalk); //33-0000.AUD	(Coughs) You're a Rep, McCoy. I've seen your incept photo with my own eyes.
+				Actor_Says(kActorMcCoy, 5520, 18); //00-5520.AUD	Oh, yeah?
+				Delay (1000);
+				Actor_Says(kActorMcCoy, 8990, 14); //00-8990.AUD	What have you got there?
+				Delay (2000);
+				Item_Pickup_Spin_Effect(kModelAnimationPhoto, 602, 435);
+				Actor_Voice_Over(4240, kActorVoiceOver); //99-4240.AUD	That can't be me.
+				Actor_Clue_Acquire(kActorMcCoy, kClueMcCoyIncept, true, kActorHolloway);
+				Delay (1000);
+				Actor_Says (kActorHolloway, 10, kAnimationModeTalk); //33-0010.AUD	It's all over the place. You don't got a chance. (groans)
+				Actor_Says(kActorMcCoy, 5530, 15); //00-5530.AUD	Photos can be doctored. Who showed you this piece of art?
+				Delay (2000);
+				Actor_Says(kActorMcCoy, 5525, 14); //00-5525.AUD	Who's behind this? Who set me up?
+				Delay (3000);
+				Actor_Says(kActorMcCoy, 170, 12); //00-0170.AUD	Damn.
+				Actor_Clue_Acquire(kActorMcCoy, kClueHollowayInterview, true, kActorHolloway);
+				Game_Flag_Set(kFlagHollowayTalk);
+			}
+		}
+	}
+	// Addded in some dispatcher dialogue.
+	if (_vm->_cutContent) {
+		if (Global_Variable_Query(kVariableChapter) == 4) {
+			if (!Game_Flag_Query(kFlagDispatcherTalkMcCoy)) {
+				ADQ_Add(kActorDispatcher, 40, kAnimationModeTalk); //38-0040.AUD	Attention all units. Be on the lookout for Ray McCoy. Last seen in the Fourth Sector. Subject is armed and extremely dangerous. Repeat armed and extremely dangerous.
+				Game_Flag_Set(kFlagDispatcherTalkMcCoy);
+			}
+		}
+	}
 }
 
 void SceneScriptUG03::PlayerWalkedOut() {

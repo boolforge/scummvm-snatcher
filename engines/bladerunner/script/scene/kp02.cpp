@@ -112,7 +112,6 @@ bool SceneScriptKP02::ClickedOnExit(int exitId) {
 				Actor_Set_Goal_Number(kActorFreeSlotA, kGoalFreeSlotAAct5Default);
 				Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
 				Ambient_Sounds_Remove_All_Looping_Sounds(1u);
-				Game_Flag_Set(kFlagKP02toKP01);
 				Set_Enter(kSetKP01, kSceneKP01);
 			} else {
 				Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
@@ -140,6 +139,10 @@ void SceneScriptKP02::PlayerWalkedIn() {
 	if (Game_Flag_Query(kFlagKP01toKP02)) {
 		Loop_Actor_Walk_To_XYZ(kActorMcCoy, -884.0f, -615.49f, 3035.0f, 0, false, false, false);
 		Game_Flag_Reset(kFlagKP01toKP02);
+	}
+
+	if (_vm->_cutContent) {
+		Player_Set_Combat_Mode(true);
 	}
 
 	if (Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)

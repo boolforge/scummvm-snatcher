@@ -98,12 +98,28 @@ bool SceneScriptUG05::ClickedOnActor(int actorId) {
 		 &&  Game_Flag_Query(kFlagHF07Hole)
 		 && !Game_Flag_Query(kFlagUG05TalkToPolice)
 		) {
-			Actor_Says(kActorOfficerGrayford, 220, -1);
-			Actor_Says(kActorMcCoy, 5540, 14);
-			Actor_Says(kActorOfficerGrayford, 230, -1);
-			Actor_Says(kActorMcCoy, 5545, 17);
-			Actor_Says(kActorOfficerGrayford, 240, -1);
-			Actor_Says(kActorMcCoy, 5550, 3);
+			if (_vm->_cutContent) {
+				if (!Game_Flag_Query(kFlagMcCoyIsInnocent)) {
+					Actor_Says(kActorOfficerGrayford, 220, -1); //24-0220.AUD	You're gonna pay, skin-job. You're going down.
+				}
+				Actor_Says(kActorMcCoy, 5540, 14); //00-5540.AUD	Your friends will be coming soon. You'll live.
+				Actor_Says(kActorOfficerGrayford, 230, -1); //24-0230.AUD	What do you care?
+				if (Player_Query_Agenda() != kPlayerAgendaSurly
+				&& Player_Query_Agenda() != kPlayerAgendaErratic) {
+					Actor_Says(kActorMcCoy, 5545, 17); //00-5545.AUD	I feel sorry for you. Who knows? Maybe I'm not a Rep after all.
+					if (!Game_Flag_Query(kFlagMcCoyIsInnocent)) {
+						Actor_Says(kActorOfficerGrayford, 240, -1);
+						Actor_Says(kActorMcCoy, 5550, 3); //00-5550.AUD	They gotta find me first.
+					}
+				}
+			} else {
+				Actor_Says(kActorOfficerGrayford, 220, -1); //24-0220.AUD	You're gonna pay, skin-job. You're going down.
+				Actor_Says(kActorMcCoy, 5540, 14);
+				Actor_Says(kActorOfficerGrayford, 230, -1); //24-0230.AUD	What do you care?
+				Actor_Says(kActorMcCoy, 5545, 17);
+				Actor_Says(kActorOfficerGrayford, 240, -1);
+				Actor_Says(kActorMcCoy, 5550, 3);
+			}
 			Game_Flag_Set(kFlagUG05TalkToPolice);
 			return false;
 		}
@@ -188,11 +204,37 @@ void SceneScriptUG05::PlayerWalkedIn() {
 	if (Game_Flag_Query(kFlagHF05PoliceArrived)) {
 		if (Game_Flag_Query(kFlagHF07Hole)) {
 			Music_Stop(2u);
-
-			Actor_Put_In_Set(kActorOfficerGrayford, kSetUG05);
-			Actor_Set_At_XYZ(kActorOfficerGrayford, 4.22f, -1.37f, -925.0f, 750);
-			Actor_Set_Goal_Number(kActorOfficerGrayford, kGoalOfficerGrayfordDead);
-			Actor_Retired_Here(kActorOfficerGrayford, 70, 36, true, -1);
+			if (_vm->_cutContent) {
+				Music_Play(kMusicBRBlues, 52, 0, 3, -1, kMusicLoopPlayOnceRandomStart, 0);
+			}
+			if (_vm->_cutContent) {
+				if (Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsDektora) {
+					if (Game_Flag_Query(kFlagDektoraIsReplicant)
+					|| !Game_Flag_Query(kFlagMcCoyIsInnocent)
+					|| Game_Flag_Query(kFlagMcCoyRetiredHuman)
+					|| Actor_Query_Friendliness_To_Other(kActorCrazylegs, kActorMcCoy) < 50) {
+						Actor_Put_In_Set(kActorOfficerGrayford, kSetUG05);
+						Actor_Set_At_XYZ(kActorOfficerGrayford, 4.22f, -1.37f, -925.0f, 750);
+						Actor_Set_Goal_Number(kActorOfficerGrayford, kGoalOfficerGrayfordDead);
+						Actor_Retired_Here(kActorOfficerGrayford, 70, 36, true, -1);
+					}
+				} else if (Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsLucy) {
+					if (Game_Flag_Query(kFlagLucyIsReplicant)
+					|| !Game_Flag_Query(kFlagMcCoyIsInnocent)
+					|| Game_Flag_Query(kFlagMcCoyRetiredHuman)
+					|| Actor_Query_Friendliness_To_Other(kActorCrazylegs, kActorMcCoy) < 50) {
+						Actor_Put_In_Set(kActorOfficerGrayford, kSetUG05);
+						Actor_Set_At_XYZ(kActorOfficerGrayford, 4.22f, -1.37f, -925.0f, 750);
+						Actor_Set_Goal_Number(kActorOfficerGrayford, kGoalOfficerGrayfordDead);
+						Actor_Retired_Here(kActorOfficerGrayford, 70, 36, true, -1);
+					}
+				}
+			} else {
+				Actor_Put_In_Set(kActorOfficerGrayford, kSetUG05);
+				Actor_Set_At_XYZ(kActorOfficerGrayford, 4.22f, -1.37f, -925.0f, 750);
+				Actor_Set_Goal_Number(kActorOfficerGrayford, kGoalOfficerGrayfordDead);
+				Actor_Retired_Here(kActorOfficerGrayford, 70, 36, true, -1);
+			}
 
 			int affectionTowardsActor = getAffectionTowardsActor();
 			if (affectionTowardsActor == kActorDektora) {
@@ -205,16 +247,54 @@ void SceneScriptUG05::PlayerWalkedIn() {
 				Actor_Force_Stop_Walking(kActorLucy);
 			}
 		} else {
-			if (!Actor_Query_In_Set(kActorOfficerLeary, kSetUG05)) {
-				Actor_Put_In_Set(kActorOfficerLeary, kSetUG05);
-				Actor_Set_At_XYZ(kActorOfficerLeary, 0.0f, -1.37f, -1400.0f, 768);
-			}
+			if (_vm->_cutContent) {
+				if (Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsDektora) {
+					if (Game_Flag_Query(kFlagDektoraIsReplicant)
+					|| !Game_Flag_Query(kFlagMcCoyIsInnocent)
+					|| Game_Flag_Query(kFlagMcCoyRetiredHuman)
+					|| Actor_Query_Friendliness_To_Other(kActorCrazylegs, kActorMcCoy) < 50) {
+						if (!Actor_Query_In_Set(kActorOfficerLeary, kSetUG05)) {
+							Actor_Put_In_Set(kActorOfficerLeary, kSetUG05);
+							Actor_Set_At_XYZ(kActorOfficerLeary, 0.0f, -1.37f, -1400.0f, 768);
+						}
 
-			if (!Actor_Query_In_Set(kActorOfficerGrayford, kSetUG05)) {
-				ADQ_Flush();
-				ADQ_Add(kActorOfficerGrayford, 280, kAnimationModeTalk);
-				Actor_Put_In_Set(kActorOfficerGrayford, kSetUG05);
-				Actor_Set_At_XYZ(kActorOfficerGrayford, -16.0f, -1.37f, -960.0f, 768);
+						if (!Actor_Query_In_Set(kActorOfficerGrayford, kSetUG05)) {
+							ADQ_Flush();
+							ADQ_Add(kActorOfficerGrayford, 280, kAnimationModeTalk);
+							Actor_Put_In_Set(kActorOfficerGrayford, kSetUG05);
+							Actor_Set_At_XYZ(kActorOfficerGrayford, -16.0f, -1.37f, -960.0f, 768);
+						}
+					}
+				} else if (Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsLucy) {
+					if (Game_Flag_Query(kFlagLucyIsReplicant)
+					|| !Game_Flag_Query(kFlagMcCoyIsInnocent)
+					|| Game_Flag_Query(kFlagMcCoyRetiredHuman)
+					|| Actor_Query_Friendliness_To_Other(kActorCrazylegs, kActorMcCoy) < 50) {
+						if (!Actor_Query_In_Set(kActorOfficerLeary, kSetUG05)) {
+							Actor_Put_In_Set(kActorOfficerLeary, kSetUG05);
+							Actor_Set_At_XYZ(kActorOfficerLeary, 0.0f, -1.37f, -1400.0f, 768);
+						}
+
+						if (!Actor_Query_In_Set(kActorOfficerGrayford, kSetUG05)) {
+							ADQ_Flush();
+							ADQ_Add(kActorOfficerGrayford, 280, kAnimationModeTalk);
+							Actor_Put_In_Set(kActorOfficerGrayford, kSetUG05);
+							Actor_Set_At_XYZ(kActorOfficerGrayford, -16.0f, -1.37f, -960.0f, 768);
+						}
+					}
+				}
+			} else {
+				if (!Actor_Query_In_Set(kActorOfficerLeary, kSetUG05)) {
+					Actor_Put_In_Set(kActorOfficerLeary, kSetUG05);
+					Actor_Set_At_XYZ(kActorOfficerLeary, 0.0f, -1.37f, -1400.0f, 768);
+				}
+
+				if (!Actor_Query_In_Set(kActorOfficerGrayford, kSetUG05)) {
+					ADQ_Flush();
+					ADQ_Add(kActorOfficerGrayford, 280, kAnimationModeTalk);
+					Actor_Put_In_Set(kActorOfficerGrayford, kSetUG05);
+					Actor_Set_At_XYZ(kActorOfficerGrayford, -16.0f, -1.37f, -960.0f, 768);
+				}
 			}
 		}
 	}
@@ -265,15 +345,70 @@ void SceneScriptUG05::endGame() {
 		Actor_Says(kActorMcCoy, 5535, 13);
 		if (affectionTowardsActor == kActorDektora) {
 			Actor_Says(kActorDektora, 1110, 15);
+			if (_vm->_cutContent) {
+				Actor_Says(kActorDektora, 1120, 15); //03-1120.AUD	And this time the memories we create will be our own.
+			}
 		} else {
 			Actor_Says(kActorLucy, 670, 17);
+			if (_vm->_cutContent) {
+				Actor_Says(kActorLucy, 930, 17); //06-0930.AUD	And this time the memories we create will be our own.
+			}
+		}
+		if (_vm->_cutContent) {
+			if (Actor_Query_Goal_Number(kActorMaggie) < kGoalMaggieDead) {
+				Actor_Put_In_Set(kActorMaggie, kSetUG05);
+				Actor_Set_At_XYZ(kActorMaggie, 4.0f, -11.67f, -4.0f, 0);
+				Delay(1000);
+				Actor_Face_Actor(kActorMcCoy, kActorMaggie, true);
+				Actor_Face_Actor(kActorMaggie, kActorMcCoy, true);
+				if (Actor_Query_Is_In_Current_Set(kActorDektora)) {
+					Actor_Face_Actor(kActorDektora, kActorMaggie, true);
+				} else if (Actor_Query_Is_In_Current_Set(kActorLucy)) {
+					Actor_Face_Actor(kActorLucy, kActorMaggie, true);
+				}
+				Actor_Change_Animation_Mode(kActorMaggie, 56);
+				Sound_Play(kSfxDOGBARK1,  40, 0, 0, 50);
+				Delay(2000);
+				Actor_Says(kActorMcCoy, 2225, kAnimationModeTalk); //00-2225.AUD	Maggie! Come here girl. Come on!
+				Loop_Actor_Walk_To_XYZ(kActorMaggie, -72.79f, -13.03f, -793.48f, 0, true, false, false);
+				Actor_Face_Actor(kActorMcCoy, kActorMaggie, true);
+				Actor_Face_Actor(kActorMaggie, kActorMcCoy, true);
+				if (Actor_Query_Is_In_Current_Set(kActorDektora)) {
+					Actor_Face_Actor(kActorDektora, kActorMaggie, true);
+				} else if (Actor_Query_Is_In_Current_Set(kActorLucy)) {
+					Actor_Face_Actor(kActorLucy, kActorMaggie, true);
+				}
+				Actor_Says(kActorMcCoy, 2435, kAnimationModeTalk); //00-2435.AUD	Good doggy.
+				Delay(2000);
+			}
 		}
 	}
-
+	if (_vm->_cutContent) {
+		Music_Stop(2u);
+	}
 	Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
 	Ambient_Sounds_Remove_All_Looping_Sounds(1u);
-
-	if (affectionTowardsActor == kActorLucy) {
+	if (_vm->_cutContent) {
+		if (affectionTowardsActor == kActorLucy) {
+			if (!Game_Flag_Query(kFlagLucyIsReplicant)) {
+				Outtake_Play(kOuttakeEnd1A, false, -1);
+			} else if (Global_Variable_Query(kVariableDNAEvidence) > 5) {
+				Outtake_Play(kOuttakeEnd1B, false, -1);
+			} else {
+				Outtake_Play(kOuttakeEnd1C, false, -1);
+			}
+		} else if (affectionTowardsActor == kActorDektora) {
+			if (!Game_Flag_Query(kFlagDektoraIsReplicant)) {
+				Outtake_Play(kOuttakeEnd1D, false, -1);
+			} else if (Global_Variable_Query(kVariableDNAEvidence) > 5) {
+				Outtake_Play(kOuttakeEnd1E, false, -1);
+			} else {
+				Outtake_Play(kOuttakeEnd1F, false, -1);
+			}
+		} else {
+			Outtake_Play(kOuttakeEnd3, false, -1);
+		}
+	} else if (affectionTowardsActor == kActorLucy) {
 		if (!Game_Flag_Query(kFlagLucyIsReplicant)) {
 			Outtake_Play(kOuttakeEnd1A, false, -1);
 		} else if (Global_Variable_Query(kVariableDNAEvidence) > 3) {
@@ -292,7 +427,9 @@ void SceneScriptUG05::endGame() {
 	} else {
 		Outtake_Play(kOuttakeEnd3, false, -1);
 	}
-	Outtake_Play(kOuttakeEnd2, false, -1);
+	if (!_vm->_cutContent) {
+		Outtake_Play(kOuttakeEnd2, false, -1);
+	}
 
 	Game_Over();
 }

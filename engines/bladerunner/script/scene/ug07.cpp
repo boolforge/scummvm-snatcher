@@ -115,10 +115,74 @@ bool SceneScriptUG07::ClickedOnExit(int exitId) {
 	}
 
 	if (exitId == 2) {
-		if (!Game_Flag_Query(kFlagMcCoyRetiredHuman)
-		 &&  Game_Flag_Query(kFlagUG18GuzzaScene)
-		 &&  Global_Variable_Query(kVariableChapter) == 4
-		 && !Game_Flag_Query(kFlagUG07ClovisCaughtMcCoy)
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagUG18GuzzaScene)
+			&&  Global_Variable_Query(kVariableChapter) == 4
+			&& !Game_Flag_Query(kFlagUG07ClovisCaughtMcCoy)) {
+				if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) < 51
+				|| Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+					if (!Loop_Actor_Walk_To_XYZ(kActorMcCoy, 49.0f, -12.21f, -130.0f, 0, true, false, false)) {
+						Game_Flag_Set(kFlagUG07ClovisCaughtMcCoy);
+						Music_Play(kMusicBeating1, 71, 0, 0, -1, kMusicLoopPlayOnce, 2);
+						Actor_Put_In_Set(kActorClovis, kSetUG07);
+						Actor_Set_At_XYZ(kActorClovis, 118.02f, -12.21f, -154.0f, 768);
+						Player_Set_Combat_Mode(true);
+						Actor_Face_Actor(kActorMcCoy, kActorClovis, true);
+						Loop_Actor_Walk_To_XYZ(kActorClovis, 98.02f, -12.21f, -154.0f, 0, false, false, false);
+						Actor_Face_Actor(kActorClovis, kActorMcCoy, true);
+						Actor_Set_Goal_Number(kActorMcCoy, kGoalMcCoyUG07Caught);
+						Actor_Face_Heading(kActorMcCoy, 0, true);
+						Delay(1500);
+						Actor_Says_With_Pause(kActorClovis, 550, 1.0f, 3);
+						if (Actor_Clue_Query(kActorClovis, kClueMcCoyRetiredDektora)) {
+							Actor_Says(kActorClovis, 560, 3);
+							Actor_Set_Goal_Number(kActorMcCoy, kGoalMcCoyUG07BrokenFinger);
+							Sound_Play(kSfxBRKFNGR1, 100, 0, 0, 50);
+							Delay(2000);
+						}
+						if (Actor_Clue_Query(kActorClovis, kClueMcCoyRetiredLucy)) {
+							Actor_Says(kActorClovis, 570, 3);
+							Actor_Set_Goal_Number(kActorMcCoy, kGoalMcCoyUG07BrokenFinger);
+							Sound_Play(kSfxBRKFNGR1, 100, 0, 0, 50);
+							Delay(2000);
+						}
+						// Added in a line.
+						Actor_Says(kActorClovis, 580, 0); //05-0580.AUD	And now it's time to end this game.
+						if (!Game_Flag_Query(kFlagGuzzaSaved)) {
+							Actor_Clue_Acquire(kActorMcCoy, kClueSadiksGun, true, kActorClovis);
+							Actor_Clue_Acquire(kActorMcCoy, kClueClovisOrdersMcCoysDeath, true, kActorClovis);
+						}
+						Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, -10);
+						Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+						Actor_Set_Goal_Number(kActorMcCoy, kGoalMcCoyUG07Released);
+						Delay(1000);
+						Actor_Set_Goal_Number(kActorClovis, kGoalClovisUG07ChaseMcCoy);
+					}
+				} else {
+					if (!Loop_Actor_Walk_To_XYZ(kActorMcCoy, -10.0f, -21.47f, -58.0f, 0, true, false, false)
+					&& Actor_Query_Goal_Number(kActorClovis) != kGoalClovisUG07KillMcCoy
+					) {
+						Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
+						Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+						Game_Flag_Set(kFlagUG07toUG10);
+						Set_Enter(kSetUG10, kSceneUG10);
+					}
+				}
+			} else {
+				if (!Loop_Actor_Walk_To_XYZ(kActorMcCoy, -10.0f, -21.47f, -58.0f, 0, true, false, false)
+				&& Actor_Query_Goal_Number(kActorClovis) != kGoalClovisUG07KillMcCoy
+				) {
+					Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
+					Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+					Game_Flag_Set(kFlagUG07toUG10);
+					Set_Enter(kSetUG10, kSceneUG10);
+					return true;
+				}
+			}
+		} else if (!Game_Flag_Query(kFlagMcCoyRetiredHuman)
+		&&  Game_Flag_Query(kFlagUG18GuzzaScene)
+		&&  Global_Variable_Query(kVariableChapter) == 4
+		&& !Game_Flag_Query(kFlagUG07ClovisCaughtMcCoy)
 		) {
 			if (!Loop_Actor_Walk_To_XYZ(kActorMcCoy, 49.0f, -12.21f, -130.0f, 0, true, false, false)) {
 				Game_Flag_Set(kFlagUG07ClovisCaughtMcCoy);
@@ -150,7 +214,7 @@ bool SceneScriptUG07::ClickedOnExit(int exitId) {
 			}
 		} else {
 			if (!Loop_Actor_Walk_To_XYZ(kActorMcCoy, -10.0f, -21.47f, -58.0f, 0, true, false, false)
-			 && Actor_Query_Goal_Number(kActorClovis) != kGoalClovisUG07KillMcCoy
+			&& Actor_Query_Goal_Number(kActorClovis) != kGoalClovisUG07KillMcCoy
 			) {
 				Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
 				Ambient_Sounds_Remove_All_Looping_Sounds(1u);
@@ -179,6 +243,28 @@ void SceneScriptUG07::PlayerWalkedIn() {
 	) {
 		Actor_Set_Goal_Number(kActorOfficerLeary, kGoalOfficerLearyBlockingUG07);
 		Actor_Set_Goal_Number(kActorOfficerGrayford, kGoalOfficerGrayfordBlockingUG07);
+	}
+
+	if (_vm->_cutContent) {
+		if (!Game_Flag_Query(kFlagIzoTalkAct4)
+		&& Game_Flag_Query(kFlagUG07Empty)
+		&& Game_Flag_Query(kFlagIzoFled)
+		&& !Game_Flag_Query(kFlagIzoArrested)
+		&& !Game_Flag_Query(kFlagMcCoyShotIzo)
+		&& !Actor_Clue_Query(kActorMcCoy, kClueCrystalRetiredIzo)) {
+			Actor_Put_In_Set(kActorIzo, kSetUG07);
+			Actor_Set_At_XYZ(kActorIzo, -40.15f, -21.26f, -570.55f, 0);
+			Actor_Face_Actor(kActorMcCoy, kActorIzo, true);
+			Loop_Actor_Walk_To_XYZ(kActorIzo, -94.0f, -12.21f, -710.0f, 0, true, false, false);
+			Actor_Put_In_Set(kActorIzo, kSetUG09);
+			Actor_Says(kActorMcCoy, 8910, 11); //00-8910.AUD	Hey you.
+			Player_Loses_Control();
+			Loop_Actor_Walk_To_XYZ(kActorMcCoy, -94.0f, -12.21f, -710.0f, 0, true, true, false);
+			Player_Gains_Control();
+			Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
+			Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+			Set_Enter(kSetUG09, kSceneUG09);
+		}
 	}
 
 	if (Game_Flag_Query(kFlagUG08toUG07)) {
