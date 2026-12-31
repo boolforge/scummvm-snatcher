@@ -58,6 +58,11 @@ ifeq ($(ENABLE_TWINE), STATIC_PLUGIN)
 	TEST_LIBS += engines/twine/libtwine.a
 endif
 
+ifeq ($(ENABLE_BLADERUNNER), STATIC_PLUGIN)
+	TESTS += $(srcdir)/test/engines/bladerunner/*.h
+	TEST_LIBS += engines/bladerunner/libbladerunner.a
+endif
+
 #
 TEST_FLAGS   := --runner=StdioPrinter --no-std --no-eh
 TEST_CFLAGS  := $(CFLAGS) -I$(srcdir)/test/cxxtest
