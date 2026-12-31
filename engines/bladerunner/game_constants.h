@@ -409,7 +409,11 @@ enum Suspects {
 	kSuspectGordo           = 5,
 	kSuspectIzo             = 6,
 	kSuspectMcCoy           = 7,
-	kSuspectGuzza           = 8
+	kSuspectGuzza           =  8,
+	// GAMEINFO.DAT allocates 12 suspect slots (0..11), providing 3 spare slots for restored suspects
+	kSuspectCrazylegs       =  9,
+	kSuspectGrigorian       = 10,
+	kSuspectEarlyQ          = 11
 };
 
 enum Crimes {
@@ -525,13 +529,13 @@ enum Flags {
 	kFlagCT09toCT08                           =  84, // is never checked
 	kFlagCT10toCT09                           =  85,
 	kFlagCT11toCT12                           =  86,
-	// 87 is never used
+	kFlagRunciterTested                       =  87, // Restored content (original: 87 unused)
 	kFlagCT12toCT01                           =  88,
 	kFlagCT12toCT03                           =  89,
 	kFlagCT12toCT05                           =  90,
 	kFlagCT12toCT11                           =  91,
-	// 92 is never used
-	// 93 is never used
+	kFlagCT12Visited                          =  92, // Restored content (original: 92 unused)
+	kFlagLearyChecksCar                       =  93, // Restored content (original: 93 unused)
 	kFlagCT05WarehouseOpen                    =  94,
 	kFlagTB05toTB02                           =  95,
 	kFlagTB02toTB05                           =  96, // is never checked
@@ -560,9 +564,10 @@ enum Flags {
 	kFlagUG01toRC03                           = 119,
 	kFlagRC03toRC04                           = 120, // is never checked
 	kFlagRC04toRC03                           = 121,
-	// 122 is never used
+	kFlagSlugTalk                             = 122, // Restored content (original: 122 unused)
 	kFlagCT01toCT12                           = 123,
 	// 122 is never used
+	kFlagGuzzaInformed                        = 124, // Restored content (original: 124 unused)
 	kFlagMcCoyHasShellCasings                 = 125,
 	kFlagMcCoyHasOfficersStatement            = 126,
 	kFlagMcCoyHasPaintTransfer                = 127,
@@ -578,10 +583,10 @@ enum Flags {
 	kFlagCT04HomelessTalk                     = 137,
 	kFlagPS07KleinInsulted                    = 138,
 	kFlagMcCoyTalkedToBulletBobAboutHasan     = 139, // Re-purposed. Original: 139 is never used
-	// 140 is never used
+	kFlagCT01Visit                            = 140, // Restored content (original: 140 unused)
 	kFlagRC51Available                        = 141,
 	kFlagNotUsed142                           = 142, // is never checked
-	// 143 is never used
+	kFlagBB05Visited                          = 143, // Restored content (original: 143 unused)
 	kFlagCT07toCT06                           = 144,
 	kFlagCT06ZubenPhoto                       = 145,
 	kFlagChapter1Ending                       = 146,
@@ -627,35 +632,35 @@ enum Flags {
 	kFlagRC01PoliceDone                       = 186,
 	kFlagRC02RunciterTalk1                    = 187,
 	kFlagMcCoyConfessedKillingHomelessInCT04  = 188, // Original: 188 is never used
-	// 189 is never used
+	kFlagGuzzaIsStupid                        = 189, // Restored content (original: 189 unused)
 	kFlagRC02ShellCasingsTaken                = 190,
-	// 191 is never used
+	kFlagEarlyQTalkLucy                       = 191, // Restored content (original: 191 unused)
 	kFlagCT01BoughtHowieLeeFood               = 192,
-	// 193 is never used
-	// 194 is never used
-	// 195 is never used
+	kFlagMcCoyHasVest                         = 193, // Restored content (original: 193 unused)
+	kFlagWallsUpset                           = 194, // Restored content (original: 194 unused)
+	kFlagElevatorLocked                       = 195, // Restored content (original: 195 unused)
 	kFlagKleinAnimation1                      = 196,
 	kFlagKleinAnimation2                      = 197,
 	kFlagKleinAnimation3                      = 198,
 	kFlagOfficerLearyTakingNotes              = 199,
-	// 200 is never used
-	// 201 is never used
-	// 202 is never used
-	// 203 is never used
+	kFlagBoughtFish                           = 200, // Restored content (original: 200 unused)
+	kFlagMcCoyShotIzo                         = 201, // Restored content (original: 201 unused)
+	kFlagMcCoyShotRunciter                    = 202, // Restored content (original: 202 unused)
+	kFlagIzoWarnedAboutCrystal                = 203, // Restored content (original: 203 unused)
 	kFlagPS15toPS05                           = 204,
-	// 205 is never used
+	kFlagIzoFled                              = 205, // Restored content (original: 205 unused)
 	kFlagSergeantWallsBuzzInRequest           = 206, // is never set
-	// 207 is never used
-	// 208 is never used
-	// 209 is never used
+	kFlagEisendullerExamined                  = 207, // Restored content (original: 207 unused)
+	kFlagIzoGotAway                           = 208, // Restored content (original: 208 unused)
+	kFlagAR01FishDealerTalkInsects            = 209, // Restored content (original: 209 unused)
 	kFlagCT02ZubenFled                        = 210,
 	kFlagPS09Entered                          = 211,
 	kFlagNotUsed212                           = 212, // is never checked
-	// 213 is never used
-	// 214 is never used
-	// 215 is never used
+	kFlagChewTalkGiveData                     = 213, // Restored content (original: 213 unused)
+	kFlagLucyMeetingAct4                      = 214, // Restored content (original: 214 unused)
+	kFlagNewDoll                              = 215, // Restored content (original: 215 unused)
 	kFlagBB09toBB10a                          = 216,
-	// 217 is never used
+	kFlagIzoPrepared                          = 217, // Restored content (original: 217 unused)
 	kFlagBB08toBB09                           = 218,
 	kFlagBB09toBB08                           = 219,
 	kFlagBB09toBB10b                          = 220,
@@ -671,19 +676,19 @@ enum Flags {
 	kFlagDR04toDR06                           = 230,
 	kFlagDR06toDR04                           = 231,
 	kFlagNotUsed232                           = 232,
-	// 233 is never used
+	kFlagMorajiAlive                          = 233, // Restored content (original: 233 unused)
 	kFlagCT02toCT01walk                       = 234,
-	// 235 is never used
+	kFlagGaffTalk                             = 235, // Restored content (original: 235 unused)
 	kFlagMcCoyAnimation1                      = 236,
-	// 237 is never used
-	// 238 is never used
+	kFlagBB08Visited                          = 237, // Restored content (original: 237 unused)
+	kFlagBellRung                             = 238, // Restored content (original: 238 unused)
 	kFlagHowieLeeAnimation1                   = 239,
-	// 240 is never used
-	// 241 is never used
-	// 242 is never used
-	// 243 is never used
-	// 244 is never used
-	// 245 is never used
+	kFlagCT11Visited                          = 240, // Restored content (original: 240 unused)
+	kFlagCT09DeskClerkTalk2                   = 241, // Restored content (original: 241 unused)
+	kFlagMcCoyShotRachael                     = 242, // Restored content (original: 242 unused)
+	kFlagNR01Visited                          = 243, // Restored content (original: 243 unused)
+	kFlagHanoiTalk                            = 244, // Restored content (original: 244 unused)
+	kFlagEarlyQTalkJewelry                    = 245, // Restored content (original: 245 unused)
 	kFlagWrongInvestigation                   = 246, // Re-purposed. Original: 246 is never used
 	kFlagArrivedFromSpinner1                  = 247,
 	kFlagSpinnerAtCT01                        = 248,
@@ -698,7 +703,7 @@ enum Flags {
 	kFlagMcCoyInHysteriaHall                  = 257,
 	kFlagMcCoyInBradburyBuilding              = 258,
 	kFlagMcCoyInUnderground                   = 259,
-	// 260 is never used
+	kFlagCrazylegsTalkWoman                   = 260, // Restored content (original: 260 unused)
 	kFlagMcCoyInTyrellBuilding                = 261,
 	kFlagBB01toBB02                           = 262,
 	kFlagBB02toBB01                           = 263,
@@ -713,11 +718,11 @@ enum Flags {
 	kFlagDR05BombExploded                     = 272,
 	kFlagArrivedFromSpinner2                  = 273,
 	kFlagDR05MorajiTalk                       = 274,
-	// 275 is never used
+	kFlagHollowayTalk                         = 275, // Restored content (original: 275 unused)
 	kFlagNotUsed276                           = 276, // is never set
-	// 277 is never used
+	kFlagDispatcherTalkMcCoy                  = 277, // Restored content (original: 277 unused)
 	kFlagDR06KeyboardChecked                  = 278,
-	// 279 is never used
+	kFlagTyrellGuardTalkMeeting               = 279, // Restored content (original: 279 unused)
 	kFlagDR06VidphoneChecked                  = 280,
 	kFlagBB03toBB02                           = 281,
 	kFlagBB02toBB03                           = 282, // is never checked
@@ -726,10 +731,10 @@ enum Flags {
 	kFlagBB03toBB05                           = 285, // is never checked
 	kFlagBB05toBB03                           = 286,
 	kFlagRC04Entered                          = 287,
-	// 288 is never used
+	kFlagCrazylegsTalkGrigorian               = 288, // Restored content (original: 288 unused)
 	kFlagRC04McCoyShotBob                     = 289,
 	kFlagRC04BobTalk1                         = 290,
-	// 291 is never used
+	kFlagMcCoyRetiredClovis                   = 291, // Restored content (original: 291 unused)
 	kFlagRC04BobTalk2                         = 292,
 	kFlagCT02PotTipped                        = 293,
 	kFlagCT12GaffSpinner                      = 294,
@@ -765,7 +770,7 @@ enum Flags {
 	kFlagUG01SteamOff                         = 324,
 	kFlagCT04BodyDumped                       = 325,
 	kFlagBB01Available                        = 326,
-	// 327 is never used
+	kFlagDektoraTalkAct4                      = 327, // Restored content (original: 327 unused)
 	kFlagAR01FishDealerTalk                   = 328,
 	kFlagAR02InsectDealerInterviewed          = 329,
 	kFlagAR02HassanTalk                       = 330,
@@ -809,17 +814,17 @@ enum Flags {
 	kFlagHF07Hole                             = 368,
 	kFlagHF05Hole                             = 369,
 	kFlagNotUsed370                           = 370, // is never checked
-	// 371 is never used
-	// 372 is never used
+	kFlagGordoTalkAct4                        = 371, // Restored content (original: 371 unused)
+	kFlagCrystalTalkAct4                      = 372, // Restored content (original: 372 unused)
 	kFlagKP02Available                        = 373,
 	kFlagAR02DektoraBoughtScorpions           = 374,
 	kFlagBB11SadikPunchedMcCoy                = 375,
-	// 376 is never used
+	kFlagIzoTalkAct4                          = 376, // Restored content (original: 376 unused)
 	kFlagHF01MurrayMiaIntro                   = 377,
 	kFlagDirectorsCut                         = 378, // Designer's Cut (KIA options) flag!
 	kFlagCT08toCT51                           = 379, // is never checked
 	kFlagCT51toCT08                           = 380,
-	// 381 is never used
+	kFlagLutherLanceTalkWork                  = 381, // Restored content (original: 381 unused)
 	kFlagHF01MurrayMiaTalk                    = 382,
 	kFlagNotUsed383                           = 383,
 	kFlagHC01toHC02                           = 384,
@@ -827,8 +832,8 @@ enum Flags {
 	kFlagHC01toHC03                           = 386, // is never checked
 	kFlagHC03toHC01                           = 387,
 	kFlagHC03TrapDoorOpen                     = 388,
-	// 389 is never used
-	// 390 is never used
+	kFlagUG09Visited                          = 389, // Restored content (original: 389 unused)
+	kFlagOfficerLearyBobMeeting               = 390, // Restored content (original: 390 unused)
 	kFlagBB09SadikRun                         = 391,
 	kFlagRC01McCoyAndOfficerLearyTalking      = 392,
 	kFlagBB06toBB51                           = 393, // is never checked
@@ -883,21 +888,21 @@ enum Flags {
 	kFlagNR07toNR06                           = 442,
 	kFlagGenericWalkerWaiting                 = 443,
 	kFlagIzoShot                              = 444,
-	// 445 is never used
-	// 446 is never used
+	kFlagMcCoyIsInnocent                      = 445, // Restored content (original: 445 unused)
+	kFlagUG18Visited                          = 446, // Restored content (original: 446 unused)
 	kFlagTB03toUG17                           = 447,
 	kFlagUG17toTB03                           = 448,
 	kFlagUG02WeaponsChecked                   = 449,
 	kFlagTB02ElevatorToTB05                   = 450,
 	kFlagTB05Entered                          = 451,
-	// 452 is never used
+	kFlagDragonflyEarringTaken                = 452, // Restored content (original: 452 unused)
 	kFlagTB02GuardTalk1                       = 453,
-	// 454 is never used
+	kFlagIzoWarned                            = 454, // Restored content (original: 454 unused)
 	kFlagTB02GuardTalk2                       = 455,
 	kFlagTB02SteeleTalk                       = 456,
 	kFlagTB02SteeleEnter                      = 457,
-	// 458 is never used
-	// 459 is never used
+	kFlagBB02Visited                          = 458, // Restored content (original: 458 unused)
+	kFlagGrigorianIsReplicant                 = 459, // Restored content (original: 459 unused)
 	kFlagSteeleWalkingAround                  = 460,
 	kFlagMaggieHasBomb                        = 461,
 	kFlagGuzzaIsMovingAround                  = 462,
@@ -910,23 +915,23 @@ enum Flags {
 	kFlagBB10Shelf4Available                  = 469,
 	kFlagBB10Shelf5Available                  = 470,
 	kFlagGaffChapter2Started                  = 471,
-	// 472 is never used
-	// 473 is never used
+	kFlagChessTableChecked                    = 472, // Restored content (original: 472 unused)
+	kFlagRunciterBountyPaid                   = 473, // Restored content (original: 473 unused)
 	kFlagUG10GateOpen                         = 474,
 	kFlagNR09toNR10                           = 475,
 	kFlagNR10toNR09                           = 476,
 	kFlagNR11toNR10                           = 477, // is never checked
 	kFlagMcCoyAtPS03                          = 478, // has no use
 	kFlagMcCoyInHawkersCircle                 = 479,
-	// 480 is never used
-	// 481 is never used
+	kFlagRunciterIsReplicant                  = 480, // Restored content (original: 480 unused)
+	kFlagBulletBobIsReplicant                 = 481, // Restored content (original: 481 unused)
 	kFlagSteeleSmoking                        = 482,
 	kFlagTB06Introduction                     = 483,
 	kFlagKP03BombDisarmed                     = 484,
 	kFlagTB06Photographer                     = 485,
 	kFlagDNARowAvailable                      = 486,
 	kFlagKIAPrivacyAddon                      = 487,
-	// 488 is never used
+	kFlagCrazylegsIsReplicant                 = 488, // Restored content (original: 488 unused)
 	kFlagDektoraChapter2Started               = 489,
 	kFlagEarlyQStartedChapter1                = 490,
 	kFlagEarlyQStartedChapter2                = 491,
@@ -938,10 +943,10 @@ enum Flags {
 	kFlagBB12Entered                          = 497,
 	kFlagUG02FromUG01                         = 498,
 	kFlagUG02Interactive                      = 499,
-	// 500 is never used
-	// 501 is never used
-	// 502 is never used
-	// 503 is never used
+	kFlagRunciterDiscovered                   = 500, // Restored content (original: 500 unused)
+	kFlagRunciterConfronted                   = 501, // Restored content (original: 501 unused)
+	kFlagBulletBobHamsterTalk                 = 502, // Restored content (original: 502 unused)
+	kFlagParkedSpinner                        = 503, // Restored content (original: 503 unused)
 	kFlagAR02DektoraWillBuyScorpions          = 504,
 	kFlagDR03ChewTalkExplosion                = 505,
 	kFlagBB08toBB12                           = 506,
@@ -950,13 +955,13 @@ enum Flags {
 	kFlagBB11SadikFight                       = 509,
 	kFlagNotUsed510                           = 510, // has no use
 	kFlagDR05ExplodedEntered                  = 511,
-	// 512 is never used
-	// 513 is never used
-	// 514 is never used
+	kFlagParkedSpinnerChecked                 = 512, // Restored content (original: 512 unused)
+	kFlagUpgradeMode                          = 513, // Restored content (original: 513 unused)
+	kFlagMorajiTalkSuspects                   = 514, // Restored content (original: 514 unused)
 	kFlagDR05ViewExplosion                    = 515,
 	kFlagCT07ZubenAttack                      = 516,
-	// 517 is never used
-	// 518 is never used
+	kFlagCrazylegsDead                        = 517, // Restored content (original: 517 unused)
+	kFlagCarFound                             = 518, // Restored content (original: 518 unused)
 	kFlagTB06DogCollarTaken                   = 519,
 	kFlagTB06KitchenBoxTaken                  = 520,
 	kFlagHC03TrapDoorOpened                   = 521,
@@ -964,7 +969,7 @@ enum Flags {
 	kFlagMutantsActive                        = 523,
 	kFlagUG06Chapter4Started                  = 524,
 	kFlagCT10Entered                          = 525,
-	// 526 is never used
+	kFlagEarlyQIsReplicant                    = 526, // Restored content (original: 526 unused)
 	kFlagHF02toHF03                           = 527,
 	kFlagHF03toHF02                           = 528,
 	kFlagHF05toHF06                           = 529, // is never checked
@@ -979,7 +984,7 @@ enum Flags {
 	kFlagCT09Entered                          = 538,
 	kFlagCT09LeonInterrupted                  = 539,
 	kFlagCT09DeskClerkTalk                    = 540,
-	// 541 is never used
+	kFlagCrazylegsShot                        = 541, // Restored content (original: 541 unused)
 	kFlagClovisChapter4Started                = 542,
 	kFlagGordoTalk1                           = 543,
 	kFlagGordoTalk2                           = 544,
@@ -993,7 +998,7 @@ enum Flags {
 	kFlagDR06toUG16                           = 552,
 	kFlagUG13Entered                          = 553,
 	kFlagUG13HomelessTalk1                    = 554,
-	// 555 is never used
+	kFlagDiscoveredEarlyQsMonitors            = 555, // Restored content (original: 555 unused)
 	kFlagUG16LutherLanceTalk1                 = 556,
 	kFlagNotUsed557                           = 557, // is never checked
 	kFlagDR01toCT11                           = 558,
@@ -1008,9 +1013,9 @@ enum Flags {
 	kFlagHF04toHF03                           = 567,
 	kFlagUG16ComputerOff                      = 568,
 	kFlagNR04EarlyQWalkedIn                   = 569,
-	// 570 is never used
-	// 571 is never used
-	// 572 is never used
+	kFlagEarlyQDead                           = 570, // Restored content (original: 570 unused)
+	kFlagSebastianKnockedOut                  = 571, // Restored content (original: 571 unused)
+	kFlagCardTaken                            = 572, // Restored content (original: 572 unused)
 	kFlagNR03Entered                          = 573,
 	kFlagKP04toKP05                           = 574,
 	kFlagKP05toKP04                           = 575,
@@ -1018,10 +1023,10 @@ enum Flags {
 	kFlagKP06toKP05                           = 577, // has no use
 	kFlagKP06toKP07                           = 578,
 	kFlagKP07toKP06                           = 579,
-	// 580 is never used
-	// 581 is never used
+	kFlagHanoiIsReplicant                     = 580, // Restored content (original: 580 unused)
+	kFlagHanoiDead                            = 581, // Restored content (original: 581 unused)
 	kFlagKP07BusActive                        = 582, // is never set
-	// 583 is never used
+	kFlagMcCoyShotGordoHostage                = 583, // Restored content (original: 583 unused)
 	kFlagHF04DoorsClosed                      = 584,
 	kFlagHF04CloseDoors                       = 585,
 	kFlagHF04OpenDoors                        = 586,
@@ -1040,7 +1045,7 @@ enum Flags {
 	kFlagKIAPrivacyAddonIntro                 = 599,
 	kFlagUG16LutherLanceTalkReplicants        = 600,
 	kFlagUG16LutherLanceTalkHumans            = 601,
-	// 602 is never used
+	kFlagTwinsConvinced                       = 602, // Restored content (original: 602 unused)
 	kFlagSteeleAimingAtGordo                  = 603,
 	kFlagNR03McCoyThrownOut                   = 604,
 	kFlagNR04DiscFound                        = 605,
@@ -1056,17 +1061,17 @@ enum Flags {
 	kFlagNR09toNR08                           = 615,
 	kFlagMcCoyCapturedByHolloway              = 616,
 	kFlagSpinnerMissing                       = 617,
-	// 618 is never used
-	// 619 is never used
+	kFlagOfficerLearyKilledByBob              = 618, // Restored content (original: 618 unused)
+	kFlagGuzzaSaved                           = 619, // Restored content (original: 619 unused)
 	kFlagNR08Available                        = 620,
-	// 621 is never used
+	kFlagInsectDealerTalkMerchandise          = 621, // Restored content (original: 621 unused)
 	kFlagNR08TouchedDektora                   = 622,
 	kFlagUG07Empty                            = 623,
-	// 624 is never used
+	kFlagKleinCarIdentityTalk                 = 624, // Restored content (original: 624 unused)
 	kFlagTB07TyrellMeeting                    = 625,
-	// 626 is never used
+	kFlagGuzzaArrested                        = 626, // Restored content (original: 626 unused)
 	kFlagNR01McCoyIsDrugged                   = 627,
-	// 628 is never used
+	kFlagGuzzaKilledTransient                 = 628, // Restored content (original: 628 unused)
 	kFlagUnpauseGenWalkers                    = 629,
 	kFlagMutantsPaused                        = 630,
 	kFlagRatWalkingAround                     = 631,
@@ -1167,9 +1172,69 @@ enum Flags {
 	kFlagAR02Entered                          = 726, // Now: never checked (superseded by new kFlagScorpionsInAR02). Original: used to track if McCoy visited AR02 in order to remove scorpion's cage item if Dektora buys it
 	kFlagPS04WeaponsOrderForm                 = 727,
 	kFlagDR01Visited                          = 728, // Re-purposed. Original: 728 is never used
-	kFlagNR08DektoraShow                      = 729
+	kFlagNR08DektoraShow                      = 729,
 	// INFO Flags count is set to 800 with _gameInfo->getFlagCount()
 	// (the code technically allows up to 831, but there are checks and asserts for <= _flagCount in GameFlags class)
+
+	// Extended restored content flags (allocated in spare GAMEINFO.DAT slots 730..799)
+	kFlagMcCoyAsksBarkeepForDisk              = 730, // Remapped from 0 (avoids collision with kFlagNotUsed0)
+	kFlagIsabellaCheeseTalk                   = 731, // Remapped from 17 (avoids collision with kFlagPS12toPS11)
+	kFlagRunciterTalkMotives                  = 732, // Remapped from 66 (avoids collision with kFlagMcCoyCommentsOnNR03Sloth)
+	kFlagTransientDead                        = 733, // Remapped from 67 (avoids collision with kFlagMcCoyAskedEarlyQAboutJewelry)
+	kFlagGrayfordPS09Talk                     = 734, // Remapped from 80 (avoids collision with kFlagCT08toCT06)
+	kFlagMiaAndMurrayArrested                 = 735, // Remapped from 82 (avoids collision with kFlagCT09toCT10)
+	kFlagScorpionsDiscovered                  = 736, // Remapped from 83 (avoids collision with kFlagCT09toCT11)
+	kFlagHawkersBarkeepHappy                  = 737, // Remapped from 84 (avoids collision with kFlagCT09toCT08)
+	kFlagInsectDealerArrested                 = 738, // Remapped from 103 (avoids collision with kFlagNotUsed103)
+	kFlagMiaAndMurrayFinishedTalk             = 739, // Remapped from 120 (avoids collision with kFlagRC03toRC04)
+	kFlagRunciterArrested                     = 740, // Remapped from 142 (avoids collision with kFlagNotUsed142)
+	kFlagClovisTalkUnsympathetic              = 741, // Remapped from 150 (avoids collision with kFlagNotUsed150)
+	kFlagCarEnding                            = 742, // Remapped from 154 (avoids collision with kFlagTB02toTB03)
+	kFlagGordoEscaped                         = 743, // Remapped from 173 (avoids collision with kFlagCT04HomelessBodyInDumpsterNotChecked)
+	kFlagMiaMurrayAnnoyedTalk                 = 744, // Remapped from 188 (avoids collision with kFlagMcCoyConfessedKillingHomelessInCT04)
+	kFlagHasanTalkFinished                    = 745, // Remapped from 212 (avoids collision with kFlagNotUsed212)
+	kFlagZubenEncounter                       = 746, // Remapped from 222 (avoids collision with kFlagBB10toBB11)
+	kFlagMcCoyRetiredReplicant                = 747, // Remapped from 228 (avoids collision with kFlagDR04toDR05)
+	kFlagBulletBobArrested                    = 748, // Remapped from 232 (avoids collision with kFlagNotUsed232)
+	kFlagShoeshineManTalk                     = 749, // Remapped from 276 (avoids collision with kFlagNotUsed276)
+	kFlagPS05Entered                          = 750, // Remapped from 282 (avoids collision with kFlagBB02toBB03)
+	kFlagPoliceCrateChecked                   = 751, // Remapped from 285 (avoids collision with kFlagBB03toBB05)
+	kFlagMoonbusReflectionChecked             = 752, // Remapped from 301 (avoids collision with kFlagBB05toBB12)
+	kFlagBulletBobWarned                      = 753, // Remapped from 304 (avoids collision with kFlagCT11toCT09)
+	kFlagHC04Visited                          = 754, // Remapped from 306 (avoids collision with kFlagNotUsed306)
+	kFlagDR06Entered                          = 755, // Remapped from 334 (avoids collision with kFlagUG03toUG04)
+	kFlagZubenArrested                        = 756, // Remapped from 338 (avoids collision with kFlagUG04toUG05)
+	kFlagMorajiDead                           = 757, // Remapped from 345 (avoids collision with kFlagUG14toUG12)
+	kFlagGrigorianDiscovered                  = 758, // Remapped from 347 (avoids collision with kFlagUG10toUG14)
+	kFlagMcCoyShotGrigorian                   = 759, // Remapped from 354 (avoids collision with kFlagUG15toUG16b)
+	kFlagHasanArrested                        = 760, // Remapped from 370 (avoids collision with kFlagNotUsed370)
+	kFlagHanoiFight                           = 761, // Remapped from 379 (avoids collision with kFlagCT08toCT51)
+	kFlagIsabellaArrested                     = 762, // Remapped from 386 (avoids collision with kFlagHC01toHC03)
+	kFlagGrigorianDead                        = 763, // Remapped from 393 (avoids collision with kFlagBB06toBB51)
+	kFlagHowieLeeArrested                     = 764, // Remapped from 406 (avoids collision with kFlagUnused406)
+	kFlagDektoraArrested                      = 765, // Remapped from 412 (avoids collision with kFlagUG12toKP02)
+	kFlagEarlyQArrested                       = 766, // Remapped from 413 (avoids collision with kFlagKP02toKP01)
+	kFlagHydrantChecked                       = 767, // Remapped from 415 (avoids collision with kFlagKP01toKP04)
+	kFlagGordoReceivedAutograph               = 768, // Remapped from 424 (avoids collision with kFlagUG10toUG07)
+	kFlagHC02HawkersBarkeepTalk2              = 769, // Remapped from 425 (avoids collision with kFlagUG07toUG08)
+	kFlagDektoraIdentified                    = 770, // Remapped from 427 (avoids collision with kFlagUG07toUG09)
+	kFlagIzoBlockedByMcCoy                    = 771, // Remapped from 434 (avoids collision with kFlagUG13toUG18)
+	kFlagZubenTalkLucy                        = 772, // Remapped from 440 (avoids collision with kFlagNR08toNR06)
+	kFlagIzoOnTheRun                          = 773, // Remapped from 477 (avoids collision with kFlagNR11toNR10)
+	kFlagRachaelThirdMeeting                  = 774, // Remapped from 478 (avoids collision with kFlagMcCoyAtPS03)
+	kFlagRachaelWalks                         = 775, // Remapped from 507 (avoids collision with kFlagBB12toBB08)
+	kFlagFishLadyTalkFinsished                = 776, // Remapped from 510 (avoids collision with kFlagNotUsed510)
+	kFlagZubenIsReplicant                     = 777, // Remapped from 529 (avoids collision with kFlagHF05toHF06)
+	kFlagAR01FishDealerMcCoyIsPolice          = 778, // Remapped from 545 (avoids collision with kFlagNotUsed545)
+	kFlagBobAttackedMcCoy                     = 779, // Remapped from 551 (avoids collision with kFlagUG16toDR06)
+	kFlagDeadDogsTalk                         = 780, // Remapped from 557 (avoids collision with kFlagNotUsed557)
+	kFlagFishLadyTalkScale                    = 781, // Remapped from 565 (avoids collision with kFlagNotUsed565)
+	kFlagBulletBobReplicantTalk               = 782, // Remapped from 566 (avoids collision with kFlagHF03toHF04)
+	kFlagChromeChecked                        = 783, // Remapped from 641 (avoids collision with kFlagNR10toNR11)
+	kFlagFishDealerBuyFishTalk                = 784, // Remapped from 644 (avoids collision with kFlagNotUsed644)
+	kFlagObtainedFlask                        = 785, // Remapped from 646 (avoids collision with kFlagSteeleDead)
+	kFlagMcCoyHelpedShoeshineMan              = 786, // Remapped from 657 (avoids collision with kFlagNotUsed657)
+	kFlagZhoraNewsReport                      = 787 // Remapped from 661 (avoids collision with kFlagTB07ShadeDown)
 };
 
 enum Variables {
@@ -1635,8 +1700,8 @@ enum GameItems {
 	// 64 is never used
 	// 65 is never used
 	kItemChromeDebris           =  66,
-	// 67 is never used
-	// 68 is never used
+	kItemDragonflyBelt          =  67,
+	kItemBakersBadge            =  68,
 	// 69 is never used
 	// 70 is never used
 	// 71 is never used
@@ -1654,8 +1719,8 @@ enum GameItems {
 	kItemDNATyrell              =  83,
 	kItemDogCollar              =  84,
 	kItemRagDoll                =  85,
-	// 86 is never used
-	// 87 is never used
+	kItemPhoto                  =  86,
+	kItemCigarette              =  87,
 	kItemRadiationGoogles       =  88,
 	kItemGordosLighterReplicant =  89,
 	kItemGordosLighterHuman     =  90,
@@ -2723,7 +2788,7 @@ enum GameModelAnimations {
 	kModelAnimationWeaponsOrderForm            = 965,
 	kModelAnimationShellCasings                = 966,
 	kModelAnimationSlug                        = 967,
-//	kModelAnimationKnife                       = 968, // UNUSED - 3 frames - a knife? - spins badly
+	kModelAnimationKnife                       = 968, // 3 frames - knife
 	kModelAnimationStrangeScale                = 969,
 	kModelAnimationHysteriaToken               = 970,
 	kModelAnimationToyDog                      = 971,
@@ -2744,12 +2809,12 @@ enum GameModelAnimations {
 	kModelAnimationSpinnerKeys                 = 986,
 	kModelAnimationBriefcase                   = 987,
 	kModelAnimationDNAEvidence01OutOf6         = 988,
-//	kModelAnimationDNAEvidence02OutOf6         = 989, // UNUSED - actual 2 parts of DNA
+	kModelAnimationDNAEvidence02OutOf6         = 989, // 2 parts of DNA
 	kModelAnimationDNAEvidence03OutOf6         = 990, // used for two parts found
 	kModelAnimationDNAEvidence04OutOf6         = 991, // used for three parts found
-//	kModelAnimationDNAEvidence05OutOf6         = 992, // UNUSED - actual 5 parts of DNA
+	kModelAnimationDNAEvidence05OutOf6         = 992, // 5 parts of DNA
 	kModelAnimationDNAEvidenceComplete         = 993,
-//	kModelAnimationAmmoType00                  = 994, // UNUSED - simple bullet
+	kModelAnimationAmmoType00                  = 994, // simple bullet (verified in INDEX.DAT)
 	kModelAnimationAmmoType01                  = 995, // from Bullet Bob's
 	kModelAnimationAmmoType02                  = 996  // from Izo stash (Act 4)
 };
@@ -2894,6 +2959,7 @@ enum GoalSteele {
 	kGoalSteeleIzoBlockedByMcCoy           = 125,
 	kGoalSteeleLeaveRC03                   = 130,
 	kGoalSteeleWalkAroundRestart           = 190,
+	kGoalSteeleRC03GoToAR02                = 191,
 	// chapter 3
 	kGoalSteeleStartChapter3               = 205,
 	kGoalSteeleNR11StartWaiting            = 210,
@@ -2949,6 +3015,7 @@ enum GoalSteele {
 	kGoalSteeleKP01TalkToMcCoy             = 421,
 	kGoalSteeleKP01Leave                   = 422,
 	kGoalSteeleKP01Left                    = 423,
+	kGoalSteeleBlownUp                     = 425,
 	kGoalSteeleKP05Enter                   = 430,
 	kGoalSteeleKP05Leave                   = 431,
 	kGoalSteeleKP06Enter                   = 432,
@@ -3074,6 +3141,7 @@ enum GoalClovis {
 	kGoalClovisUG18SadikWillShootGuzza   = 301,
 	kGoalClovisUG18SadikIsShootingGuzza  = 302,
 	kGoalClovisUG18GuzzaDied             = 303,
+	kGoalClovisUG18HitByMcCoy            = 304,
 	kGoalClovisUG18Leave                 = 310,
 	kGoalClovisStartChapter3             = 350,
 	kGoalClovisStartChapter4             = 400,
@@ -3132,6 +3200,7 @@ enum GoalIzo {
 	kGoalIzoPrepareCamera      =   1,
 	kGoalIzoTakePhoto          =   2,
 	kGoalIzoRunToUG02          =   3,
+	kGoalIzoWaitAtUG09         =  10,
 	kGoalIzoStopRunning        = 100,
 	kGoalIzoRunToRC03          = 101,
 	kGoalIzoWaitingAtRC03      = 102,
@@ -3160,6 +3229,7 @@ enum GoalSadik {
 	kGoalSadikBB11KnockOutMcCoy             = 105,
 	kGoalSadikBB11KickMcCoy                 = 106,
 	kGoalSadikBB11TalkWithClovis            = 107,
+	kGoalSadikAttackMcCoy                   = 108,
 	kGoalSadikUG18Wait                      = 300,
 	kGoalSadikUG18Move                      = 301,
 	kGoalSadikUG18Decide                    = 302,
@@ -3201,6 +3271,7 @@ enum GoalHowieLee {
 
 enum GoalTransient {
 	kGoalTransientDefault   = 0,
+	kGoalGuzzaShootsTransient = 1,
 	kGoalTransientCT04Leave = 2
 };
 
@@ -3245,6 +3316,8 @@ enum GoalRunciter {
 	kGoalRunciterDefault        =   0,
 	kGoalRunciterRC02WalkAround =   1,
 	kGoalRunciterGoToFreeSlotGH =   2,
+	kGoalRunciterStill          =   3,
+	kGoalRunciterMurdered       =   4,
 	kGoalRunciterRC02Wait       = 300,
 	kGoalRunciterDead           = 599
 };
@@ -3302,6 +3375,7 @@ enum GoalZuben {
 	kGoalZubenCT06AttackMcCoy     =  12,
 	kGoalZubenCT06HideAtFreeSlotA =  13,
 	kGoalZubenCT02PotDodgeCheck   =  14,
+	kGoalZubenWaitAtHF01          =  15,
 	kGoalZubenFled                =  20,
 	kGoalZubenMA01AttackMcCoy     =  21,
 	kGoalZubenDiesInChapter1      =  99,
@@ -3328,6 +3402,8 @@ enum GoalOfficerLeary {
 	kGoalOfficerLearyRC01ResumeWalkToCrowd            =   4, // added OfficerLeary goal
 #endif // BLADERUNNER_ORIGINAL_BUGS
 	kGoalOfficerLearyPoliceDoneFromRC01               =   3,
+	kGoalOfficerLearyAtBulletBobs                     =   5,
+	kGoalOfficerLearyAtPS14                           =  10,
 	kGoalOfficerLearyEndOfAct1                        =  99,
 	kGoalOfficerLearyVisitsBulletBob                  = 102, // un-triggered
 	kGoalOfficerLearyStartOfAct4                      = 300,
@@ -3357,6 +3433,7 @@ enum GoalOfficerGrayford {
 	kGoalOfficerGrayfordWalksInPS09c                  =   8,
 	kGoalOfficerGrayfordWalksInPS03e                  =   9,
 	kGoalOfficerGrayfordPrepareToRestartWalkAround    =  10,
+	kGoalOfficerGrayfordAtPS14                        =  11,
 	kGoalOfficerGrayfordStopAndTalk1                  =  99, // this is used temporarily to make him stop and talk
 	kGoalOfficerGrayfordArrivesToDR04                 = 101,
 	kGoalOfficerGrayfordArrivedAtDR04                 = 102,
@@ -3441,6 +3518,8 @@ enum GoalMoraji {
 	kGoalMorajiLayDown    = 21,
 	kGoalMorajiDie        = 22,
 	kGoalMorajiDead       = 23,
+	kGoalMorajiAlive      = 24,
+	kGoalMorajiLives      = 25,
 	kGoalMorajiChooseFate = 30,
 	kGoalMorajiPerished   = 99
 };
@@ -3452,6 +3531,7 @@ enum GoalGaff {
 	kGoalGaffMA01ApproachMcCoy   =   3,
 	kGoalGaffMA01Leave           =   4,
 	kGoalGaffCT12Leave           =   5,
+	kGoalGaffCT05Wait            =   6,
 	kGoalGaffCT12FlyAway         =  10,
 	kGoalGaffStartWalkingAround  = 100,
 	kGoalGaffWalkAround          = 101,
@@ -3690,7 +3770,7 @@ enum SFXSounds {
 	kSfxBRBED3   = 109,  //           - Looping
 	kSfxRESPRTR1 = 110,  //           - Looping (Chew's EyeWorld DR03) - Used once
 	kSfxDRAMB5   = 111,  //           - Looping (Dektora's Backstage NR06, NR07) - Used twice
-	kSfxFACTAMB2 = 112,  //             Looping (DR01, HF07) - Used twice 
+	kSfxFACTAMB2 = 112,  //             Looping (DR01, HF07) - Used twice
 	kSfxDRRAIN1  = 113,  // unused    - Looping
 	kSfxSPINUP1  = 114,  // used only in elevator MA06 (Name implies use for Spinner taking off)
 	kSfxSPINOPN3 = 115,  // unused (spinner door open)
@@ -3781,7 +3861,7 @@ enum SFXSounds {
 	kSfxBIGPOT4  = 200,  // unused
 	kSfxMTLDOOR2 = 201,
 	kSfxPOTSPL4  = 202,  // unused
-	kSfxPOTSPL5  = 203,  // used once in CT02 - also in (cut) ShotAtAndHit() code of Generic Walkers A, B, C 
+	kSfxPOTSPL5  = 203,  // used once in CT02 - also in (cut) ShotAtAndHit() code of Generic Walkers A, B, C
 	kSfxBIGPOT3  = 204,  // used only twice; CT02 and DR06 (mannequin head broken)
 	kSfxCTDRONE1 = 205,
 	kSfxZUBLAND1 = 206,
