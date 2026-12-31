@@ -35,6 +35,7 @@
 #include "bladerunner/framelimiter.h"
 #include "bladerunner/font.h"
 #include "bladerunner/game_flags.h"
+#include "bladerunner/restored_content.h"
 #include "bladerunner/game_info.h"
 #include "bladerunner/image.h"
 #include "bladerunner/item_pickup.h"
@@ -130,7 +131,7 @@ BladeRunnerEngine::BladeRunnerEngine(OSystem *syst, const ADGameDescription *des
 	_framesPerSecondMax           = false;
 	_disableStaminaDrain          = false;
 	_spanishCreditsCorrection     = false;
-	_cutContent                   = Common::String(desc->gameId).contains("bladerunner-final");
+	_cutContent                   = shouldEnableRestoredContent(desc->gameId);
 	_enhancedEdition              = Common::String(desc->gameId).contains("bladerunner-ee");
 	_validBootParam               = false;
 

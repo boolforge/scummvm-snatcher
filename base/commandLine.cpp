@@ -232,6 +232,9 @@ static const char HELP_STRING4[] =
 #if defined(ENABLE_SCUMM) || defined(ENABLE_GROOVIE)
 	"  --demo-mode              Start demo mode of Maniac Mansion or The 7th Guest\n"
 #endif
+#if defined(ENABLE_BLADERUNNER)
+	"  --[no-]restored-content  Enable or disable Blade Runner restored cut content\n"
+#endif
 #if defined(ENABLE_DIRECTOR) || defined(ENABLE_TESTBED) || defined(ENABLE_NGI)
 	"  --start-movie=NAME@NUM   Start movie at frame for Director, a test setup for NGI\n"
 	"							Either can be specified without the other.\n"
@@ -1044,6 +1047,11 @@ Common::String parseCommandLine(Common::StringMap &settings, int argc, const cha
 
 #if defined(ENABLE_SCUMM) || defined(ENABLE_GROOVIE)
 			DO_LONG_OPTION_BOOL("demo-mode")
+			END_OPTION
+#endif
+
+#if defined(ENABLE_BLADERUNNER)
+			DO_LONG_OPTION_BOOL("restored-content")
 			END_OPTION
 #endif
 

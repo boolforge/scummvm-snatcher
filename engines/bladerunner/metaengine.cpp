@@ -116,6 +116,28 @@ static const ADExtraGuiOptionsMap optionsList[] = {
 			0
 		}
 	},
+	{
+		GAMEOPTION_RESTORED_CONTENT,
+		{
+			_s("Enable restored cut content"),
+			_s("Restore unused scenes, dialog, clues, and endings from the original game"),
+			"restored_content",
+			false,
+			0,
+			0
+		}
+	},
+	{
+		GAMEOPTION_RESTORED_CONTENT_DEFAULT_ON,
+		{
+			_s("Enable restored cut content"),
+			_s("Restore unused scenes, dialog, clues, and endings from the original game"),
+			"restored_content",
+			true,
+			0,
+			0
+		}
+	},
 	AD_EXTRA_GUI_OPTIONS_TERMINATOR
 };
 
