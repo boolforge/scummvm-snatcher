@@ -46,16 +46,29 @@ void AIScriptHasan::Initialize() {
 	_var5 = 0;
 	_varChooseIdleAnimation = 0;
 
-	Actor_Put_In_Set(kActorHasan, kSetAR01_AR02);
-	Actor_Set_At_XYZ(kActorHasan, -214.0f, 0.0f, -1379.0f, 371);
-	Actor_Set_Goal_Number(kActorHasan, kGoalHasanDefault);
+	if (_vm->_cutContent) {
+		if (!Game_Flag_Query(kFlagHasanArrested)) {
+			Actor_Put_In_Set(kActorHasan, kSetAR01_AR02);
+			Actor_Set_At_XYZ(kActorHasan, -214.0f, 0.0f, -1379.0f, 371);
+			Actor_Set_Goal_Number(kActorHasan, kGoalHasanDefault);
+		}
+	} else {
+		Actor_Put_In_Set(kActorHasan, kSetAR01_AR02);
+		Actor_Set_At_XYZ(kActorHasan, -214.0f, 0.0f, -1379.0f, 371);
+		Actor_Set_Goal_Number(kActorHasan, kGoalHasanDefault);
+	}
 }
 
 bool AIScriptHasan::Update() {
+	// Made it so Hasan doesn't appear in act 3 if Bob hasn't been either arrested or retired. If Bob is still around Hasan will be nervous about this and will
+	// shut up shop early therefore not appearing act 3. However if Bob is arrested or retired Hasan won't be nervous so he will still be hanging around.
 	if (_vm->_cutContent) {
-		if (Global_Variable_Query(kVariableChapter) == 1
-		    && Actor_Query_Goal_Number(kActorHasan) != kGoalHasanIsAway)
-		{
+		if (Actor_Query_Goal_Number(kActorHasan) != kGoalHasanIsAway
+		&& !Game_Flag_Query(kFlagBulletBobArrested)
+		&& !Actor_Clue_Query(kActorMcCoy, kClueBobShotInSelfDefense)
+		&& !Actor_Clue_Query(kActorMcCoy, kClueBobShotInColdBlood)
+		&& !Actor_Clue_Query(kActorMcCoy, kClueCrystalRetiredBob)
+		&& Global_Variable_Query(kVariableChapter) > 2) {
 			// use this goal to put Hasan in a FreeSlot set for Act 1
 			Actor_Set_Goal_Number(kActorHasan, kGoalHasanIsAway);
 			return true;
@@ -64,9 +77,9 @@ bool AIScriptHasan::Update() {
 		) {
 			Actor_Set_Goal_Number(kActorHasan, kGoalHasanDefault);
 			return true;
-		} else if (Global_Variable_Query(kVariableChapter) > 2
+		} else if (Global_Variable_Query(kVariableChapter) > 3
 		           && Actor_Query_Goal_Number(kActorHasan) < kGoalHasanIsWalkingAroundIsAtAR02) {
-			Actor_Set_Goal_Number(kActorHasan, kGoalHasanIsWalkingAroundIsAtAR02);
+			Actor_Set_Goal_Number(kActorHasan, kGoalHasanIsAway);
 			return true;
 		}
 		return false;
@@ -93,8 +106,8 @@ void AIScriptHasan::CompletedMovementTrack() {
 			// if Bullet Bob is dead or McCoy reprimanded Bob about Hasan,
 			// then Hasan is less likely to leave at Animoid Row, *after Act 2*
 			if (Game_Flag_Query(kFlagMcCoyTalkedToBulletBobAboutHasan)
-			    || Actor_Query_Goal_Number(kGoalBulletBobDead)
-			    || Actor_Query_Goal_Number(kGoalBulletBobGone)
+			    || Actor_Query_Goal_Number(kActorBulletBob) == kGoalBulletBobDead
+			    || Actor_Query_Goal_Number(kActorBulletBob) == kGoalBulletBobGone
 			) {
 				maxHasanLeaveProb = 10;
 			}

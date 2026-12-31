@@ -32,8 +32,15 @@ void AIScriptHysteriaPatron2::Initialize() {
 	_animationStateNext = 0;
 	_animationNext = 0;
 
-	Actor_Put_In_Set(kActorHysteriaPatron2, kSetNR05_NR08);
-	Actor_Set_At_XYZ(kActorHysteriaPatron2, -516.0f, 0.0f, -190.0f, 452);
+	if (_vm->_cutContent) {
+		if (!Game_Flag_Query(kFlagEarlyQIsReplicant)) {
+			Actor_Put_In_Set(kActorHysteriaPatron2, kSetNR05_NR08);
+			Actor_Set_At_XYZ(kActorHysteriaPatron2, -516.0f, 0.0f, -190.0f, 452);
+		}
+	} else {
+		Actor_Put_In_Set(kActorHysteriaPatron2, kSetNR05_NR08);
+		Actor_Set_At_XYZ(kActorHysteriaPatron2, -516.0f, 0.0f, -190.0f, 452);
+	}
 }
 
 bool AIScriptHysteriaPatron2::Update() {
@@ -54,7 +61,38 @@ void AIScriptHysteriaPatron2::ReceivedClue(int clueId, int fromActorId) {
 
 void AIScriptHysteriaPatron2::ClickedByPlayer() {
 	Actor_Face_Actor(kActorMcCoy, kActorHysteriaPatron2, true);
-	Actor_Says(kActorMcCoy, 8935, kAnimationModeTalk);
+	if (_vm->_cutContent) {
+		if (Player_Query_Agenda() == kPlayerAgendaSurly
+		|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+			if (Global_Variable_Query(kVariableChinyen) >= 5
+			|| Query_Difficulty_Level() == kGameDifficultyEasy) {
+				Actor_Says(kActorMcCoy, 3970, 13); //00-3970.AUD	Hey.
+				Actor_Says(kActorMcCoy, 345, 16); //00-0345.AUD	Wanna make some money?
+				Delay(1000);
+				Actor_Change_Animation_Mode(kActorMcCoy, 23);
+				Delay(2000);
+				Actor_Says(kActorMcCoy, 8170, 13); //00-8170.AUD	There you go.
+				if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+					Global_Variable_Decrement(kVariableChinyen, 5);
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 8518, kAnimationModeTalk); // Hey, can I lick...
+				if (!Game_Flag_Query(kFlagHanoiDead)
+				&& Game_Flag_Query(kFlagHanoiIsReplicant)) {
+					Actor_Change_Animation_Mode(kActorMcCoy, 23);
+					Game_Flag_Set(kFlagNR08TouchedDektora);
+					Delay(1000);
+					AI_Movement_Track_Flush(kActorHanoi);
+					Actor_Force_Stop_Walking(kActorMcCoy);
+					Actor_Set_Goal_Number(kActorHanoi, kGoalHanoiThrowOutMcCoy);
+				}
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 8935, kAnimationModeTalk);
+		}
+	} else {
+		Actor_Says(kActorMcCoy, 8935, kAnimationModeTalk);
+	}
 }
 
 void AIScriptHysteriaPatron2::EnteredSet(int setId) {

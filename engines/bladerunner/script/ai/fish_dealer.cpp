@@ -57,7 +57,8 @@ bool AIScriptFishDealer::Update() {
 	}
 	return false;
 #else
-	if (Global_Variable_Query(kVariableChapter) < 5) {
+	int removeChapter = _vm->_cutContent ? 4 : 5;
+	if (Global_Variable_Query(kVariableChapter) < removeChapter) {
 		// prevent Fish Dealer from blinking out while McCoy is flying out from Animoid
 		if (Player_Query_Current_Scene() == kSceneAR01
 		 && Actor_Query_Goal_Number(kActorFishDealer) == 3

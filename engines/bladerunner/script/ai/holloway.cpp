@@ -138,7 +138,15 @@ bool AIScriptHolloway::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 
 	case kGoalHollowayApproachMcCoy:
 		Scene_Exits_Disable();
+		if (_vm->_cutContent) {
+			Actor_Face_Actor(kActorHolloway, kActorDektora, true);
+			Actor_Face_Actor(kActorDektora, kActorMcCoy, true);
+			Actor_Face_Actor(kActorMcCoy, kActorHolloway, true);
+		}
 		Actor_Says(kActorHolloway, 20, kAnimationModeTalk);
+		if (_vm->_cutContent) {
+			Actor_Says(kActorDektora, 1480, -1); //03-1480.AUD	Yes.
+		}
 		Actor_Face_Actor(kActorHolloway, kActorMcCoy, true);
 		if (Player_Query_Combat_Mode()) {
 			Actor_Set_Goal_Number(kActorHolloway, kGoalHollowayKnockOutMcCoy);
@@ -160,6 +168,9 @@ bool AIScriptHolloway::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		Actor_Says(kActorHolloway, 60, kAnimationModeTalk);
 		Actor_Says(kActorMcCoy, 6145, 12);
 		Actor_Says(kActorHolloway, 70, kAnimationModeTalk);
+		if (_vm->_cutContent) {
+			Music_Stop(1u);
+		}
 		Actor_Set_Goal_Number(kActorHolloway, kGoalHollowayKnockOutMcCoy);
 		break;
 
@@ -191,7 +202,6 @@ bool AIScriptHolloway::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 			Player_Gains_Control();
 		}
 
-		Game_Flag_Set(kFlagUG03toUG04);
 		Set_Enter(kSetUG04, kSceneUG04);
 		break;
 

@@ -104,9 +104,12 @@ int AIScriptShoeshineMan::GetFriendlinessModifierIfGetsClue(int otherActorId, in
 bool AIScriptShoeshineMan::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 	switch (newGoalNumber) {
 	case 100:
-		Actor_Put_In_Set(kActorShoeshineMan, kSetDR01_DR02_DR04);
-		Actor_Set_At_XYZ(kActorShoeshineMan, -1160.0f, -0.04f, -235.0f, 524);
-		break;
+		if (!_vm->_cutContent) {
+			Actor_Put_In_Set(kActorShoeshineMan, kSetDR01_DR02_DR04);
+			Actor_Set_At_XYZ(kActorShoeshineMan, -1160.0f, -0.04f, -235.0f, 524);
+			break;
+		}
+		// fall through
 
 	case 101:
 		AI_Movement_Track_Flush(kActorShoeshineMan);
@@ -119,20 +122,61 @@ bool AIScriptShoeshineMan::GoalChanged(int currentGoalNumber, int newGoalNumber)
 }
 
 bool AIScriptShoeshineMan::UpdateAnimation(int *animation, int *frame) {
-	switch(_animationState) {
+	switch (_animationState) {
 	case 0:
-		// fall through
+		*animation = kModelAnimationShoeshineManSitsIdle;
+		++_animationFrame;
+		if (_animationFrame >= Slice_Animation_Query_Number_Of_Frames(kModelAnimationShoeshineManSitsIdle)) {
+			_animationFrame = 0;
+		}
+		break;
+
 	case 1:
-		// fall through
+		*animation = kModelAnimationShoeshineManWalking;
+		++_animationFrame;
+		if (_animationFrame >= Slice_Animation_Query_Number_Of_Frames(kModelAnimationShoeshineManWalking)) {
+			_animationFrame = 0;
+		}
+		break;
+
 	case 2:
-		// fall through
+		*animation = kModelAnimationShoeshineManSitsGestureGive;
+		++_animationFrame;
+		if (_animationFrame >= Slice_Animation_Query_Number_Of_Frames(kModelAnimationShoeshineManSitsGestureGive)) {
+			_animationFrame = 0;
+		}
+		break;
+
 	case 3:
-		// fall through
+		*animation = kModelAnimationShoeshineManSitsCalmTalk;
+		++_animationFrame;
+		if (_animationFrame >= Slice_Animation_Query_Number_Of_Frames(kModelAnimationShoeshineManSitsCalmTalk)) {
+			_animationFrame = 0;
+		}
+		break;
+
 	case 4:
-		// fall through
+		*animation = kModelAnimationShoeshineManSitsMoreHeadMoveTalk;
+		++_animationFrame;
+		if (_animationFrame >= Slice_Animation_Query_Number_Of_Frames(kModelAnimationShoeshineManSitsMoreHeadMoveTalk)) {
+			_animationFrame = 0;
+		}
+		break;
+
 	case 5:
-		// fall through
+		*animation = kModelAnimationShoeshineManSitsViolentHeadMove;
+		++_animationFrame;
+		if (_animationFrame >= Slice_Animation_Query_Number_Of_Frames(kModelAnimationShoeshineManSitsViolentHeadMove)) {
+			_animationFrame = 0;
+		}
+		break;
+
 	case 6:
+		*animation = kModelAnimationShoeshineManSitsGetsUp;
+		++_animationFrame;
+		if (_animationFrame >= Slice_Animation_Query_Number_Of_Frames(kModelAnimationShoeshineManSitsGetsUp)) {
+			_animationFrame = 0;
+		}
 		break;
 
 	default:

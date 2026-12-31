@@ -42,18 +42,40 @@ void AIScriptInsectDealer::Initialize() {
 	_frameDelta = 1;
 	_var2 = 6;
 	_counter = 0;
-
-	Actor_Put_In_Set(kActorInsectDealer, kSetAR01_AR02);
-	Actor_Set_At_XYZ(kActorInsectDealer, -414.0f, 0.0f, -1199.0f, 371);
-	Actor_Set_Goal_Number(kActorInsectDealer, 0);
+	// Made it so the insect dealer won't appear if she is arrested.
+	if (_vm->_cutContent) {
+		if (!Game_Flag_Query(kFlagInsectDealerArrested)) {
+			Actor_Put_In_Set(kActorInsectDealer, kSetAR01_AR02);
+			Actor_Set_At_XYZ(kActorInsectDealer, -414.0f, 0.0f, -1199.0f, 371);
+			Actor_Set_Goal_Number(kActorInsectDealer, 0);
+		}
+	} else {
+		Actor_Put_In_Set(kActorInsectDealer, kSetAR01_AR02);
+		Actor_Set_At_XYZ(kActorInsectDealer, -414.0f, 0.0f, -1199.0f, 371);
+		Actor_Set_Goal_Number(kActorInsectDealer, 0);
+	}
 }
 
 bool AIScriptInsectDealer::Update() {
-	if (Global_Variable_Query(kVariableChapter) == 5
-	 && Actor_Query_Goal_Number(kActorInsectDealer) < 400
-	)
+	// Made it so the insect dealer will only appear in act 3 if she agreed to help you find information on the dragonfly earring. If she didn't agree she won't be at her stall
+	// since she has no reason to wait around for you.
+	if (_vm->_cutContent) {
+		if (Global_Variable_Query(kVariableChapter) == 3) {
+			if (!Actor_Clue_Query(kActorMcCoy, kCluePeruvianLadyInterview)) {
+				if (Actor_Query_Goal_Number(kActorInsectDealer) < 400) {
+					Actor_Set_Goal_Number(kActorInsectDealer, 400);
+					Item_Remove_From_World(kItemScorpions);
+				}
+			}
+		} else if (Global_Variable_Query(kVariableChapter) > 3
+		&& Actor_Query_Goal_Number(kActorInsectDealer) < 400) {
+			Actor_Set_Goal_Number(kActorInsectDealer, 400);
+			Item_Remove_From_World(kItemScorpions);
+		}
+	} else if (Global_Variable_Query(kVariableChapter) == 5
+	&& Actor_Query_Goal_Number(kActorInsectDealer) < 400) {
 		Actor_Set_Goal_Number(kActorInsectDealer, 400);
-
+	}
 	return false;
 }
 
@@ -70,6 +92,16 @@ void AIScriptInsectDealer::ReceivedClue(int clueId, int fromActorId) {
 }
 
 void AIScriptInsectDealer::ClickedByPlayer() {
+	if (_vm->_cutContent) {
+		if (Actor_Query_In_Set(kActorInsectDealer, kSetPS09)) {
+			if (!Loop_Actor_Walk_To_XYZ(kActorMcCoy, -295.0f, 0.34f, -193.0f, 12, false, false, false)) {
+				Actor_Face_Actor(kActorMcCoy, kActorInsectDealer, true);
+				Actor_Face_Actor(kActorInsectDealer, kActorMcCoy, true);
+				Actor_Says(kActorMcCoy, 4270, 18);  //00-4270.AUD	I got some more questions for you.
+				Actor_Says(kActorInsectDealer, 440, kAnimationModeTalk); //16-0440.AUD	Please, this is all I know.
+			}
+		}
+	}
 	//return false;
 }
 

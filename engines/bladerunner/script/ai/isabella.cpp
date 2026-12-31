@@ -60,7 +60,138 @@ void AIScriptIsabella::ReceivedClue(int clueId, int fromActorId) {
 }
 
 void AIScriptIsabella::ClickedByPlayer() {
+	if (_vm->_cutContent) {
+		if (Actor_Query_In_Set(kActorIsabella, kSetPS09)) {
+			if (!Loop_Actor_Walk_To_XYZ(kActorMcCoy, -473.0f, 0.2f, -133.0f, 12, false, false, false)) {
+				Actor_Face_Actor(kActorMcCoy, kActorIsabella, true);
+				Actor_Face_Actor(kActorIsabella, kActorMcCoy, true);
+				Actor_Says(kActorMcCoy, 8605, 18);//00-8605.AUD	You staying out of trouble, buddy?
+				Actor_Says(kActorIsabella, 170, kAnimationModeTalk); //59-0170.AUD	Why you pick on Mama Isabella? I never do you no harm.
+				if (Actor_Clue_Query(kActorMcCoy, kClueSpecialIngredient)
+				&& !Actor_Clue_Query(kActorMcCoy, kClueStolenCheese)
+				&& !Game_Flag_Query(kFlagIsabellaCheeseTalk)) {
+					Game_Flag_Set(kFlagIsabellaCheeseTalk);
+					Actor_Says(kActorMcCoy, 1305, 14); //00-1305.AUD	Mia and Murray tell me you're using cheese in your stew. Real cheese.
+					Actor_Says(kActorIsabella, 160, kAnimationModeTalk); //59-0160.AUD	Them old buzzards. What they know?
+					if (Actor_Query_Is_In_Current_Set(kActorMurray)) {
+						Actor_Face_Actor(kActorMcCoy, kActorMurray, true);
+						Actor_Face_Actor(kActorIsabella, kActorMurray, true);
+						Actor_Face_Actor(kActorMurray, kActorIsabella, true);
+						Actor_Face_Actor(kActorMia, kActorIsabella, true);
+						Actor_Says(kActorMia, 140, kAnimationModeTalk); //22-0140.AUD	That stew she makes, it always did taste a little gamey.
+						Actor_Says(kActorMurray, 220, kAnimationModeTalk); //31-0220.AUD	She's always bragging about her special ingredient.
+						Actor_Says(kActorMurray, 230, kAnimationModeTalk); //31-0230.AUD	And she charges an arm and leg for it, too.
+						Actor_Says(kActorMurray, 320, kAnimationModeTalk); //31-0320.AUD	Ah... when I was young we respected our elders.
+						Delay(1000);
+						Actor_Face_Actor(kActorIsabella, kActorMcCoy, true);
+						Actor_Face_Actor(kActorMcCoy, kActorIsabella, true);
+					}
+					Actor_Says(kActorIsabella, 140, kAnimationModeTalk); //59-0140.AUD	Don't know nothing about cheese. That stuff illegal. It bad news.
+					Actor_Says(kActorMcCoy, 1365, 13); //00-1365.AUD	I'm not looking to bust the dealer. I just want to know who bought it.
+					Delay(2000);
+					if (Actor_Query_Is_In_Current_Set(kActorMurray)) {
+						Actor_Face_Actor(kActorMcCoy, kActorMurray, true);
+						Actor_Face_Actor(kActorIsabella, kActorMurray, true);
+						Actor_Face_Actor(kActorMurray, kActorIsabella, true);
+						Actor_Says(kActorMurray, 260, kAnimationModeTalk); //31-0260.AUD	Spit it out, woman! McCoy doesn't have all day!
+						Actor_Face_Actor(kActorIsabella, kActorMcCoy, true);
+						Actor_Face_Actor(kActorMcCoy, kActorIsabella, true);
+						Delay (2000);
+					}
+					Actor_Says(kActorMcCoy, 8590, 13);  // Not the talkative type
+					if (Player_Query_Agenda() == kPlayerAgendaSurly
+					|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+						Actor_Says(kActorMcCoy, 4360, 16); //00-4360.AUD	Tell it straight or I'm gonna make sure you get the same as he gets. Full conspiracy, payable for 25.
+						Delay(1000);
+						Actor_Says(kActorIsabella, 180, kAnimationModeTalk); //59-0180.AUD	My sister. She got connections.
+						Actor_Says(kActorMcCoy, 1380, kAnimationModeTalk);
+						Actor_Says(kActorIsabella, 190, kAnimationModeTalk); //59-0190.AUD	She back in Jamaica, mon. Far away from here. She send me cheese once maybe twice a month.
+						if (Game_Flag_Query(kFlagSadikIsReplicant)) {
+							Delay(2000);
+							Actor_Says(kActorIsabella, 210, kAnimationModeTalk); //59-0210.AUD	You know, funny thing you asking about the cheese. Last week this ugly little man, he ran by. Grab whole box of empty takeout cartons right off the counter.
+							Actor_Says(kActorIsabella, 240, kAnimationModeTalk);
+							Actor_Says(kActorMcCoy, 1385, kAnimationModeTalk);
+							Actor_Says(kActorIsabella, 260, kAnimationModeTalk);
+							Actor_Says(kActorMcCoy, 1390, kAnimationModeTalk);
+							if (Actor_Query_Is_In_Current_Set(kActorGordo)) {
+								Actor_Face_Actor(kActorIsabella, kActorGordo, true);
+								Delay(1500);
+								Actor_Face_Actor(kActorGordo, kActorIsabella, true);
+								Delay(1500);
+							}
+							Actor_Says(kActorIsabella, 300, kAnimationModeTalk); //59-0300.AUD	Short, real short. Bad clothes, colors way too bright. Funny bow tie.
+							Actor_Clue_Acquire(kActorMcCoy, kClueStolenCheese, false, kActorIsabella);
+							if (Actor_Query_Is_In_Current_Set(kActorGordo)) {
+								Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
+								Delay(1500);
+								Actor_Face_Actor(kActorGordo, kActorMcCoy, true);
+								Delay(1500);
+								Actor_Face_Actor(kActorIsabella, kActorMcCoy, true);
+								if (!Actor_Clue_Query(kActorMcCoy, kClueGordoConfession)) {
+									if (Actor_Clue_Query(kActorMcCoy, kClueCheese)) {
+										Actor_Face_Actor(kActorIsabella, kActorMcCoy, true);
+										Actor_Says(kActorMcCoy, 6540, 23); //00-6540.AUD	Did you steal this cheese from Kingston Kitchen?
+										if (Actor_Query_Intelligence(kActorGordo) == 80) {
+											Actor_Face_Actor(kActorIsabella, kActorGordo, true);
+											Actor_Says(kActorGordo, 1280, 13); //02-1280.AUD	Hey, baby. I may steal a line or two. But I'd never steal some cheese. I don't do dairy.
+											Actor_Face_Actor(kActorIsabella, kActorMcCoy, true);
+											if (Player_Query_Agenda() == kPlayerAgendaSurly
+											|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+												Actor_Says(kActorMcCoy, 6590, 15); //00-6590.AUD	The owner described you to a tee. Even down to that rotten bow tie you always wear.
+											} else {
+												Actor_Says(kActorMcCoy, 6995, 18); //00-6995.AUD	That's not what I heard. You wanna set the record straight?
+											}
+										}
+									} else {
+										Actor_Face_Actor(kActorMcCoy, kActorIsabella, true);
+										Actor_Says(kActorMcCoy, 3250, kAnimationModeTalk);
+										Actor_Face_Actor(kActorIsabella, kActorGordo, true);
+										Actor_Says(kActorGordo, 530, 18);
+										Actor_Face_Actor(kActorMcCoy, kActorIsabella, true);
+										Actor_Says(kActorMcCoy, 3300, 15);
+										if (Actor_Query_Intelligence(kActorGordo) == 60) {
+											Actor_Face_Actor(kActorIsabella, kActorGordo, true);
+											Actor_Says(kActorGordo, 540, 13);
+											Actor_Face_Actor(kActorMcCoy, kActorIsabella, true);
+											Actor_Says(kActorMcCoy, 3305, kAnimationModeTalk);
+											Actor_Face_Actor(kActorIsabella, kActorGordo, true);
+											Actor_Says(kActorGordo, 550, 16); //02-0550.AUD	For crying out loud. Can't a guy make a living in this fakakta place without being hassled?
+											Actor_Face_Actor(kActorMcCoy, kActorIsabella, true);
+											Actor_Says(kActorMcCoy, 7815, 13); //00-7815.AUD	No.
+											Actor_Clue_Acquire(kActorMcCoy, kClueGordoConfession, true, kActorGordo);
+											Delay(1000);
+										}
+									}
+								} else {
+									Actor_Face_Actor(kActorMcCoy, kActorIsabella, true);
+									Actor_Says(kActorMcCoy, 3250, kAnimationModeTalk);
+									Delay(1000);
+								}
+								Actor_Face_Actor(kActorIsabella, kActorGordo, true);
+								Actor_Says(kActorMcCoy, 6600, 13); //00-6600.AUD	Why the big deal over food?
+								Actor_Says(kActorGordo, 1310, 14); //02-1310.AUD	It was just some cheese, McCoy. And some takeout cartons.
+								Actor_Face_Actor(kActorIsabella, kActorMcCoy, true);
+								if (Actor_Clue_Query(kActorMcCoy, kClueKingstonKitchenBox1)
+								|| Actor_Clue_Query(kActorMcCoy, kClueKingstonKitchenBox2)) {
+									Actor_Says(kActorMcCoy, 6595, 15); //00-6595.AUD	And you gave the takeout cartons to Sadik.
+								}
+								Actor_Face_Actor(kActorIsabella, kActorMcCoy, true);
+								Actor_Says(kActorMcCoy, 6555, 15); //00-6555.AUD	Let's hear the rest of it.
+								Actor_Face_Actor(kActorIsabella, kActorGordo, true);
+								Actor_Says(kActorGordo, 1030, 11); //02-1030.AUD	Sorry, Charlie.
+								Delay (2000);
+								Actor_Face_Actor(kActorMcCoy, kActorIsabella, true);
+								Actor_Face_Actor(kActorIsabella, kActorMcCoy, true);
+								Actor_Says(kActorMcCoy, 1970, 13); //00-1970.AUD	You should start thinking about the company you keep.
+								Actor_Says(kActorIsabella, 330, kAnimationModeTalk); //59-0330.AUD	You bet, mon. That cheese's been nothing but trouble for Mama Isabella.
+							}
+						}
+					}
+				}
+			}
+		}
 	//return false;
+	}
 }
 
 void AIScriptIsabella::EnteredSet(int setId) {

@@ -86,27 +86,46 @@ void AIScriptPhotographer::ReceivedClue(int clueId, int fromActorId) {
 
 void AIScriptPhotographer::ClickedByPlayer() {
 	if ( Actor_Clue_Query(kActorMcCoy, kClueDragonflyEarring)
-	 && !Actor_Clue_Query(kActorMcCoy, kClueVictimInformation)
 	 && !Game_Flag_Query(kFlagTB06PhotographTalk1)
+	 && !Actor_Clue_Query(kActorMcCoy, kClueBombingSuspect)
 	) {
 		AI_Movement_Track_Pause(kActorPhotographer);
 		Actor_Face_Actor(kActorMcCoy, kActorPhotographer, true);
 		Actor_Says(kActorMcCoy, 5300, 14);
 		Actor_Face_Actor(kActorPhotographer, kActorMcCoy, true);
 		Actor_Says(kActorPhotographer, 20, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 5305, 15);
+		if (_vm->_cutContent) {
+			if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+				Actor_Says(kActorMcCoy, 2485, 13); //00-2485.AUD	I've a hard time believing that.
+			} else {
+				Actor_Says(kActorMcCoy, 5305, 15);
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 5305, 15);
+		}
 		Game_Flag_Set(kFlagTB06PhotographTalk1);
 		AI_Movement_Track_Unpause(kActorPhotographer);
 	} else {
 		AI_Movement_Track_Pause(kActorPhotographer);
 		Actor_Face_Actor(kActorMcCoy, kActorPhotographer, true);
 		Actor_Face_Actor(kActorPhotographer, kActorMcCoy, true);
-		if (_vm->_cutContent && Random_Query(1, 10) < 3) {
-			Actor_Says(kActorMcCoy, 8516, 14); // Any idea if they were real dogs? (gets no answer)
-			Actor_Says(kActorPhotographer, 60, kAnimationModeTalk);
+		// Made it so if McCoy is surly or erratic he is harsher towards the photographer.
+		if (_vm->_cutContent) {
+			if (Player_Query_Agenda() == kPlayerAgendaSurly
+			|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+				Actor_Says(kActorMcCoy, 8519, kAnimationModeTalk); // 00-8519.AUD	What do you say we dish each other the straight goods.
+				Actor_Says(kActorPhotographer, 80, kAnimationModeTalk); //37-0080.AUD	You ain't talking to some flunky, McCoy.
+			} else {
+				Actor_Says(kActorMcCoy, 5310, 11); //00-5310.AUD	You spot anything you think I ought to know about, tell me.
+				if (Actor_Clue_Query(kActorMcCoy, kCluePoliceWeaponUsed)) {
+					Actor_Says(kActorPhotographer, 40, kAnimationModeTalk); // 37-0040.AUD	Absolutely.
+				} else {
+					Actor_Says(kActorPhotographer, 80, kAnimationModeTalk); //37-0080.AUD	You ain't talking to some flunky, McCoy.
+				}
+			}
 		} else {
-			Actor_Says(kActorMcCoy, 5310, 11);
-			Actor_Says(kActorPhotographer, 40, kAnimationModeTalk);
+			Actor_Says(kActorMcCoy, 5310, 11); //00-5310.AUD	You spot anything you think I ought to know about, tell me.
+			Actor_Says(kActorPhotographer, 40, kAnimationModeTalk); // 37-0040.AUD	Absolutely.
 		}
 		AI_Movement_Track_Unpause(kActorPhotographer);
 	}

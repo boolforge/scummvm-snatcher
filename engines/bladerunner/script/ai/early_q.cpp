@@ -107,6 +107,10 @@ void AIScriptEarlyQ::TimerExpired(int timer) {
 		Actor_Change_Animation_Mode(kActorEarlyQ, 29);
 		Delay(2500);
 		Actor_Face_Actor(kActorEarlyQ, kActorMcCoy, true);
+		if (_vm->_cutContent) {
+			Actor_Change_Animation_Mode(kActorEarlyQ, 4);
+			Delay(1000);
+		}
 		Actor_Change_Animation_Mode(kActorEarlyQ, kAnimationModeCombatAttack);
 		Delay(100);
 		_vm->_aiScripts->callChangeAnimationMode(kActorMcCoy, kAnimationModeCombatHit);
@@ -183,7 +187,59 @@ void AIScriptEarlyQ::ReceivedClue(int clueId, int fromActorId) {
 }
 
 void AIScriptEarlyQ::ClickedByPlayer() {
-	//return false;
+	// This code is for when Early Q is arrested and you talk to him in the cell blocks.
+	if (_vm->_cutContent) {
+		if (Actor_Query_In_Set(kActorEarlyQ, kSetPS09)) {
+			if (!Loop_Actor_Walk_To_XYZ(kActorMcCoy, -381.11f, 0.0f, -135.55f, 0, false, false, false)) {
+				Actor_Face_Actor(kActorMcCoy, kActorEarlyQ, true);
+				Actor_Face_Actor(kActorEarlyQ, kActorMcCoy, true);
+				Actor_Says(kActorMcCoy, 3520, kAnimationModeTalk); //00-3520.AUD	Hey, Early.
+				Actor_Says(kActorEarlyQ, 340, kAnimationModeTalk); //18-0340.AUD	No more free drinks for you, buddy boy.
+			}
+		}
+		if (Actor_Query_In_Set(kActorEarlyQ, kSetKP07)) {
+			if (!Game_Flag_Query(kFlagEarlyQDead)) {
+				Loop_Actor_Walk_To_Actor(kActorMcCoy, kActorEarlyQ, 24, false, false);
+				Actor_Face_Actor(kActorMcCoy, kActorEarlyQ, true);
+				Actor_Face_Actor(kActorEarlyQ, kActorMcCoy, true);
+				Actor_Says(kActorMcCoy, 8513, 18); //00-8513.AUD	Early, how's it hanging?
+				Actor_Says(kActorEarlyQ, 360, kAnimationModeTalk); //18-0360.AUD	Thick, slick and hard as a brick. How's yours, General?
+				if (Player_Query_Agenda() != kPlayerAgendaSurly
+				&& Player_Query_Agenda() != kPlayerAgendaErratic) {
+					if (Actor_Clue_Query(kActorMcCoy, kClueCollectionReceipt)
+					||  Actor_Clue_Query(kActorMcCoy, kClueEarlyQsClub)) {
+						Actor_Says(kActorMcCoy, 5150, 18); //00-5150.AUD	One more thing.
+						Actor_Change_Animation_Mode(kActorMcCoy, 23);
+						Actor_Change_Animation_Mode(kActorEarlyQ, 23);
+						Delay(800);
+						if (Actor_Clue_Query(kActorMcCoy, kClueCollectionReceipt)) {
+							Actor_Clue_Lose(kActorMcCoy, kClueCollectionReceipt);
+							Actor_Clue_Acquire(kActorEarlyQ, kClueCollectionReceipt, true, -1);
+							Item_Pickup_Spin_Effect_From_Actor(kModelAnimationCollectionReceipt, kActorEarlyQ, 0, 0);
+							Delay(1500);
+						}
+						if (Actor_Clue_Query(kActorMcCoy, kClueEarlyQsClub)) {
+							Actor_Clue_Lose(kActorMcCoy, kClueEarlyQsClub);
+							Actor_Clue_Acquire(kActorEarlyQ, kClueEarlyQsClub, true, -1);
+							Item_Pickup_Spin_Effect_From_Actor(kModelAnimationVideoDisc, kActorEarlyQ, 0, 0);
+							Delay(1500);
+						}
+						Actor_Says(kActorMcCoy, 8170, 13); //00-8170.AUD	There you go.
+					}
+				}
+			}
+		}
+		if (Game_Flag_Query(kFlagEarlyQDead)) {
+			if (Player_Query_Agenda() == kPlayerAgendaSurly
+			|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+				Actor_Says(kActorMcCoy, 8590, 18); //00-8590.AUD	Not the talkative type
+			} else if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+				Actor_Says(kActorMcCoy, 8630, 12);  // What a waste
+			} else {
+				Actor_Says(kActorMcCoy, 8665, 13); //00-8665.AUD	Disgusting.
+			}
+		}
+	}
 }
 
 void AIScriptEarlyQ::EnteredSet(int setId) {
@@ -204,9 +260,6 @@ void AIScriptEarlyQ::OtherAgentEnteredCombatMode(int otherActorId, int combatMod
 	 &&  combatMode
 	 && !Game_Flag_Query(kFlagNR04McCoyAimedAtEarlyQ)
 	) {
-		if (!Game_Flag_Query(kFlagNotUsed565)) {
-			Game_Flag_Set(kFlagNotUsed565);
-		}
 		Game_Flag_Set(kFlagNR04McCoyAimedAtEarlyQ);
 		AI_Countdown_Timer_Reset(kActorEarlyQ, kActorTimerAIScriptCustomTask0);
 		Actor_Set_Goal_Number(kActorEarlyQ, kGoalEarlyQNR04McCoyPulledGun);
@@ -217,9 +270,6 @@ void AIScriptEarlyQ::OtherAgentEnteredCombatMode(int otherActorId, int combatMod
 	 &&  otherActorId == kActorMcCoy
 	 && !combatMode
 	) {
-		if (Game_Flag_Query(kFlagNotUsed565)) {
-			Game_Flag_Reset(kFlagNotUsed565);
-		}
 		AI_Countdown_Timer_Reset(kActorEarlyQ, kActorTimerAIScriptCustomTask1);
 		Actor_Set_Goal_Number(kActorEarlyQ, kGoalEarlyQNR04Talk3);
 		return; //true;
@@ -241,13 +291,67 @@ bool AIScriptEarlyQ::ShotAtAndHit() {
 	 && Actor_Query_Goal_Number(kActorEarlyQ) <= 217
 	) {
 		Actor_Set_Goal_Number(kActorEarlyQ, kGoalEarlyQNR04GetShot);
-		return true;
 	}
-
 	return false;
 }
 
 void AIScriptEarlyQ::Retired(int byActorId) {
+	if (Actor_Query_In_Set(kActorEarlyQ, kSetKP07)) {
+		Global_Variable_Decrement(kVariableReplicantsSurvivorsAtMoonbus, 1);
+		Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 2);
+		Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+		Game_Flag_Set(kFlagEarlyQDead);
+		if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+			Global_Variable_Increment (kVariableChinyen, 200);
+		}
+		Actor_Modify_Friendliness_To_Other(kActorGaff, kActorMcCoy, 2);
+
+		if (Global_Variable_Query(kVariableReplicantsSurvivorsAtMoonbus) == 0) {
+			Player_Loses_Control();
+			if (Actor_Query_In_Set(kActorRunciter, kSetKP07)) {
+				Loop_Actor_Walk_To_XYZ(kActorRunciter, -12.0f, -41.58f, 72.0f, 0, true, false, false);
+				Actor_Put_In_Set(kActorRunciter, kSetKP05_KP06);
+			}
+			if (Actor_Query_In_Set(kActorCrazylegs, kSetKP07)) {
+				Loop_Actor_Walk_To_XYZ(kActorCrazylegs, -12.0f, -41.58f, 72.0f, 0, true, false, false);
+				Actor_Put_In_Set(kActorCrazylegs, kSetKP05_KP06);
+			}
+			if (Actor_Query_In_Set(kActorGrigorian, kSetKP07)) {
+				Actor_Face_Heading(kActorGrigorian, 900, false);
+				Delay(1000);
+				Actor_Put_In_Set(kActorGrigorian, kSetKP05_KP06);
+			}
+			if (Game_Flag_Query(kFlagRunciterIsReplicant)) {
+				if (Actor_Query_Goal_Number(kActorRunciter) < kGoalRunciterDead) {
+					Delay(1000);
+					Sound_Play(kSfxSMCAL3, 100, 0, 0, 50);
+					Actor_Set_Goal_Number(kActorRunciter, kGoalRunciterDead);
+				}
+			}
+			if (Game_Flag_Query(kFlagCrazylegsIsReplicant)) {
+				if (!Game_Flag_Query(kFlagCrazylegsDead)) {
+					Delay(1000);
+					Sound_Play(kSfxSMCAL3, 100, 0, 0, 50);
+					Game_Flag_Set(kFlagCrazylegsDead);
+				}
+			}
+			if (Game_Flag_Query(kFlagGrigorianIsReplicant)) {
+				if (!Game_Flag_Query(kFlagGrigorianDead)) {
+					Delay(1000);
+					Sound_Play(kSfxSMCAL3, 100, 0, 0, 50);
+					Game_Flag_Set(kFlagGrigorianDead);
+				}
+			}
+			Delay(2000);
+			Player_Set_Combat_Mode(false);
+			Delay(2000);
+			Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
+			Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+			Game_Flag_Set(kFlagKP07toKP06);
+			Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+			Set_Enter(kSetKP05_KP06, kSceneKP06);
+		}
+	}
 	// return false;
 }
 
@@ -336,8 +440,12 @@ bool AIScriptEarlyQ::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 
 	case kGoalEarlyQNR04GoToMcCoy:
 		Loop_Actor_Walk_To_Actor(kActorEarlyQ, 0, 36, false, false);
-		AI_Countdown_Timer_Reset(kActorEarlyQ, kActorTimerAIScriptCustomTask0);
-		AI_Countdown_Timer_Start(kActorEarlyQ, kActorTimerAIScriptCustomTask0, 4);
+		if (_vm->_cutContent) {
+			Actor_Set_Goal_Number(kActorEarlyQ, kGoalEarlyQNR04HandDrink);
+		} else {
+			AI_Countdown_Timer_Reset(kActorEarlyQ, kActorTimerAIScriptCustomTask0);
+			AI_Countdown_Timer_Start(kActorEarlyQ, kActorTimerAIScriptCustomTask0, 4);
+		}
 		break;
 
 	case kGoalEarlyQNR04McCoyPulledGun:
@@ -346,23 +454,91 @@ bool AIScriptEarlyQ::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		Actor_Face_Actor(kActorMcCoy, kActorEarlyQ, true);
 		Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeCombatIdle);
 		_vm->_aiScripts->callChangeAnimationMode(kActorMcCoy, kAnimationModeCombatAim);
-		Actor_Says(kActorEarlyQ, 130, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 3400, kAnimationModeCombatAim);
-		Actor_Says_With_Pause(kActorEarlyQ, 140, 1.0f, kAnimationModeTalk);
-		Actor_Says_With_Pause(kActorEarlyQ, 150, 1.0f, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 3405, kAnimationModeCombatAim);
-		Actor_Says(kActorEarlyQ, 160, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 3410, kAnimationModeCombatAim);
-		_vm->_aiScripts->callChangeAnimationMode(kActorMcCoy, kAnimationModeCombatIdle);
-		Loop_Actor_Walk_To_XYZ(kActorMcCoy, 31.22f, 0.0f, 267.51f, 0, true, false, false);
-		Actor_Set_Goal_Number(kActorEarlyQ, kGoalEarlyQNR04SitDown);
+		// Made it so when Early Q is a replicant and McCoy pulls his gun on Early Q he won't give up Dektora and the reps. Instead Early Q will remain calm and try to bargain with Mccoy.
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagEarlyQIsReplicant)) {
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| (Player_Query_Agenda() == kPlayerAgendaErratic)) {
+					Actor_Says(kActorMcCoy, 8950, -1); //00-8950.AUD	Hold it right there!
+				} else {
+					Actor_Says(kActorMcCoy, 460, -1); //00-0460.AUD	Hold it right there!
+				}
+				Delay (500);
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| (Player_Query_Agenda() == kPlayerAgendaErratic)) {
+					Actor_Says(kActorMcCoy, 3400, kAnimationModeCombatAim); //00-3400.AUD	Cough up some dirt, Early. Or I'm taking this disc downtown.
+				} else {
+					Actor_Says(kActorMcCoy, 6985, kAnimationModeCombatAim); //00-6985.AUD	Got the straight scoop for me or what?
+				}
+				Delay(2000);
+				Actor_Says(kActorMcCoy, 8590, kAnimationModeCombatAim); //00-8590.AUD	Not the talkative type
+				Delay(1000);
+				Actor_Says(kActorMcCoy, 3405, kAnimationModeCombatAim); //00-3405.AUD	Sit down.
+				Delay(2000);
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| (Player_Query_Agenda() == kPlayerAgendaErratic)) {
+					Actor_Says(kActorMcCoy, 3410, kAnimationModeCombatAim); //00-3410.AUD	Sit down!
+				}
+				_vm->_aiScripts->callChangeAnimationMode(kActorMcCoy, kAnimationModeCombatIdle);
+				Player_Loses_Control();
+				Loop_Actor_Walk_To_XYZ(kActorMcCoy, 31.22f, 0.0f, 267.51f, 0, true, false, false);
+				Player_Gains_Control();
+				Actor_Set_Goal_Number(kActorEarlyQ, kGoalEarlyQNR04SitDown);
+			} else {
+				Actor_Says(kActorEarlyQ, 130, kAnimationModeTalk); //18-0130.AUD	(grunts) Whoa!
+				Actor_Says(kActorMcCoy, 3400, kAnimationModeCombatAim); //00-3400.AUD	Cough up some dirt, Early. Or I'm taking this disc downtown.
+				if (!Actor_Clue_Query(kActorMcCoy, kClueEarlyQInterview)) {
+					Actor_Says_With_Pause(kActorEarlyQ, 140, 1.0f, kAnimationModeTalk); //18-0140.AUD	You want Dektora? Is that it? The girl with the Rep friends?
+					Actor_Clue_Acquire(kActorMcCoy, kClueEarlyQInterview, false, kActorEarlyQ);
+					if (Player_Query_Agenda() == kPlayerAgendaSurly
+					|| (Player_Query_Agenda() == kPlayerAgendaErratic)) {
+						if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+							Actor_Says(kActorMcCoy, 2215, kAnimationModeCombatAim); //00-2215.AUD	That's right.
+						}
+					}
+					Actor_Says_With_Pause(kActorEarlyQ, 150, 1.0f, kAnimationModeTalk);
+					Actor_Says(kActorMcCoy, 3405, kAnimationModeCombatAim);
+					Actor_Says(kActorEarlyQ, 160, kAnimationModeTalk);
+				} else {
+					Actor_Says(kActorMcCoy, 3405, kAnimationModeCombatAim);
+					Delay(1000);
+				}
+				Actor_Says(kActorMcCoy, 3410, kAnimationModeCombatAim); //00-3410.AUD	Sit down!
+				_vm->_aiScripts->callChangeAnimationMode(kActorMcCoy, kAnimationModeCombatIdle);
+				Player_Loses_Control();
+				Loop_Actor_Walk_To_XYZ(kActorMcCoy, 31.22f, 0.0f, 267.51f, 0, true, false, false);
+				Player_Gains_Control();
+				Actor_Set_Goal_Number(kActorEarlyQ, kGoalEarlyQNR04SitDown);
+			}
+		} else {
+			Actor_Says_With_Pause(kActorEarlyQ, 140, 1.0f, kAnimationModeTalk);
+			Actor_Says_With_Pause(kActorEarlyQ, 150, 1.0f, kAnimationModeTalk);
+			Actor_Says(kActorMcCoy, 3405, kAnimationModeCombatAim);
+			Actor_Says(kActorEarlyQ, 160, kAnimationModeTalk);
+			Actor_Says(kActorMcCoy, 3410, kAnimationModeCombatAim);
+			_vm->_aiScripts->callChangeAnimationMode(kActorMcCoy, kAnimationModeCombatIdle);
+			Loop_Actor_Walk_To_XYZ(kActorMcCoy, 31.22f, 0.0f, 267.51f, 0, true, false, false);
+			Actor_Set_Goal_Number(kActorEarlyQ, kGoalEarlyQNR04SitDown);
+		}
 		break;
 
 	case kGoalEarlyQNR04ScorpionsCheck:
-		if (Game_Flag_Query(kFlagAR02DektoraBoughtScorpions)) {
-			Actor_Set_Goal_Number(kActorEarlyQ, kGoalEarlyQNR04StungByScorpions);
+		if (_vm->_cutContent) {
+			if (!Game_Flag_Query(kFlagEarlyQIsReplicant)) {
+				if (Game_Flag_Query(kFlagAR02DektoraBoughtScorpions)) {
+					Actor_Set_Goal_Number(kActorEarlyQ, kGoalEarlyQNR04StungByScorpions);
+				} else {
+					Actor_Set_Goal_Number(kActorEarlyQ, kGoalEarlyQNR04Talk2);
+				}
+			} else {
+				Actor_Set_Goal_Number(kActorEarlyQ, kGoalEarlyQNR04Talk2);
+			}
 		} else {
-			Actor_Set_Goal_Number(kActorEarlyQ, kGoalEarlyQNR04Talk2);
+			if (Game_Flag_Query(kFlagAR02DektoraBoughtScorpions)) {
+				Actor_Set_Goal_Number(kActorEarlyQ, kGoalEarlyQNR04StungByScorpions);
+			} else {
+				Actor_Set_Goal_Number(kActorEarlyQ, kGoalEarlyQNR04Talk2);
+			}
 		}
 		break;
 
@@ -379,8 +555,15 @@ bool AIScriptEarlyQ::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		break;
 
 	case kGoalEarlyQNR04WaitForPulledGun:
-		AI_Countdown_Timer_Reset(kActorEarlyQ, kActorTimerAIScriptCustomTask1);
-		AI_Countdown_Timer_Start(kActorEarlyQ, kActorTimerAIScriptCustomTask1, 5);
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagEarlyQIsReplicant)) {
+				AI_Countdown_Timer_Reset(kActorEarlyQ, kActorTimerAIScriptCustomTask1);
+				AI_Countdown_Timer_Start(kActorEarlyQ, kActorTimerAIScriptCustomTask1, 5);
+			}
+		} else {
+			AI_Countdown_Timer_Reset(kActorEarlyQ, kActorTimerAIScriptCustomTask1);
+			AI_Countdown_Timer_Start(kActorEarlyQ, kActorTimerAIScriptCustomTask1, 5);
+		}
 		break;
 
 	case kGoalEarlyQNR04TakeDisk:
@@ -388,10 +571,43 @@ bool AIScriptEarlyQ::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		Actor_Says(kActorEarlyQ, 10, kAnimationModeTalk);
 		Actor_Says(kActorEarlyQ, 20, kAnimationModeTalk);
 		Actor_Clue_Lose(kActorMcCoy, kClueEarlyQsClub);
-		Scene_Exits_Enable();
-		Player_Gains_Control();
-		Game_Flag_Set(kFlagNR01McCoyIsDrugged);
-		Actor_Set_Goal_Number(kActorHanoi, kGoalHanoiThrowOutMcCoy);
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagEarlyQIsReplicant)
+			&& Actor_Query_Intelligence(kActorClovis) > 90
+			&& Actor_Query_Intelligence(kActorSadik) > 80) {
+				Actor_Clue_Lose(kActorMcCoy, kClueDNAMarcus);
+				Actor_Clue_Lose(kActorMcCoy, kClueDNASebastian);
+				Actor_Clue_Lose(kActorMcCoy, kClueDNAMoraji);
+				Actor_Clue_Lose(kActorMcCoy, kClueDNAChew);
+			} else if (Game_Flag_Query(kFlagEarlyQIsReplicant)
+			&& Actor_Query_Intelligence(kActorClovis) < 90
+			&& Actor_Query_Intelligence(kActorSadik) > 80) {
+				Actor_Clue_Lose(kActorMcCoy, kClueDNAMarcus);
+				Actor_Clue_Lose(kActorMcCoy, kClueDNASebastian);
+			} else if (Game_Flag_Query(kFlagEarlyQIsReplicant)
+			&& Actor_Query_Intelligence(kActorClovis) > 90
+			&& Actor_Query_Intelligence(kActorSadik) < 80) {
+				Actor_Clue_Lose(kActorMcCoy, kClueDNAMoraji);
+				Actor_Clue_Lose(kActorMcCoy, kClueDNAChew);
+			}
+		}
+		// Made it so when McCoy is drugged by Early Q McCoy now appears in his apartment.
+		if (_vm->_cutContent) {
+			Actor_Set_Goal_Number(kActorEarlyQ, kGoalEarlyQNR04Leave);
+			Music_Stop(1u);
+			Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
+			Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+			Game_Flag_Set(kFlagNR01McCoyIsDrugged);
+			Set_Enter(kSetMA04, kSceneMA04);
+			Scene_Exits_Enable();
+			Player_Gains_Control();
+		}
+		if (!_vm->_cutContent) {
+			Scene_Exits_Enable();
+			Player_Gains_Control();
+			Game_Flag_Set(kFlagNR01McCoyIsDrugged);
+			Actor_Set_Goal_Number(kActorHanoi, kGoalHanoiThrowOutMcCoy);
+		}
 		break;
 
 	case kGoalEarlyQNR04HandDrink:
@@ -411,8 +627,77 @@ bool AIScriptEarlyQ::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		Actor_Change_Animation_Mode(kActorEarlyQ, kAnimationModeDie);
 		Delay(250);
 		Actor_Set_At_XYZ(kActorEarlyQ, 109.0, 0.0, 374.0, 0);
-		Actor_Set_Goal_Number(kActorHanoi, kGoalHanoiNR04Enter);
-		Player_Set_Combat_Mode(false);
+		// Made it so if McCoy shoots Early Q and he is a replicant Hanoi won't come in the room and shoot McCoy. Instead McCoy will say
+		// easy money and will receive 200 chinyen.
+		// Made it so this code only activates in set NR04 and not in the moonbus.
+		// Made it so if McCoy chooses to shoot Early Q the scene will play out in several different ways depending on Early and Hanois replicant status.
+		// If Early is a replicant  say easy money and receive 200 chinyen.
+		// If Early is a human McCoy says he did the city a favour and the McCoy retired a human flag will activate.
+		// Hanoi will show up to shoot McCoy after these two scenarios if he is a replicant and if he is human he will not show up at all.
+		if (_vm->_cutContent) {
+			if (Actor_Query_In_Set(kActorEarlyQ, kSetNR04)) {
+				if (Game_Flag_Query(kFlagEarlyQIsReplicant)) {
+					Game_Flag_Set(kFlagEarlyQDead);
+					Game_Flag_Set(kFlagMcCoyRetiredReplicant);
+					Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+					Actor_Voice_Over(920, kActorVoiceOver); //99-0920.AUD	Easy money.
+					Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 2);
+					Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, -2);
+					Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, 2);
+					Actor_Modify_Friendliness_To_Other(kActorGaff, kActorMcCoy, 2);
+					Actor_Set_Targetable(kActorEarlyQ, false);
+					Scene_Exits_Enable();
+					if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+						Global_Variable_Increment (kVariableChinyen, 200);
+					}
+					if (Game_Flag_Query(kFlagHanoiIsReplicant)
+					&& !Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+						Actor_Set_Goal_Number(kActorHanoi, kGoalHanoiNR04Enter);
+					}
+				} else {
+					Delay(2000);
+					if (Player_Query_Agenda() == kPlayerAgendaSurly
+					|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+						Actor_Voice_Over(2080, kActorVoiceOver); //99-2080.AUD	I'd done the city a favor.
+						Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -2);
+						Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, 2);
+						Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, -2);
+						Actor_Set_Targetable(kActorEarlyQ, false);
+						Game_Flag_Set(kFlagMcCoyRetiredHuman);
+						Game_Flag_Set(kFlagEarlyQDead);
+					} else if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+						Actor_Voice_Over(2100, kActorVoiceOver);
+						Player_Set_Combat_Mode(false);
+						Delay(2000);
+						Actor_Voice_Over(300, kActorVoiceOver); //99-0300.AUD	I'd screwed up. Plain and simple.
+						Delay(2000);
+						Outtake_Play(kOuttakeAway1, true, -1);
+						Actor_Set_Goal_Number(kActorMcCoy, kGoalMcCoyArrested);
+					} else {
+						Actor_Voice_Over(2100, kActorVoiceOver); //99-2100.AUD	I'd crossed the line.
+						Player_Set_Combat_Mode(false);
+						Delay(2000);
+						Actor_Voice_Over(300, kActorVoiceOver); //99-0300.AUD	I'd screwed up. Plain and simple.
+						Actor_Voice_Over(2120, kActorVoiceOver); //99-2120.AUD	I didn't have a lot of time and my options were pretty lousy.
+						Actor_Voice_Over(2130, kActorVoiceOver); //99-2130.AUD	Stay and face the music or take off and hope I didn't get caught.
+						Actor_Set_Targetable(kActorEarlyQ, false);
+						Game_Flag_Set(kFlagMcCoyRetiredHuman);
+						Game_Flag_Set(kFlagEarlyQDead);
+						Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -2);
+						Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, -2);
+						Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, 2);
+					}
+					Scene_Exits_Enable();
+					if (Game_Flag_Query(kFlagHanoiIsReplicant)
+					&& !Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+						Actor_Set_Goal_Number(kActorHanoi, kGoalHanoiNR04Enter);
+					}
+				}
+			}
+		} else {
+			Actor_Set_Goal_Number(kActorHanoi, kGoalHanoiNR04Enter);
+			Player_Set_Combat_Mode(false);
+		}
 		break;
 
 	case kGoalEarlyQNR04Leave:
@@ -434,7 +719,7 @@ bool AIScriptEarlyQ::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 
 	case kGoalEarlyQNR05WillLeave:
 		AI_Countdown_Timer_Reset(kActorEarlyQ, kActorTimerAIScriptCustomTask0);
-		AI_Countdown_Timer_Start(kActorEarlyQ, kActorTimerAIScriptCustomTask0, 20);
+		AI_Countdown_Timer_Start(kActorEarlyQ, kActorTimerAIScriptCustomTask0, 5);
 		break;
 
 	case kGoalEarlyQNR05Leave:

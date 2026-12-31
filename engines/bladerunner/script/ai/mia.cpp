@@ -45,7 +45,9 @@ bool AIScriptMia::Update() {
 	) {
 		Actor_Set_Goal_Number(kActorMia, 300);
 	}
-
+	if (_vm->_cutContent && Game_Flag_Query(kFlagMiaAndMurrayArrested)) {
+		Actor_Set_Goal_Number(kActorMia, 300);
+	}
 	return false;
 }
 
