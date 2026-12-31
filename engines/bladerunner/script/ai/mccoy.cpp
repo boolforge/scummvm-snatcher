@@ -149,13 +149,20 @@ void AIScriptMcCoy::ReceivedClue(int clueId, int fromActorId) {
 	case kClueDispatchHitAndRun: // added case for cut content
 		// fall through
 	case kClueChopstickWrapper:
-		// fall through
+		if (!_vm->_cutContent) {
+			Spinner_Set_Selectable_Destination_Flag(kSpinnerDestinationChinatown, true);
+		}
+		break;
 	case kClueSushiMenu:
 		Spinner_Set_Selectable_Destination_Flag(kSpinnerDestinationChinatown, true);
 		break;
 
 	case kClueDragonflyEarring:
-		// fall through
+		if (!_vm->_cutContent) {
+			Spinner_Set_Selectable_Destination_Flag(kSpinnerDestinationAnimoidRow, true);
+		}
+	break;
+
 	case kClueBombingSuspect:
 		Spinner_Set_Selectable_Destination_Flag(kSpinnerDestinationAnimoidRow, true);
 		break;
@@ -163,8 +170,10 @@ void AIScriptMcCoy::ReceivedClue(int clueId, int fromActorId) {
 	case kClueKingstonKitchenBox1:
 		// fall through
 	case kClueKingstonKitchenBox2:
-		if (Query_Difficulty_Level() == kGameDifficultyEasy) {
-			Spinner_Set_Selectable_Destination_Flag(kSpinnerDestinationAnimoidRow, true);
+		if (!_vm->_cutContent) {
+			if (Query_Difficulty_Level() == kGameDifficultyEasy) {
+				Spinner_Set_Selectable_Destination_Flag(kSpinnerDestinationAnimoidRow, true);
+			}
 		}
 		break;
 
@@ -173,54 +182,122 @@ void AIScriptMcCoy::ReceivedClue(int clueId, int fromActorId) {
 		break;
 
 	case kClueHysteriaToken:
-		// fall through
+		if (_vm->_cutContent) {
+			Spinner_Set_Selectable_Destination_Flag(kSpinnerDestinationHysteriaHall, true);
+			Spinner_Set_Selectable_Destination_Flag(kSpinnerDestinationNightclubRow, true);
+		}
+		break;
+
 	case kClueCarRegistration1:
-		// fall through
+		if (_vm->_cutContent) {
+			Spinner_Set_Selectable_Destination_Flag(kSpinnerDestinationHysteriaHall, true);
+		}
+		break;
+
 	case kClueCarRegistration2:
-		// fall through
+		break;
+
 	case kClueCarRegistration3:
-		// fall through
+		if (_vm->_cutContent) {
+			Spinner_Set_Selectable_Destination_Flag(kSpinnerDestinationHysteriaHall, true);
+		}
+		break;
+
 	case kClueLichenDogWrapper:
 		Spinner_Set_Selectable_Destination_Flag(kSpinnerDestinationHysteriaHall, true);
 		Spinner_Set_Selectable_Destination_Flag(kSpinnerDestinationNightclubRow, true);
 		break;
 
 	case kClueWeaponsCache:
-		// fall through
-	case kClueWeaponsOrderForm:
-		// fall through
-	case kClueShippingForm:
-		// fall through
-	case kCluePoliceIssueWeapons:
+		if (_vm->_cutContent) {
+			Global_Variable_Increment(kVariableCorruptedGuzzaEvidence, 1);
+		}
+		break;
+
+	case kClueOriginalShippingForm:
 		Global_Variable_Increment(kVariableCorruptedGuzzaEvidence, 1);
 		break;
 
+	case kClueGuzzasCash:
+		if (_vm->_cutContent) {
+			Global_Variable_Increment(kVariableCorruptedGuzzaEvidence, 1);
+		}
+		break;
+
+	case kClueWeaponsOrderForm:
+		if (_vm->_cutContent) {
+			Global_Variable_Increment(kVariableCorruptedGuzzaEvidence, 1);
+		}
+		break;
+
+	case kClueShippingForm:
+		if (_vm->_cutContent) {
+			Global_Variable_Increment(kVariableCorruptedGuzzaEvidence, 1);
+		}
+		break;
+
+	case kCluePoliceIssueWeapons:
+		if (_vm->_cutContent) {
+			Global_Variable_Increment(kVariableCorruptedGuzzaEvidence, 1);
+		}
+		break;
+
 	case kClueFolder:
-		Global_Variable_Increment(kVariableCorruptedGuzzaEvidence, 5);
+		if (_vm->_cutContent) {
+			Global_Variable_Increment(kVariableCorruptedGuzzaEvidence, 7);
+		} else {
+			Global_Variable_Increment(kVariableCorruptedGuzzaEvidence, 5);
+		}
 		break;
 
 	case kClueHomelessManKid:
-		// fall through
+		if (_vm->_cutContent) {
+			Global_Variable_Increment(kVariableCorruptedGuzzaEvidence, 3);
+		}
+		break;
+
 	case kClueOriginalRequisitionForm:
-		Global_Variable_Increment(kVariableCorruptedGuzzaEvidence, 3);
+		if (_vm->_cutContent) {
+			Global_Variable_Increment(kVariableCorruptedGuzzaEvidence, 7);
+		} else {
+			Global_Variable_Increment(kVariableCorruptedGuzzaEvidence, 3);
+		}
 		break;
 
 	case kClueScaryChair:
-		// fall through
+		if (_vm->_cutContent) {
+			Global_Variable_Increment(kVariableCorruptedGuzzaEvidence, 1);
+		}
+		break;
 	case kClueIzosStashRaided:
-		Global_Variable_Increment(kVariableCorruptedGuzzaEvidence, 2);
+		Global_Variable_Increment(kVariableCorruptedGuzzaEvidence, 3);
 		break;
 
 	case kClueDNATyrell:
-		// fall through
+		if (_vm->_cutContent) {
+			Global_Variable_Increment(kVariableDNAEvidence, 1);
+		}
+		break;
 	case kClueDNASebastian:
-		// fall through
+		if (_vm->_cutContent) {
+			Global_Variable_Increment(kVariableDNAEvidence, 1);
+		}
+		break;
 	case kClueDNAChew:
-		// fall through
+		if (_vm->_cutContent) {
+			Global_Variable_Increment(kVariableDNAEvidence, 1);
+		}
+		break;
 	case kClueDNAMoraji:
-		// fall through
+		if (_vm->_cutContent) {
+			Global_Variable_Increment(kVariableDNAEvidence, 1);
+		}
+		break;
 	case kClueDNALutherLance:
-		// fall through
+		if (_vm->_cutContent) {
+			Global_Variable_Increment(kVariableDNAEvidence, 1);
+		}
+		break;
 	case kClueDNAMarcus:
 		Global_Variable_Increment(kVariableDNAEvidence, 1);
 		break;
@@ -231,7 +308,7 @@ void AIScriptMcCoy::ReceivedClue(int clueId, int fromActorId) {
 	 && !Actor_Clue_Query(kActorMcCoy, kClueGuzzaFramedMcCoy)
 	) {
 		Delay(500);
-		Actor_Voice_Over(3320, kActorVoiceOver);
+		Actor_Voice_Over(3320, kActorVoiceOver); //99-3320.AUD	A little light started to flicker in my brain. Guzza was the one measuring me for the frame.
 		switch (clueId) {
 		case kClueWeaponsCache:
 			// fall through
@@ -242,22 +319,52 @@ void AIScriptMcCoy::ReceivedClue(int clueId, int fromActorId) {
 		case kCluePoliceIssueWeapons:
 			// fall through
 		case kClueIzosStashRaided:
-			// fall through
+			if (_vm->_cutContent) {
+				Actor_Voice_Over(3340, kActorVoiceOver); //99-3340.AUD	He set up a Black Market network...
+				Actor_Voice_Over(3350, kActorVoiceOver); //99-3350.AUD	Moving surplus LPD weapons through Izo and the Green Pawn.
+				Actor_Voice_Over(3360, kActorVoiceOver); //99-3360.AUD	Nothing wrong with a little graft...
+				Actor_Voice_Over(3370, kActorVoiceOver);
+				Actor_Voice_Over(3380, kActorVoiceOver);
+				if (Game_Flag_Query(kFlagGuzzaIsStupid)) {
+					Actor_Voice_Over(3390, kActorVoiceOver); //99-3390.AUD	I used to think Guzza was a pretty smart guy...
+					Actor_Voice_Over(3400, kActorVoiceOver); //99-3400.AUD	but letting Baker and Holloway work their bogus interrogation deal with all that LPD equipment was a suicide move.
+					Actor_Voice_Over(3420, kActorVoiceOver); //99-3420.AUD	And those two morons weren't sharp enough to keep the stuff out of my sight.
+				}
+			}
+			break;
+
 		case kClueOriginalRequisitionForm:
-			Actor_Voice_Over(3340, kActorVoiceOver);
-			Actor_Voice_Over(3350, kActorVoiceOver);
-			Actor_Voice_Over(3360, kActorVoiceOver);
+			Actor_Voice_Over(3340, kActorVoiceOver); //99-3340.AUD	He set up a Black Market network...
+			if (_vm->_cutContent) {
+				if (Actor_Clue_Query(kActorMcCoy, kClueWeaponsCache)) {
+					Actor_Voice_Over(3350, kActorVoiceOver); //99-3350.AUD	Moving surplus LPD weapons through Izo and the Green Pawn.
+				}
+			} else {
+				Actor_Voice_Over(3350, kActorVoiceOver); //99-3350.AUD	Moving surplus LPD weapons through Izo and the Green Pawn.
+			}
+			Actor_Voice_Over(3360, kActorVoiceOver); //99-3360.AUD	Nothing wrong with a little graft...
 			Actor_Voice_Over(3370, kActorVoiceOver);
 			Actor_Voice_Over(3380, kActorVoiceOver);
+			if (_vm->_cutContent) {
+				if (Actor_Clue_Query(kActorMcCoy, kClueHomelessManKid)) {
+					Actor_Voice_Over(3330, kActorVoiceOver); //99-3330.AUD	The homeless guy only confirmed my worse suspicions.
+					Delay(500);
+				}
+			}
+			if (_vm->_cutContent) {
+				Actor_Voice_Over(3390, kActorVoiceOver); //99-3390.AUD	I used to think Guzza was a pretty smart guy...
+				Actor_Voice_Over(3400, kActorVoiceOver); //99-3400.AUD	but letting Baker and Holloway work their bogus interrogation deal with all that LPD equipment was a suicide move.
+				Actor_Voice_Over(3420, kActorVoiceOver);
+			}
 			break;
 
 		case kClueHomelessManKid:
-			Actor_Voice_Over(3330, kActorVoiceOver);
+			Actor_Voice_Over(3330, kActorVoiceOver); //99-3330.AUD	The homeless guy only confirmed my worse suspicions.
 			break;
 
 		case kClueScaryChair:
-			Actor_Voice_Over(3390, kActorVoiceOver);
-			Actor_Voice_Over(3400, kActorVoiceOver);
+			Actor_Voice_Over(3390, kActorVoiceOver); //99-3390.AUD	I used to think Guzza was a pretty smart guy...
+			Actor_Voice_Over(3400, kActorVoiceOver); //99-3400.AUD	but letting Baker and Holloway work their bogus interrogation deal with all that LPD equipment was a suicide move.
 			Actor_Voice_Over(3420, kActorVoiceOver);
 			break;
 		}
@@ -266,24 +373,55 @@ void AIScriptMcCoy::ReceivedClue(int clueId, int fromActorId) {
 
 		if (clueId == kClueFolder) {
 			// if McCoy just got the folder
-			Actor_Voice_Over(2780, kActorVoiceOver);
-			Actor_Voice_Over(2800, kActorVoiceOver);
-			Actor_Voice_Over(2810, kActorVoiceOver);
+			if (_vm->_cutContent) {
+				Actor_Voice_Over(3430, kActorVoiceOver); //99-3430.AUD	The info I'd gotten from Luther and Lance finally made some sense.
+				Actor_Voice_Over(3440, kActorVoiceOver); //99-3440.AUD	The Reps must had found out about Guzza's career's sidelines...
+				Actor_Voice_Over(3450, kActorVoiceOver); //99-3450.AUD	and pressured him to set me up in order to get me off their backs.
+				Actor_Voice_Over(3460, kActorVoiceOver); //99-3460.AUD	This nasty business he was only too willing to do.
+				Actor_Voice_Over(3470, kActorVoiceOver); //99-3470.AUD	But I wasn't gonna eat crow that easily.
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+					Actor_Voice_Over(2780, kActorVoiceOver); //99-2780.AUD	When my stomach stopped churning, I realized I had everything I needed to force the bastard to play ball with me.
+					Actor_Voice_Over(2800, kActorVoiceOver); //99-2800.AUD	I knew that he would listen to reason, if applied with serious pressure.
+					Actor_Voice_Over(3500, kActorVoiceOver); //99-3500.AUD	All I had to do was place a call and make the worm squirm.
+				} else {
+					Actor_Voice_Over(3490, kActorVoiceOver); //99-3490.AUD	It was time to have my own little fun with Guzza.
+					Actor_Voice_Over(2810, kActorVoiceOver);
+				}
+			} else {
+				Actor_Voice_Over(2780, kActorVoiceOver); //99-2780.AUD	When my stomach stopped churning, I realized I had everything I needed to force the bastard to play ball with me.
+				Actor_Voice_Over(2800, kActorVoiceOver); //99-2800.AUD	I knew that he would listen to reason, if applied with serious pressure.
+				Actor_Voice_Over(2810, kActorVoiceOver);
+			}
 		} else if (Actor_Clue_Query(kActorMcCoy, kClueFolder)) {
 			// if McCoy already had the folder
-			Actor_Voice_Over(3430, kActorVoiceOver);
-			Actor_Voice_Over(3440, kActorVoiceOver);
-			Actor_Voice_Over(3450, kActorVoiceOver);
-			Actor_Voice_Over(3460, kActorVoiceOver);
-			Actor_Voice_Over(3470, kActorVoiceOver);
-			Actor_Voice_Over(3480, kActorVoiceOver);
-			Actor_Voice_Over(3490, kActorVoiceOver);
-			Actor_Voice_Over(3500, kActorVoiceOver);
+			Actor_Voice_Over(3430, kActorVoiceOver); //99-3430.AUD	The info I'd gotten from Luther and Lance finally made some sense.
+			Actor_Voice_Over(3440, kActorVoiceOver); //99-3440.AUD	The Reps must had found out about Guzza's career's sidelines...
+			Actor_Voice_Over(3450, kActorVoiceOver); //99-3450.AUD	and pressured him to set me up in order to get me off their backs.
+			Actor_Voice_Over(3460, kActorVoiceOver); //99-3460.AUD	This nasty business he was only too willing to do.
+			Actor_Voice_Over(3470, kActorVoiceOver); //99-3470.AUD	But I wasn't gonna eat crow that easily.
+			if (!_vm->_cutContent) {
+				Actor_Voice_Over(3480, kActorVoiceOver); //99-3480.AUD	Yeah, what a difference a day makes.
+			}
+			if (_vm->_cutContent) {
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+					Actor_Voice_Over(2780, kActorVoiceOver); //99-2780.AUD	When my stomach stopped churning, I realized I had everything I needed to force the bastard to play ball with me.
+					Actor_Voice_Over(2800, kActorVoiceOver); //99-2800.AUD	I knew that he would listen to reason, if applied with serious pressure.
+					Actor_Voice_Over(3500, kActorVoiceOver); //99-3500.AUD	All I had to do was place a call and make the worm squirm.
+				} else {
+					Actor_Voice_Over(3490, kActorVoiceOver); //99-3490.AUD	It was time to have my own little fun with Guzza.
+					Actor_Voice_Over(2810, kActorVoiceOver);
+				}
+			} else {
+				Actor_Voice_Over(3490, kActorVoiceOver); //99-3490.AUD	It was time to have my own little fun with Guzza.
+				Actor_Voice_Over(3500, kActorVoiceOver); //99-3500.AUD	All I had to do was place a call and make the worm squirm.
+			}
 		} else {
 			// if McCoy never got the folder
-			Actor_Voice_Over(3510, kActorVoiceOver);
-			Actor_Voice_Over(3520, kActorVoiceOver);
-			Actor_Voice_Over(3530, kActorVoiceOver);
+			Actor_Voice_Over(3510, kActorVoiceOver); //99-3510.AUD	The picture was still a little blurry.
+			Actor_Voice_Over(3520, kActorVoiceOver); //99-3520.AUD	Guzza must have had some connection to Clovis and his group...
+			Actor_Voice_Over(3530, kActorVoiceOver); //99-3530.AUD	even though he always claimed to have hated Replicants.
 			Actor_Voice_Over(3540, kActorVoiceOver);
 		}
 	}
@@ -412,10 +550,8 @@ bool AIScriptMcCoy::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 	case kGoalMcCoyNR01GetUp:
 		Actor_Face_Heading(kActorMcCoy, 512, false);
 		Actor_Face_Heading(kActorMcCoy, 768, true);
-		if (Random_Query(0, 1)) {
-			Actor_Change_Animation_Mode(kActorMcCoy, 18);
-		} else {
-			Actor_Change_Animation_Mode(kActorMcCoy, 16);
+		if (_vm->_cutContent) {
+			Player_Set_Combat_Mode(false);
 		}
 		Delay(150);
 		Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeIdle);
@@ -481,31 +617,59 @@ bool AIScriptMcCoy::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		Actor_Says(kActorGuzza, 1380, kAnimationModeTalk);
 		Actor_Says(kActorMcCoy, 6610, 13);
 		Actor_Says(kActorGuzza, 1390, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 6615, 18);
+		Actor_Says(kActorMcCoy, 6615, 18); //00-6615.AUD	Yeah? Am I wanted dead or alive?
 		if (_vm->_cutContent) {
-			Actor_Says(kActorGuzza, 1400, kAnimationModeTalk);
-			Actor_Says(kActorGuzza, 1410, kAnimationModeTalk);
-			Actor_Says(kActorMcCoy, 6620, 15);
+			if (Actor_Query_Friendliness_To_Other(kActorGuzza, kActorMcCoy) > 50) {
+				Actor_Says(kActorGuzza, 1400, kAnimationModeTalk); //04-1400.AUD	I know there's been some confusion, kid.
+				Actor_Says(kActorGuzza, 1410, kAnimationModeTalk); //04-1410.AUD	Come on downtown and we'll sit down like gentlemen and figure this out.
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+					Actor_Says(kActorMcCoy, 6620, 15); //00-6620.AUD	If you're a gentleman, I'm a St. Bernard.
+				}
+				Delay(500);
+			} else {
+				Actor_Says(kActorGuzza, 1420, kAnimationModeTalk); //04-1420.AUD	You don't know what you are, kid.
+				if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+					Actor_Says(kActorMcCoy, 6625, 11); //00-6625.AUD	You can sell that Replicant shit to everybody else but I ain't buying.
+					Actor_Says(kActorGuzza, 1430, kAnimationModeTalk); //04-1430.AUD	If you're so clean, let's put you on the Machine. That will decide once and for all.
+				}
+			}
+		} else {
+			Actor_Says(kActorGuzza, 1420, kAnimationModeTalk); //04-1420.AUD	You don't know what you are, kid.
+			Actor_Says(kActorMcCoy, 6625, 11); //00-6625.AUD	You can sell that Replicant shit to everybody else but I ain't buying.
+			Actor_Says(kActorGuzza, 1430, kAnimationModeTalk); //04-1430.AUD	If you're so clean, let's put you on the Machine. That will decide once and for all.
 		}
-		Actor_Says(kActorGuzza, 1420, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 6625, 11);
-		Actor_Says(kActorGuzza, 1430, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 6630, 12);
-		Actor_Says(kActorMcCoy, 6635, 17);
-		Actor_Says(kActorMcCoy, 6640, 13);
-		Actor_Says(kActorMcCoy, 6645, 19);
-		Actor_Says(kActorMcCoy, 6650, 18);
-		Actor_Says(kActorMcCoy, 6655, 11);
-		Actor_Says(kActorGuzza, 1440, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 6660, 17);
-		Actor_Says(kActorMcCoy, 6665, 13);
+		Actor_Says(kActorMcCoy, 6630, 12); //00-6630.AUD	I'm through listening, Guzza. Now it's your turn.
+		Actor_Says(kActorMcCoy, 6635, 17); //00-6635.AUD	I've been doing some investigating on my own. Came across some prime sources.
+		Actor_Says(kActorMcCoy, 6640, 13); //00-6640.AUD	You know what I'm talking about. Those little illegal weapons deals with Izo.
+		Actor_Says(kActorMcCoy, 6645, 19); //00-6645.AUD	You were raking in the chinyen selling LPD wares to scumbags and Reps.
+		Actor_Says(kActorMcCoy, 6650, 18); //00-6650.AUD	Oh, yeah.
+		Actor_Says(kActorMcCoy, 6655, 11); //00-6655.AUD	The department is gonna eat it up when they hear just how deep that corruption goes.
+		Actor_Says(kActorGuzza, 1440, kAnimationModeTalk); //04-1440.AUD	That's a load of crap.
+		Actor_Says(kActorMcCoy, 6660, 17); //00-6660.AUD	Let's hope for your sake Bryant and the brass feel that way, when I lay this file on 'em.
+		if (_vm->_cutContent) {
+			if (Player_Query_Agenda() == kPlayerAgendaSurly
+			|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+				Actor_Says(kActorMcCoy, 6665, 13); //00-6665.AUD	Otherwise, it's a one-way ticket to the Off-World penal colony, fat man.
+				Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, -2);
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 6665, 13); //00-6665.AUD	Otherwise, it's a one-way ticket to the Off-World penal colony, fat man.
+		}
 		Delay(1000);
-		Actor_Says(kActorGuzza, 1450, kAnimationModeTalk);
+		Actor_Says(kActorGuzza, 1450, kAnimationModeTalk); //04-1450.AUD	What do you want, McCoy?
 		Actor_Says(kActorMcCoy, 6670, 14);
 		Actor_Says(kActorMcCoy, 6675, 11);
-		Actor_Says(kActorGuzza, 1460, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 6680, 12);
-		Actor_Says(kActorGuzza, 1470, kAnimationModeTalk);
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorGuzza, kActorMcCoy) < 51) {
+				Actor_Says(kActorGuzza, 1460, kAnimationModeTalk); //04-1460.AUD	I can't do that.
+				Actor_Says(kActorMcCoy, 6680, 12); //00-6680.AUD	You better start finding a way 'cause I got another call to make.
+			}
+		} else {
+			Actor_Says(kActorGuzza, 1460, kAnimationModeTalk); //04-1460.AUD	I can't do that.
+			Actor_Says(kActorMcCoy, 6680, 12); //00-6680.AUD	You better start finding a way 'cause I got another call to make.
+		}
+		Actor_Says(kActorGuzza, 1470, kAnimationModeTalk); //04-1470.AUD	Okay, okay. How do we work this out? We can't talk over the damn phone.
 		Actor_Says(kActorMcCoy, 6685, 13);
 		Delay(500);
 		Actor_Says(kActorMcCoy, 6695, 16);
@@ -517,7 +681,15 @@ bool AIScriptMcCoy::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 #endif // BLADERUNNER_ORIGINAL_BUGS
 		Actor_Says(kActorGuzza, 1480, kAnimationModeTalk);
 		Actor_Says(kActorMcCoy, 6705, 11);
-		Sound_Play(kSfxSPNBEEP9, 50, 0, 0, 50);
+		if (_vm->_cutContent) {
+			Actor_Change_Animation_Mode(kActorMcCoy, 23);
+			Delay(800);
+			Sound_Play(kSfxSPNBEEP9, 50, 0, 0, 50);
+			Delay(800);
+			Actor_Clue_Acquire(kActorMcCoy, kClueGuzzaAgreesToMeet, true, kActorGuzza);
+		} else {
+			Sound_Play(kSfxSPNBEEP9, 50, 0, 0, 50);
+		}
 		return true;
 
 	case kGoalMcCoyUG15Fall:
@@ -535,41 +707,47 @@ bool AIScriptMcCoy::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		return true;
 
 	case kGoalMcCoyStartChapter5:
-		Actor_Set_Health(kActorMcCoy, 50, 50);
+		if (_vm->_cutContent && Game_Flag_Query(kFlagMcCoyHasVest)) {
+			Actor_Set_Health(kActorMcCoy, 90, 90);
+		} else {
+			Actor_Set_Health(kActorMcCoy, 50, 50);
+		}
 		Game_Flag_Set(kFlagKP02Available);
-		affectionTowards = Global_Variable_Query(kVariableAffectionTowards);
-		if (affectionTowards == kAffectionTowardsSteele) {
-			Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 3);
-		} else if (affectionTowards == kAffectionTowardsDektora) {
-			Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -5);
-			Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, 3);
-		} else if (affectionTowards == kAffectionTowardsLucy) {
-			Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -5);
-			Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, 5);
-		}
-
-		if (Game_Flag_Query(kFlagMcCoyFreedOfAccusations)) {
-			Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 3);
-		}
-
-		if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy)) {
-			Game_Flag_Set(kFlagMcCoyIsHelpingReplicants);
-		}
-
-		affectionTowards = Global_Variable_Query(kVariableAffectionTowards);
-		if (affectionTowards == kAffectionTowardsSteele) {
-			if (Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
-				Global_Variable_Set(kVariableAffectionTowards, kAffectionTowardsNone);
+		if (!_vm->_cutContent) {
+			affectionTowards = Global_Variable_Query(kVariableAffectionTowards);
+			if (affectionTowards == kAffectionTowardsSteele) {
+				Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 3);
+			} else if (affectionTowards == kAffectionTowardsDektora) {
+				Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -5);
+				Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, 3);
+			} else if (affectionTowards == kAffectionTowardsLucy) {
+				Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -5);
+				Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, 5);
 			}
-		} else if (affectionTowards == kAffectionTowardsDektora
-		        || affectionTowards == kAffectionTowardsLucy) {
+
+			if (Game_Flag_Query(kFlagMcCoyFreedOfAccusations)) {
+				Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 3);
+			}
+
+			if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy)) {
+				Game_Flag_Set(kFlagMcCoyIsHelpingReplicants);
+			}
+
+			affectionTowards = Global_Variable_Query(kVariableAffectionTowards);
+			if (affectionTowards == kAffectionTowardsSteele) {
+				if (Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+					Global_Variable_Set(kVariableAffectionTowards, kAffectionTowardsNone);
+				}
+			} else if (affectionTowards == kAffectionTowardsDektora
+					|| affectionTowards == kAffectionTowardsLucy
+			) {
+				if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+					Global_Variable_Set(kVariableAffectionTowards, kAffectionTowardsNone);
+				}
+			}
 			if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
-				Global_Variable_Set(kVariableAffectionTowards, kAffectionTowardsNone);
+				Game_Flag_Set(kFlagMaggieHasBomb);
 			}
-		}
-
-		if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
-			Game_Flag_Set(kFlagMaggieHasBomb);
 		}
 
 		Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
@@ -919,6 +1097,19 @@ bool AIScriptMcCoy::UpdateAnimation(int *animation, int *frame) {
 				Actor_Set_Goal_Number(kActorMcCoy, kGoalMcCoyNR04PassOut);
 			}
 		}
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagKP07ReplicantsAttackMcCoy)
+			|| Game_Flag_Query(kFlagMcCoyAttackedReplicants)) {
+				if (Actor_Query_Goal_Number(kActorClovis) < kGoalClovisGone) {
+					Delay(2000);
+					Outtake_Play(kOuttakeEnd4D, false, -1);
+					Game_Over();
+				} else {
+					Delay(2000);
+					Game_Over();
+				}
+			}
+		}
 		break;
 
 	case 28:
@@ -942,6 +1133,19 @@ bool AIScriptMcCoy::UpdateAnimation(int *animation, int *frame) {
 			*animation = kModelAnimationMcCoyFallsOnHisBack;
 			_animationState = 27;
 			_animationFrame = Slice_Animation_Query_Number_Of_Frames(*animation) - 1;
+		}
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagKP07ReplicantsAttackMcCoy)
+			|| Game_Flag_Query(kFlagMcCoyAttackedReplicants)) {
+				if (Actor_Query_Goal_Number(kActorClovis) < kGoalClovisGone) {
+					Delay(2000);
+					Outtake_Play(kOuttakeEnd4D, false, -1);
+					Game_Over();
+				} else {
+					Delay(2000);
+					Game_Over();
+				}
+			}
 		}
 		break;
 
@@ -1184,6 +1388,19 @@ bool AIScriptMcCoy::UpdateAnimation(int *animation, int *frame) {
 	case 50:
 		*animation = kModelAnimationMcCoyFallsOnHisBack;
 		_animationFrame = Slice_Animation_Query_Number_Of_Frames(*animation) - 1;
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagKP07ReplicantsAttackMcCoy)
+			|| Game_Flag_Query(kFlagMcCoyAttackedReplicants)) {
+				if (Actor_Query_Goal_Number(kActorClovis) < kGoalClovisGone) {
+					Delay(2000);
+					Outtake_Play(kOuttakeEnd4D, false, -1);
+					Game_Over();
+				} else {
+					Delay(2000);
+					Game_Over();
+				}
+			}
+		}
 		break;
 
 	case 51:
@@ -1220,6 +1437,19 @@ bool AIScriptMcCoy::UpdateAnimation(int *animation, int *frame) {
 			}
 			if (Actor_Query_Goal_Number(kActorMcCoy) == kGoalMcCoyNR01ThrownOut) {
 				Actor_Set_Goal_Number(kActorMcCoy, kGoalMcCoyNR01GetUp);
+			}
+			if (_vm->_cutContent) {
+				if (Game_Flag_Query(kFlagKP07ReplicantsAttackMcCoy)
+				|| Game_Flag_Query(kFlagMcCoyAttackedReplicants)) {
+					if (Actor_Query_Goal_Number(kActorClovis) < kGoalClovisGone) {
+						Delay(2000);
+						Outtake_Play(kOuttakeEnd4D, false, -1);
+						Game_Over();
+					} else {
+						Delay(2000);
+						Game_Over();
+					}
+				}
 			}
 		}
 		break;
@@ -1286,6 +1516,14 @@ bool AIScriptMcCoy::UpdateAnimation(int *animation, int *frame) {
 			_animationState = 0;
 			Player_Gains_Control();
 			Item_Add_To_World(kItemChair, kModelAnimationYukonHotelChair, kSetCT08_CT51_UG12, -110.0, 0.0, -192.0, 0, 48, 32, false, true, false, false);
+			// Added in a couple of lines for McCoy. Since McCoy was beaten up by Sadik these lines fit perfectly here.
+			if (_vm->_cutContent) {
+				if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) < 51
+				|| Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+					Actor_Says(kActorMcCoy, 8680, 12); //00-8680.AUD	I'm in bad shape.
+					Actor_Says(kActorMcCoy, 8685, 15); //00-8685.AUD	I better get some help.
+				}
+			}
 		}
 		break;
 
@@ -1390,6 +1628,19 @@ bool AIScriptMcCoy::UpdateAnimation(int *animation, int *frame) {
 			Scene_Exits_Enable();
 			Player_Set_Combat_Mode_Access(true);
 			Actor_Set_Goal_Number(kActorMcCoy, kGoalMcCoyDefault);
+		}
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagKP07ReplicantsAttackMcCoy)
+			|| Game_Flag_Query(kFlagMcCoyAttackedReplicants)) {
+				if (Actor_Query_Goal_Number(kActorClovis) < kGoalClovisGone) {
+					Delay(2000);
+					Outtake_Play(kOuttakeEnd4D, false, -1);
+					Game_Over();
+				} else {
+					Delay(2000);
+					Game_Over();
+				}
+			}
 		}
 		break;
 

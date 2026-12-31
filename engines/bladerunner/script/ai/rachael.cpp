@@ -42,12 +42,7 @@ bool AIScriptRachael::Update() {
 	if (_vm->_cutContent) {
 		if (Global_Variable_Query(kVariableChapter) == 3) {
 			if (Actor_Query_Goal_Number(kActorRachael) == kGoalRachaelLeavesAfterTyrellMeeting) {
-				// Decide 50-50 whether Rachael will be encountered outside or in the elevator in Act 3
-				if (Random_Query(1,2 ) == 1) {
-					Actor_Set_Goal_Number(kActorRachael, kGoalRachaelShouldBeOutsideMcCoysAct3);
-				} else {
-					Actor_Set_Goal_Number(kActorRachael, kGoalRachaelShouldBeInElevatorMcCoysAct3);
-				}
+				Actor_Set_Goal_Number(kActorRachael, kGoalRachaelShouldBeInElevatorMcCoysAct3);
 				return true;
 			}
 		} else if (Global_Variable_Query(kVariableChapter) == 4) {
@@ -59,6 +54,10 @@ bool AIScriptRachael::Update() {
 		        && Actor_Query_Goal_Number(kActorRachael) != kGoalRachaelAtEndOfAct4) {
 				Actor_Set_Goal_Number(kActorRachael, kGoalRachaelAtEndOfAct4);
 				return true;
+		}
+		// Restored the ability to shoot Rachael.
+		if (Global_Variable_Query(kVariableChapter) == 3) {
+			Actor_Set_Targetable(kActorRachael, true);
 		}
 	}
 	return false;
@@ -84,8 +83,7 @@ void AIScriptRachael::ClickedByPlayer() {
 		dialogue_start(); // "I remember you mr McCoy" till "I'm fine, thank you for asking."
 
 		// the structure is simplified (maintaining the same logic flow)
-		if ((Player_Query_Agenda() == kPlayerAgendaSurly || Player_Query_Agenda() == kPlayerAgendaErratic)
-			|| (Player_Query_Agenda() != kPlayerAgendaPolite && Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) > Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy))
+		if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)
 		) {
 			dialogue_agenda2();
 		} else {
@@ -118,7 +116,12 @@ void AIScriptRachael::ShotAtAndMissed() {
 }
 
 bool AIScriptRachael::ShotAtAndHit() {
-	return false;
+	// Made it so when you shoot Rachael you are taken to Guzzas office and the code for the scene of Guzza getting angry at McCoy for trying to retire Rachael
+	// is in sheet PS04.
+	Player_Set_Combat_Mode(false);
+	Set_Enter(kSetPS04, kScenePS04);
+	Game_Flag_Set(kFlagMcCoyShotRachael);
+	return true;
 }
 
 void AIScriptRachael::Retired(int byActorId) {
@@ -148,6 +151,7 @@ bool AIScriptRachael::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		// This puts Rachael outside McCoy's building
 		Actor_Put_In_Set(kActorRachael, kSetMA07);
 		Actor_Set_At_XYZ(kActorRachael, -8.09f, -162.8f, 135.33f, 544);
+		Actor_Set_Goal_Number(kActorRachael, kGoalRachaelAtEndOfAct3IfMetWithMcCoy);
 		break;
 
 	case kGoalRachaelIsInsideElevatorStartTalkAct3:
@@ -155,8 +159,9 @@ bool AIScriptRachael::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		dialogue_start(); // "I remember you mr McCoy" till "I'm fine, thank you for asking."
 
 		// the structure is simplified (maintaining the same logic flow)
-		if ((Player_Query_Agenda() == kPlayerAgendaSurly || Player_Query_Agenda() == kPlayerAgendaErratic)
-			|| (Player_Query_Agenda() != kPlayerAgendaPolite && Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) > Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy))
+		if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)
+		|| Player_Query_Agenda() == kPlayerAgendaSurly
+		|| Player_Query_Agenda() == kPlayerAgendaErratic
 		) {
 			dialogue_agenda2();
 		} else {
@@ -407,21 +412,32 @@ void AIScriptRachael::FledCombat() {
 }
 
 void AIScriptRachael::dialogue_start() {
+	// I adjusted Rachaels dialogue so it will play out differently based on your friendliness status with Rachael and whether or not McCoy is a rep sympathizer.
 	if (_vm->_cutContent) {
-			Actor_Face_Actor(kActorRachael, kActorMcCoy, true);
-			Loop_Actor_Walk_To_Actor(kActorRachael, kActorMcCoy, 84, false, false);
-			if (_vm->_cutContent) {
-				Actor_Says(kActorMcCoy, 2735, 14);              // MetAtYourUnclesOffice
-			}
-			Actor_Says(kActorRachael, 0, 15);                   // RememberYouMisterMcCoy
-			Actor_Says(kActorMcCoy, 2740, 13);                  // YouLiveHereSameBuilding
-			Actor_Says(kActorRachael, 10, 14);                  // VisitingSomebody
-			Actor_Says(kActorMcCoy, 2745, 13);                  // WhoMaybeIKnowHim
+		Actor_Face_Actor(kActorRachael, kActorMcCoy, true);
+		Loop_Actor_Walk_To_Actor(kActorRachael, kActorMcCoy, 84, false, false);
+		Actor_Says(kActorMcCoy, 2735, 14);              // MetAtYourUnclesOffice
+		Actor_Says(kActorRachael, 0, 15);                   // RememberYouMisterMcCoy
+		Actor_Says(kActorMcCoy, 2740, 13);                  // YouLiveHereSameBuilding
+		Actor_Says(kActorRachael, 10, 14);                  // VisitingSomebody
+		Actor_Says(kActorMcCoy, 2745, 13);                  // WhoMaybeIKnowHim
+		Music_Play(kMusicBRBlues, 52, 0, 2, -1, kMusicLoopPlayOnce, 1);
+		if (Actor_Query_Friendliness_To_Other(kActorRachael, kActorMcCoy) < 50) {
 			Actor_Says(kActorRachael, 20, 12);                  // NoneOfYourBusiness
-			Actor_Says_With_Pause(kActorMcCoy, 2750, 1.5f, 3); // OkGetThePicture
+			if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+				Actor_Says_With_Pause(kActorMcCoy, 2750, 1.5f, 3); // OkGetThePicture
+			}
+		} else {
+			Delay(2000);
+		}
+		if (Player_Query_Agenda() == kPlayerAgendaPolite) {
 			Actor_Says(kActorMcCoy, 2755, 3);                  // AreYouAlrightALittlePale
 			Actor_Says(kActorRachael, 30, 13);                  // CertainlyHadBetterDaysInMyLifeButImFine
-			Actor_Says(kActorRachael, 40, 15);                  // ThankYouForAsking
+			if (Actor_Query_Friendliness_To_Other(kActorRachael, kActorMcCoy) > 49) {
+				Actor_Says(kActorRachael, 40, 15);                  // ThankYouForAsking
+				Actor_Modify_Friendliness_To_Other(kActorRachael, kActorMcCoy, 2);
+			}
+		}
 	} else {
 		// original code -- un-triggered
 		Loop_Actor_Walk_To_Actor(kActorRachael, kActorMcCoy, 84, false, false);
@@ -440,37 +456,71 @@ void AIScriptRachael::dialogue_agenda1() {
 	// polite or Rep friendly case
 	if (_vm->_cutContent) {
 		Actor_Says(kActorMcCoy, 2795, 13);                      // YouAreUpset
-		Actor_Says(kActorRachael, 140, 15);                     // HowObservant
-		Actor_Says(kActorMcCoy, 2800, 12);                      // WhatTheMatterGoodListener
-		Actor_Says(kActorRachael, 150, 16);                     // HowObservant
+		Actor_Says(kActorRachael, 140, 15);                     //57-0140.AUD	How observant.
+		if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+			Actor_Says(kActorMcCoy, 2800, 12);                      // WhatTheMatterGoodListener
+			if (Actor_Query_Friendliness_To_Other(kActorRachael, kActorMcCoy) < 50) {
+				Actor_Says(kActorRachael, 150, 16);                     // 57-0150.AUD	I'm sure you are Mr. McCoy. I just don't much feel like talking at the moment.
+			} else {
+				Delay(2000);
+			}
+		}
 		Actor_Says(kActorMcCoy, 2805, 18);                      // DidYourUncleSaySomethingToYou
 		Actor_Says(kActorRachael, 160, 14);                     // HeCanBeSoCruel
 		Actor_Says(kActorRachael, 170, 13);                     // HereIAmPouringMyHeartOut
-		Actor_Says(kActorMcCoy, 2810, 14);                      // NotHowILookAtIt
-		Actor_Says(kActorRachael, 180, 13);                     // GotToLiveWithYourself
+		if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+			Actor_Says(kActorMcCoy, 2810, 14);                      // NotHowILookAtIt
+			if (Actor_Query_Friendliness_To_Other(kActorRachael, kActorMcCoy) < 50) {
+				Actor_Says(kActorRachael, 180, 13);                     // GotToLiveWithYourself
+			}
+		}
 		Actor_Says(kActorMcCoy, 2815, 12);                      // NotSomeKillingMachineRachael
-		Actor_Says(kActorMcCoy, 2820, 13);                      // LatelyReEvalTheJobDontLikeItNeverHave - I've thought ab... Well lately reevaluating the job dont like it
+		if (Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+			Actor_Says(kActorMcCoy, 2820, 13);                      // LatelyReEvalTheJobDontLikeItNeverHave - I've thought ab... Well lately reevaluating the job dont like it
+		}
 		Actor_Says(kActorRachael, 190, 15);                     // WhyDontYouQuitThen
-		Actor_Says(kActorMcCoy, 2825, 12);                      // SomeoneWouldJustTakeMyPlace
-		Actor_Says(kActorRachael, 200, 15);                     // SoMuchForIntegrity
-		Actor_Says(kActorMcCoy, 2830, 14);                      // ItsNotThat
-		Actor_Says(kActorRachael, 210, 15);                     // ItsTheMoneyThen
-		Actor_Says(kActorRachael, 220, 16);                     // ImSoFedUpWithAllOfIt
-		Actor_Says(kActorMcCoy, 2835, 13);                      // IveThinkingAboutTheTreatmentOfReps
-		Actor_Says(kActorRachael, 230, 14);                     // BravoShouldWeCallThePressConf -  new switched to here
-		Actor_Says(kActorMcCoy, 2840, 12);                      // MaybeTheyVeGottenARawDeal
+		if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+			Actor_Says(kActorMcCoy, 2825, 12);                      // SomeoneWouldJustTakeMyPlace
+			if (Actor_Query_Friendliness_To_Other(kActorRachael, kActorMcCoy) < 50) {
+				Actor_Says(kActorRachael, 200, 15);                     // SoMuchForIntegrity
+				Actor_Says(kActorMcCoy, 2830, 14);                      // ItsNotThat
+				Actor_Says(kActorRachael, 210, 15);                     // ItsTheMoneyThen
+				Actor_Says(kActorRachael, 220, 16);                     // ImSoFedUpWithAllOfIt
+			} else {
+				Delay(1000);
+			}
+		} else {
+			Delay(1000);
+		}
+		if (Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+			Delay(1000);
+			Actor_Says(kActorMcCoy, 2835, 13);                      // IveThinkingAboutTheTreatmentOfReps
+			if (Actor_Query_Friendliness_To_Other(kActorRachael, kActorMcCoy) < 50) {
+				Actor_Says(kActorRachael, 230, 14);                     // BravoShouldWeCallThePressConf -  new switched to here
+			}
+			Actor_Says(kActorMcCoy, 2840, 12);                      // MaybeTheyVeGottenARawDeal
+			Delay(1000);
+		}
+		Delay(1000);
 		Actor_Says(kActorRachael, 240, 13);                     // ImagineSomebodyEngineeringYourMind
 		Actor_Says(kActorRachael, 250, 15);                     // PuttingWhateverThoughtsAndMemories
 		Actor_Says(kActorRachael, 260, 16);                     // NothingInThisWorldWouldBelongToyou
 		Actor_Says(kActorMcCoy, 2845, 13);                      // No
 		Actor_Says(kActorRachael, 270, 13);                     // ThinkAboutItMcCoy
 		Actor_Says(kActorRachael, 280, 14);                     // MaybeYouArentSoDifferentFromThoseRepsAfterAll
-		Actor_Says(kActorMcCoy, 2850, 13);                      // ISupposeAllRepsInOneWayOrAnother
-		Actor_Says(kActorMcCoy, 2855, 14);                      // ProgrammedToDoThingsThinkThings
-		Actor_Says(kActorRachael, 290, 14);                     // ThatsRight
-		if (Actor_Query_In_Set(kActorRachael, kSetMA07)) {
-			Actor_Says_With_Pause(kActorRachael, 300, 1.0f, 3); // GoodbyeMcCoy
-			Actor_Says(kActorMcCoy, 2860, 14);                  // YouTakeCareOfYourself
+		Delay(2000);
+		if (Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+			Actor_Says(kActorMcCoy, 2850, 13);                      // ISupposeAllRepsInOneWayOrAnother
+			Actor_Says(kActorMcCoy, 2855, 14);                      // ProgrammedToDoThingsThinkThings
+			Actor_Says(kActorRachael, 290, 14);                     // ThatsRight
+			Delay(1000);
+		}
+		Game_Flag_Set(kFlagRachaelThirdMeeting);
+		Game_Flag_Set(kFlagRachaelWalks);
+		Actor_Says_With_Pause(kActorRachael, 300, 1.0f, 14);  // GoodbyeMcCoy
+		Actor_Says(kActorRachael, 310, 14);                   // Isnt ThisYourFloor --
+		if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+			Actor_Says(kActorMcCoy, 2860, 14);                    // YouTakeCareOfYourself
 		}
 	} else {
 		// original code
@@ -512,24 +562,50 @@ void AIScriptRachael::dialogue_agenda2() {
 	if (_vm->_cutContent) {
 		Actor_Says(kActorMcCoy, 2760, 14);                   // InterestingGuyYourUncleCharacterator-Rachael
 		Actor_Says(kActorRachael, 50, 15);                   // IDontThinkHeDAppreciateBeingCalledThat  new anim 15
-		Actor_Says(kActorMcCoy, 2765, 16);                   // ImSureHeIsABrilliantMan  new anim 16
-		Actor_Says_With_Pause(kActorMcCoy, 2770, 0.0f, 17);  // AnyoneWhoCouldCreateNexus6StateOfArt  new anim 17
-		Actor_Says(kActorRachael, 60, 14);                   // KeepingPeopleLikeYouEmployedIsntHe
-		Actor_Says(kActorMcCoy, 2775, 16);                   // IdJustAsSoonNotDoThisJob.
-		Actor_Says(kActorRachael, 70, 13);                   // DoYouReallyExpectMeToBelieveThat
-		Actor_Says(kActorRachael, 80, 14);                   // ISawThatLookInYourEye
-		Actor_Says(kActorRachael, 90, 15);                   // LikeNothingButToKillInnocentPeople
-		Actor_Says(kActorMcCoy, 2780, 17);                   // ReplicantsArentPeople
-		Actor_Says(kActorRachael, 100, 16);                  // CertainlyAreMoreInnocentThanMostPeople
-		Actor_Says(kActorRachael, 110, 15);                  // TheyDidntAskToBeBroughtIntoThisWorld
-		Actor_Says(kActorMcCoy, 2785, 17);                   // NobodyDoes
-		Actor_Says(kActorRachael, 120, 13);                  // ThatsRightAndNobodyHasALicenseTokillHumans
-		Actor_Says(kActorMcCoy, 2790, 18);                   // Aha
-		Actor_Says(kActorRachael, 130, 14);                  // ButReplicantsHowHumain
-		if (Actor_Query_In_Set(kActorRachael, kSetMA07)) {
-			Actor_Says_With_Pause(kActorRachael, 300, 1.0f, 3); // GoodbyeMcCoy
-			Actor_Says(kActorMcCoy, 2860, 14);                  // YouTakeCareOfYourself
+		if (Player_Query_Agenda() == kPlayerAgendaSurly
+		|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+			Actor_Says(kActorMcCoy, 2765, 16);                   // ImSureHeIsABrilliantMan  new anim 16
+			Actor_Modify_Friendliness_To_Other(kActorRachael, kActorMcCoy, -2);
+			if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+				Actor_Says_With_Pause(kActorMcCoy, 2770, 0.0f, 17);  // AnyoneWhoCouldCreateNexus6StateOfArt  new anim 17
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 8410, 16);   //00-8410.AUD	Hey, I didn't--
 		}
+		Actor_Says(kActorRachael, 60, 14);                   // KeepingPeopleLikeYouEmployedIsntHe
+		if (Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+			Actor_Says(kActorMcCoy, 2775, 16);                   // IdJustAsSoonNotDoThisJob.
+			if (Actor_Query_Friendliness_To_Other(kActorRachael, kActorMcCoy) < 50) {
+				Actor_Says(kActorRachael, 70, 13);                   // DoYouReallyExpectMeToBelieveThat
+			} else {
+				Delay(2000);
+			}
+		} else {
+			Delay(2000);
+		}
+		if (Actor_Query_Friendliness_To_Other(kActorRachael, kActorMcCoy) < 50) {
+			Actor_Says(kActorRachael, 80, 14);                   // ISawThatLookInYourEye
+		} else {
+			Actor_Says(kActorRachael, 270, 14);                      // 57-0270.AUD	Think about it Mr. McCoy.
+		}
+		Actor_Says(kActorRachael, 90, 15);                   // LikeNothingButToKillInnocentPeople
+		if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+			Actor_Says(kActorMcCoy, 2780, 17);                   // ReplicantsArentPeople
+			Actor_Says(kActorRachael, 100, 16);                  // CertainlyAreMoreInnocentThanMostPeople
+			Actor_Says(kActorRachael, 110, 15);                  // TheyDidntAskToBeBroughtIntoThisWorld
+			Actor_Says(kActorMcCoy, 2785, 17);                   // NobodyDoes
+			Actor_Says(kActorRachael, 120, 13);                  // ThatsRightAndNobodyHasALicenseTokillHumans
+			Actor_Says(kActorMcCoy, 2790, 18);                   // Aha
+			Actor_Says(kActorRachael, 130, 14);                  // ButReplicantsHowHumain
+		} else {
+			Actor_Says(kActorMcCoy, 7895, kAnimationModeTalk); //00-7895.AUD	No. I--
+			Actor_Says(kActorRachael, 120, 13);                  // ThatsRightAndNobodyHasALicenseTokillHumans
+			Actor_Says(kActorMcCoy, 2790, 18);                   // Aha
+			Actor_Says(kActorRachael, 130, 14);                  // ButReplicantsHowHumain
+		}
+		Game_Flag_Set(kFlagRachaelThirdMeeting);
+		Game_Flag_Set(kFlagRachaelWalks);
+		Actor_Says_With_Pause(kActorRachael, 300, 1.0f, 3); // GoodbyeMcCoy
 	} else {
 		// original code - missing some quotes or removing some quotes to make it fit better
 		Actor_Says(kActorRachael, 50, 15);                  // I don't think he'd appreciate being called that
@@ -560,21 +636,28 @@ void AIScriptRachael::dialogue_act4() {
 		Delay(500);
 		AI_Movement_Track_Pause(kActorRachael);
 		Actor_Face_Actor(kActorRachael, kActorMcCoy, true);
-	}
-	Actor_Says(kActorRachael, 320, 12);  //  McCoy
-	Actor_Says(kActorRachael, 330, 17);  //  RachaelRememberMe
-	if (_vm->_cutContent) {
+		Delay(1000);
+		Actor_Says(kActorRachael, 320, 12);  //  McCoy
 		Actor_Face_Actor(kActorMcCoy, kActorRachael, true);
+		Actor_Says(kActorMcCoy, 855, 19); // 00-0855.AUD	What?
+		Music_Play(kMusicBRBlues, 52, 0, 2, -1, kMusicLoopPlayOnce, 1);
 	}
+	Actor_Says(kActorRachael, 330, 17);  //  RachaelRememberMe
 	Actor_Says(kActorMcCoy, 2870, 13);   //  Jesus DontKnowWhatIRememberAnyMore
 	Actor_Says(kActorRachael, 340, 12);  //  NowYouLookInTrouble
 	Actor_Says(kActorMcCoy, 2875, 15);   //  Saw me here before
 	Actor_Says(kActorRachael, 350, 3);   //  YesWhatHappened
 	Actor_Says(kActorMcCoy, 2880, 16);   //  Suddenly
 	Actor_Says(kActorMcCoy, 2885, 12);   //  MyAnimalMaggiePrizedPosessionDisappeared
-	Actor_Says(kActorRachael, 360, 3);   //  ImSorry
-	Actor_Says(kActorRachael, 370, 3);   //  IKnowTheFeeling
-	Actor_Says(kActorMcCoy, 2890, 18);   //  You do?
+	if (_vm->_cutContent) {
+		if (Actor_Query_Friendliness_To_Other(kActorRachael, kActorMcCoy) > 49) {
+			Actor_Says(kActorRachael, 360, 3);   //  ImSorry
+			Actor_Says(kActorRachael, 370, 3);   //  IKnowTheFeeling
+			Actor_Says(kActorMcCoy, 2890, 18);   //  You do?
+		} else {
+			Delay(2000);
+		}
+	}
 	Actor_Says(kActorRachael, 380, 18);  //  EverythingWeBelieve
 	Actor_Says(kActorRachael, 390, 12);  //  WhatIsReality
 	Actor_Says(kActorRachael, 400, 13);  //  MaybeAllSomeoneElsesFantasy
@@ -588,11 +671,41 @@ void AIScriptRachael::dialogue_act4() {
 	Actor_Says(kActorMcCoy, 2910, 14);   //  NotLosingMyMindEscapedReplicant
 	Actor_Says(kActorMcCoy, 2920, 17);   //  SomeoneSettingMeUpUsingMe
 	Actor_Says(kActorRachael, 450, 3);   //  NothingWrongWithAcceptingWhatYouAre
-	Actor_Says(kActorMcCoy, 2925, 15);   //  NotAReplicantGoddamnit
-	Actor_Says(kActorMcCoy, 2930, 14);   //  MaybeYouCanHelpMeYouAreTyrellsNiece
-	Actor_Says(kActorRachael, 460, 13);  //  Why not take that V-K test
-	Actor_Says(kActorMcCoy, 2935, 19);   //  YeahGoodIdeaMaybeIllDoThat
-	Actor_Says(kActorRachael, 470, 18);  //  Hope you get the answers looking for McCoy.
+	if (_vm->_cutContent) {
+		if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+			if (Player_Query_Agenda() != kPlayerAgendaSurly
+			&& Player_Query_Agenda() != kPlayerAgendaErratic) {
+				Actor_Says(kActorMcCoy, 6400, 11); //00-6400.AUD	I'm a human being.
+			} else {
+				Actor_Says(kActorMcCoy, 2925, 15);   //  NotAReplicantGoddamnit
+			}
+			Delay(2000);
+			if (Actor_Query_Friendliness_To_Other(kActorRachael, kActorMcCoy) > 49) {
+				Actor_Says(kActorMcCoy, 2930, 14);   //  MaybeYouCanHelpMeYouAreTyrellsNiece
+				Actor_Says(kActorRachael, 460, 13);  //  Why not take that V-K test
+				Actor_Says(kActorMcCoy, 2935, 19);   //  YeahGoodIdeaMaybeIllDoThat
+			}
+		} else {
+			Delay(2000);
+		}
+	} else {
+		Actor_Says(kActorMcCoy, 2925, 15);   //  NotAReplicantGoddamnit
+		Actor_Says(kActorMcCoy, 2930, 14);   //  MaybeYouCanHelpMeYouAreTyrellsNiece
+		Actor_Says(kActorRachael, 460, 13);  //  Why not take that V-K test
+		Actor_Says(kActorMcCoy, 2935, 19);   //  YeahGoodIdeaMaybeIllDoThat
+	}
+	if (_vm->_cutContent) {
+		Game_Flag_Reset(kFlagRachaelThirdMeeting);
+		Game_Flag_Set(kFlagRachaelWalks);
+		Actor_Set_Targetable(kActorRachael, false);
+		if (Actor_Query_Friendliness_To_Other(kActorRachael, kActorMcCoy) > 49) {
+			Actor_Says(kActorRachael, 470, 18);  //  Hope you get the answers looking for McCoy.
+		} else {
+			Actor_Says_With_Pause(kActorRachael, 300, 1.0f, 3); // GoodbyeMcCoy
+		}
+	} else {
+		Actor_Says(kActorRachael, 470, 18);  //  Hope you get the answers looking for McCoy.
+	}
 }
 
 } // End of namespace BladeRunner

@@ -233,10 +233,12 @@ void AIScriptSteele::CompletedMovementTrack() {
 			Actor_Clues_Transfer_New_From_Mainframe(kActorSteele);
 		}
 
-		if (Query_Score(kActorMcCoy) > Query_Score(kActorSteele)
-		 && Query_Score(kActorMcCoy) < 75
-		) {
-			Set_Score(kActorSteele, Random_Query(2, 5) + Query_Score(kActorMcCoy));
+		if (!_vm->_cutContent) {
+			if (Query_Score(kActorMcCoy) > Query_Score(kActorSteele)
+			&& Query_Score(kActorMcCoy) < 75
+			) {
+				Set_Score(kActorSteele, Random_Query(2, 5) + Query_Score(kActorMcCoy));
+			}
 		}
 
 		Actor_Set_Goal_Number(kActorSteele, kGoalSteeleGoToFreeSlotG1);
@@ -256,10 +258,12 @@ void AIScriptSteele::CompletedMovementTrack() {
 			Actor_Clues_Transfer_New_From_Mainframe(kActorSteele);
 		}
 
-		if (Query_Score(kActorMcCoy) > Query_Score(kActorSteele)
-		 && Query_Score(kActorMcCoy) < 75
-		) {
-			Set_Score(kActorSteele, Random_Query(2, 5) + Query_Score(kActorMcCoy));
+		if (!_vm->_cutContent) {
+			if (Query_Score(kActorMcCoy) > Query_Score(kActorSteele)
+			&& Query_Score(kActorMcCoy) < 75
+			) {
+				Set_Score(kActorSteele, Random_Query(2, 5) + Query_Score(kActorMcCoy));
+			}
 		}
 
 		Actor_Set_Goal_Number(kActorSteele, kGoalSteeleGoToFreeSlotG2);
@@ -317,15 +321,41 @@ void AIScriptSteele::CompletedMovementTrack() {
 		Player_Set_Combat_Mode(false);
 		Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
 		Actor_Says(kActorMcCoy, 2265, 11);
-		Actor_Says(kActorSteele, 640, 58);
-		Actor_Says(kActorMcCoy, 2270, 12);
-		Actor_Says(kActorSteele, 650, 59);
-		Actor_Says(kActorMcCoy, 2275, 16);
-		Actor_Says(kActorMcCoy, 2280, 15);
-		Actor_Says(kActorSteele, 660, 60);
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 60) {
+				Actor_Says(kActorSteele, 640, 58); //01-0640.AUD	No chance.
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| (Player_Query_Agenda() == kPlayerAgendaErratic)) {
+					if (!Game_Flag_Query(kFlagSadikIsReplicant)) {
+						Actor_Says(kActorMcCoy, 2270, 12); //00-2270.AUD	The bastard killed my dog. He tried to convince me I wasn't human.
+						Actor_Says(kActorSteele, 650, 59); //01-0650.AUD	The job ain't about revenge, McCoy.
+					}
+				}
+				Actor_Says(kActorMcCoy, 2275, 16); //00-2275.AUD	If it's the money you're worried about, you can have it.
+				Actor_Says(kActorMcCoy, 2280, 15); //00-2280.AUD	But I'm doing this one alone.
+				// Added in a line.
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| (Player_Query_Agenda() == kPlayerAgendaErratic)) {
+					Actor_Says(kActorMcCoy, 2285, 16);	//00-2285.AUD	All I need is one shot and it'll all be over.
+				}
+				if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 60) {
+					Actor_Says(kActorSteele, 660, 60); //01-0660.AUD	You're a stubborn son of a bitch.
+				}
+			}
+		} else {
+			Actor_Says(kActorSteele, 640, 58); //01-0640.AUD	No chance.
+			Actor_Says(kActorMcCoy, 2270, 12);
+			Actor_Says(kActorSteele, 650, 59); //01-0650.AUD	The job ain't about revenge, McCoy.
+			Actor_Says(kActorMcCoy, 2275, 16);
+			Actor_Says(kActorMcCoy, 2280, 15); //00-2280.AUD	But I'm doing this one alone.
+			Actor_Says(kActorSteele, 660, 60); //01-0660.AUD	You're a stubborn son of a bitch.
+		}
 		Actor_Says(kActorSteele, 670, 59);
 		Actor_Set_Goal_Number(kActorSteele, kGoalSteeleKP06Leave);
 		Player_Set_Combat_Mode(true);
+		if (_vm->_cutContent) {
+			Delay(2000);
+		}
 		Loop_Actor_Walk_To_XYZ(kActorMcCoy, -731.0f, 8.26f, -657.0f, 0, false, false, false);
 		Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
 		Ambient_Sounds_Remove_All_Looping_Sounds(1u);
@@ -379,25 +409,40 @@ void AIScriptSteele::ClickedByPlayer() {
 	Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
 	Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
 
-	switch (Random_Query(1, 3)) {
-	case 1:
-		Actor_Says(kActorMcCoy, 3970, 15);
-		Actor_Says(kActorSteele, 2700, 15);
-		break;
+	if (_vm->_cutContent) {
+		if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) > 50) {
+			Actor_Says(kActorMcCoy, 3970, 15);
+			Actor_Says(kActorSteele, 1750, 15); //01-1750.AUD	Been pretty busy haven't you, Slim?
+		} else if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 50) {
+			Actor_Says(kActorMcCoy, 3970, 15);
+			Actor_Says(kActorSteele, 2700, 15); //01-2700.AUD	You're horning in on my action, rookie. Take a stroll.
+		} else {
+			Actor_Says(kActorMcCoy, 3970, 15);
+			Actor_Says(kActorSteele, 2060, 15); //01-2060.AUD	What are you doing here, Slim?
+		}
+	} else {
 
-	case 2:
-		Actor_Says(kActorMcCoy, 3970, 15);
-		Actor_Says(kActorSteele, 2060, 15);
-		break;
+		switch (Random_Query(1, 3)) {
 
-	case 3:
-		Actor_Says(kActorMcCoy, 3970, 15);
-		Actor_Says(kActorSteele, 1750, 15);
-		break;
+		case 1:
+			Actor_Says(kActorMcCoy, 3970, 15);
+			Actor_Says(kActorSteele, 2700, 15); //01-2700.AUD	You're horning in on my action, rookie. Take a stroll.
+			break;
+
+		case 2:
+			Actor_Says(kActorMcCoy, 3970, 15);
+			Actor_Says(kActorSteele, 2060, 15); //01-2060.AUD	What are you doing here, Slim?
+			break;
+
+		case 3:
+			Actor_Says(kActorMcCoy, 3970, 15);
+			Actor_Says(kActorSteele, 1750, 15); //01-1750.AUD	Been pretty busy haven't you, Slim?
+			break;
+		}
+		AI_Movement_Track_Unpause(kActorSteele);
+
+		return; //false;
 	}
-	AI_Movement_Track_Unpause(kActorSteele);
-
-	return; //false;
 }
 
 void AIScriptSteele::EnteredSet(int setId) {
@@ -414,44 +459,109 @@ void AIScriptSteele::EnteredSet(int setId) {
 		}
 	}
 #endif // BLADERUNNER_ORIGINAL_BUGS
+	//Added in all the unused Crystal clues. Essentially when McCoy puts a certain clue in the mainframe Crystal will receive it and when she does the correlating clue will appear
+	// in her database and she will then later put it in the mainframe.
 
 	if (Actor_Query_Goal_Number(kActorSteele) == kGoalSteeleGoToRC02) {
-		if (!Game_Flag_Query(kFlagRC51ChopstickWrapperTaken)
-		 &&  Random_Query(1, 3) == 1
-		) {
-			Actor_Clue_Acquire(kActorSteele, kClueChopstickWrapper, true, -1);
-			Game_Flag_Set(kFlagRC51ChopstickWrapperTaken);
+		if (_vm->_cutContent) {
+			if (!Game_Flag_Query(kFlagRC51ChopstickWrapperTaken)) {
+				if (Game_Flag_Query(kFlagZubenIsReplicant)
+				&& Actor_Query_Intelligence(kActorSteele) == 90) {
+					Actor_Clue_Acquire(kActorSteele, kClueChopstickWrapper, true, -1);
+					Game_Flag_Set(kFlagRC51ChopstickWrapperTaken);
 
-			if (Game_Flag_Query(kFlagRC51Discovered)) {
-				Item_Remove_From_World(kItemChopstickWrapper);
+					if (Game_Flag_Query(kFlagRC51Discovered)) {
+						Item_Remove_From_World(kItemChopstickWrapper);
+					}
+
+					Global_Variable_Increment(kVariableMcCoyEvidenceMissed, 1);
+				}
 			}
+		} else {
+			if (!Game_Flag_Query(kFlagRC51ChopstickWrapperTaken)
+			&&  Random_Query(1, 3) == 1
+				) {
+				Actor_Clue_Acquire(kActorSteele, kClueChopstickWrapper, true, -1);
+				Game_Flag_Set(kFlagRC51ChopstickWrapperTaken);
 
-			Global_Variable_Increment(kVariableMcCoyEvidenceMissed, 1);
-			return;  //true;
+				if (Game_Flag_Query(kFlagRC51Discovered)) {
+					Item_Remove_From_World(kItemChopstickWrapper);
+				}
+
+				Global_Variable_Increment(kVariableMcCoyEvidenceMissed, 1);
+				return;  //true;
+			}
+		}
+		if (_vm->_cutContent) {
+			if (!Game_Flag_Query(kFlagRC51CandyTaken)
+			&& Actor_Query_Intelligence(kActorSteele) == 90) {
+				Actor_Clue_Acquire(kActorSteele, kClueCandy, true, -1);
+				Game_Flag_Set(kFlagRC51CandyTaken);
+
+				if (Game_Flag_Query(kFlagRC51Discovered)) {
+					Item_Remove_From_World(kItemCandy);
+				}
+
+				Global_Variable_Increment(kVariableMcCoyEvidenceMissed, 1);
+			}
+		} else {
+			if (!Game_Flag_Query(kFlagRC51CandyTaken)
+			&&  Random_Query(1, 3) == 1
+			) {
+				Actor_Clue_Acquire(kActorSteele, kClueCandy, true, -1);
+				Game_Flag_Set(kFlagRC51CandyTaken);
+
+				if (Game_Flag_Query(kFlagRC51Discovered)) {
+					Item_Remove_From_World(kItemCandy);
+				}
+				return; //true;
+			}
 		}
 
-		if (!Game_Flag_Query(kFlagRC51CandyTaken)
-		 &&  Random_Query(1, 3) == 1
-		) {
-			Actor_Clue_Acquire(kActorSteele, kClueCandy, true, -1);
-			Game_Flag_Set(kFlagRC51CandyTaken);
+		if (_vm->_cutContent) {
+			if (!Game_Flag_Query(kFlagRC51ToyDogTaken)
+			&& Actor_Query_Intelligence(kActorSteele) == 90) {
+				Actor_Clue_Acquire(kActorSteele, kClueToyDog, true, -1);
+				Game_Flag_Set(kFlagRC51ToyDogTaken);
 
-			if (Game_Flag_Query(kFlagRC51Discovered)) {
-				Item_Remove_From_World(kItemCandy);
+				if (Game_Flag_Query(kFlagRC51Discovered)) {
+					Item_Remove_From_World(kItemToyDog);
+				}
+
+				Global_Variable_Increment(kVariableMcCoyEvidenceMissed, 1);
 			}
-			return; //true;
+		} else {
+			if (!Game_Flag_Query(kFlagRC51ToyDogTaken)
+			&&  Random_Query(1, 20) == 1
+			) {
+				Actor_Clue_Acquire(kActorSteele, kClueToyDog, true, -1);
+				Game_Flag_Set(kFlagRC51ToyDogTaken);
+
+				if (Game_Flag_Query(kFlagRC51Discovered)) {
+					Item_Remove_From_World(kItemToyDog);
+				}
+				return; //true;
+			}
 		}
-
-		if (!Game_Flag_Query(kFlagRC51ToyDogTaken)
-		 &&  Random_Query(1, 20) == 1
-		) {
-			Actor_Clue_Acquire(kActorSteele, kClueToyDog, true, -1);
-			Game_Flag_Set(kFlagRC51ToyDogTaken);
-
-			if (Game_Flag_Query(kFlagRC51Discovered)) {
-				Item_Remove_From_World(kItemToyDog);
+		if (_vm->_cutContent) {
+			if (!Actor_Clue_Query(kActorMcCoy, kClueShellCasings)
+			&& Actor_Query_Intelligence(kActorSteele) == 90
+			&& Actor_Query_Intelligence(kActorClovis) == 80) {
+				Actor_Clue_Acquire(kActorSteele, kClueShellCasings, true, -1);
+				Item_Remove_From_World(kItemShellCasingA);
+				Item_Remove_From_World(kItemShellCasingB);
+				Item_Remove_From_World(kItemShellCasingC);
+				Global_Variable_Increment(kVariableMcCoyEvidenceMissed, 1);
 			}
-			return; //true;
+		}
+		if (_vm->_cutContent) {
+			if (!Actor_Clue_Query(kActorMcCoy, kClueChromeDebris)
+			&& Actor_Query_Intelligence(kActorSteele) == 90
+			&& Game_Flag_Query(kFlagGordoIsReplicant)) {
+				Actor_Clue_Acquire(kActorSteele, kClueChromeDebris, true, -1);
+				Item_Remove_From_World(kClueChromeDebris);
+				Global_Variable_Increment(kVariableMcCoyEvidenceMissed, 1);
+			}
 		}
 	}
 
@@ -504,7 +614,6 @@ bool AIScriptSteele::ShotAtAndHit() {
 
 void AIScriptSteele::Retired(int byActorId) {
 	Game_Flag_Set(kFlagSteeleDead);
-
 	if (Actor_Query_Goal_Number(kActorSteele) == 450) {
 		Scene_Exits_Enable();
 		Game_Flag_Set(kFlagKP03BombDisarmed);
@@ -538,38 +647,40 @@ int AIScriptSteele::GetFriendlinessModifierIfGetsClue(int otherActorId, int clue
 		// fall through
 	case kClueMcCoyIsKind:
 		// fall through
-	case kClueMcCoyIsInsane:
-		return 5;
+	if (!_vm->_cutContent) {
+		case kClueMcCoyIsInsane:
+			return 5;
 
-	case kClueMcCoyKilledRunciter1:
-		// fall through
-	case kClueMcCoyShotGuzza:
-		// fall through
-	case kClueMcCoyKilledRunciter2:
-		return 0; // TODO shouldn't this be a negative number?
+		case kClueMcCoyKilledRunciter1:
+			// fall through
+		case kClueMcCoyShotGuzza:
+			// fall through
+		case kClueMcCoyKilledRunciter2:
+			return 0; // TODO shouldn't this be a negative number?
 
-	case kClueMcCoyLetZubenEscape:
-		return -4;
+		case kClueMcCoyLetZubenEscape:
+			return -4;
 
-	case kClueMcCoyWarnedIzo:
-		// fall through
-	case kClueMcCoyHelpedIzoIzoIsAReplicant:
-		// fall through
-	case kClueMcCoyHelpedDektora:
-		// fall through
-	case kClueMcCoyHelpedLucy:
-		// fall through
-	case kClueMcCoyHelpedGordo:
-		return -5;
+		case kClueMcCoyWarnedIzo:
+			// fall through
+		case kClueMcCoyHelpedIzoIzoIsAReplicant:
+			// fall through
+		case kClueMcCoyHelpedDektora:
+			// fall through
+		case kClueMcCoyHelpedLucy:
+			// fall through
+		case kClueMcCoyHelpedGordo:
+			return -5;
 
-	case kClueMcCoyRetiredZuben:
-		return 4;
+		case kClueMcCoyRetiredZuben:
+			return 4;
 
-	case kClueMcCoyIsStupid:
-		return -3;
+		case kClueMcCoyIsStupid:
+			return -3;
 
-	case kClueMcCoyIsAnnoying:
-		return -2;
+		case kClueMcCoyIsAnnoying:
+			return -2;
+		}
 	}
 
 	return 0;
@@ -620,10 +731,18 @@ bool AIScriptSteele::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 
 	case kGoalSteeleGoToCT01:
 		AI_Movement_Track_Flush(kActorSteele);
-		if (Random_Query(1, 10) == 1) {
-			AI_Movement_Track_Append(kActorSteele, 63, 20);
+		if (_vm->_cutContent) {
+			if (Random_Query(1, 2) == 1) {
+				AI_Movement_Track_Append(kActorSteele, 63, 20);
+			} else {
+				AI_Movement_Track_Append(kActorSteele, 64, 10);
+			}
 		} else {
-			AI_Movement_Track_Append(kActorSteele, 64, 10);
+			if (Random_Query(1, 10) == 1) {
+				AI_Movement_Track_Append(kActorSteele, 63, 20);
+			} else {
+				AI_Movement_Track_Append(kActorSteele, 64, 10);
+			}
 		}
 		AI_Movement_Track_Repeat(kActorSteele);
 		return true;
@@ -768,29 +887,95 @@ bool AIScriptSteele::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		return true;
 
 	case kGoalSteeleShootIzo:
-		Actor_Force_Stop_Walking(kActorMcCoy);
-		Sound_Play(kSfxSMCAL3, 100, 0, 0, 50);
-		// Scene_Exits_Enable() is done in Izo's kGoalIzoDie - CompletedMovementTrack() case
-		Actor_Set_Goal_Number(kActorIzo, kGoalIzoDie);
-		Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeIdle);
-		Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
-		Loop_Actor_Walk_To_Actor(kActorSteele, 0, 48, false, true);
-		Actor_Says(kActorSteele, 1860, kAnimationModeTalk);
-		Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
-		Actor_Says(kActorMcCoy, 4825, 18);
-		Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
-		Actor_Says(kActorSteele, 1870, kAnimationModeTalk);
-		Actor_Says(kActorSteele, 1880, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 4830, 13);
-		Actor_Says(kActorSteele, 1890, kAnimationModeTalk);
-		Actor_Says(kActorSteele, 1900, kAnimationModeTalk);
-		Actor_Face_Actor(kActorSteele, kActorIzo, true);
-		Actor_Says(kActorSteele, 1910, kAnimationModeTalk);
-		Actor_Says(kActorSteele, 1920, kAnimationModeTalk);
-		Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
-		Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
-		Actor_Says(kActorSteele, 1930, kAnimationModeTalk);
-		Actor_Set_Goal_Number(kActorSteele, kGoalSteeleLeaveRC03);
+		if (_vm->_cutContent) {
+			Actor_Force_Stop_Walking(kActorMcCoy);
+			Sound_Play(kSfxSMCAL3, 100, 0, 0, 50);
+			// Scene_Exits_Enable() is done in Izo's kGoalIzoDie - CompletedMovementTrack() case
+			Actor_Set_Goal_Number(kActorIzo, kGoalIzoDie);
+			Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeIdle);
+			Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
+			Loop_Actor_Walk_To_Actor(kActorSteele, 0, 48, false, true);
+			// Made it so Crystal is a 'little' nicer to McCoy if you have high friendliness with her.
+			Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
+			Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
+			if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) > 52) {
+				Actor_Says(kActorSteele, 2600, kAnimationModeTalk); //-	01-2600.AUD	Hey, Slim!
+			} else {
+				Actor_Says(kActorSteele, 1860, kAnimationModeTalk); //01-1860.AUD	You blew your retirement loot this time, Slim.
+				Actor_Says(kActorSteele, 2650, kAnimationModeTalk); //01-2650.AUD	No wonder you can't afford a better suit.
+				Delay(500);
+				Actor_Says(kActorSteele, 2660, kAnimationModeTalk); //01-2660.AUD	Ever think of a new line of work?
+				Actor_Says(kActorSteele, 2670, kAnimationModeTalk); //01-2670.AUD	Maybe you'll have better luck finding that than all those skin-jobs that are running roughshod over you.
+			}
+			Actor_Says(kActorMcCoy, 4825, 18); //00-4825.AUD	What are you doing here?
+			Actor_Face_Actor(kActorSteele, kActorIzo, true);
+			Actor_Face_Actor(kActorMcCoy, kActorIzo, true);
+			Actor_Says(kActorSteele, 1870, kAnimationModeTalk); //01-1870.AUD	Tracking this piece of shit.
+			Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
+			Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
+			if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) > 52) {
+				Actor_Says(kActorSteele, 2060, kAnimationModeTalk); //01-2060.AUD	What are you doing here, Slim?
+			} else {
+				Actor_Says(kActorSteele, 1880, kAnimationModeTalk); //01-1880.AUD	What are you doing here besides putting your nuts on the chopping block?
+			}
+			Actor_Says(kActorMcCoy, 4830, 13); //00-4830.AUD	Investigating Izo. Maybe we should compare notes.
+			if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) > 52) {
+				Actor_Says(kActorSteele, 2620, kAnimationModeTalk); //-	01-2620.AUD	There's a first for everything.
+			} else {
+				Actor_Says(kActorSteele, 1890, kAnimationModeTalk); //01-1890.AUD	Maybe you should find another line of work.
+				Actor_Says(kActorSteele, 1900, kAnimationModeTalk); //01-1900.AUD	Just in case I'm not around to bail you out next time.
+			}
+			if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 53) {
+				if (Actor_Query_Intelligence(kActorSteele) == 90) {
+					Actor_Says(kActorSteele, 2140, kAnimationModeTalk); //01-2140.AUD	I can handle it from here, Slim. Why don't you go buy yourself a lollipop? Something else to suck on.
+					Actor_Says(kActorMcCoy, 4850, kAnimationModeTalk);
+					Actor_Says(kActorSteele, 2150, kAnimationModeTalk); //01-2150.AUD	But I wasn't trying to be.
+				} else if (Actor_Query_Intelligence(kActorSteele) == 70) {
+					Actor_Says(kActorSteele, 1910, kAnimationModeTalk); //01-1910.AUD	I'll wait for the uniforms. Why don't you grab yourself a slice of quiche or something.
+					Actor_Says(kActorSteele, 1920, kAnimationModeTalk); //01-1920.AUD	And pick up a bottle of scotch for the real Blade Runner, will ya?
+					Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
+					Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
+					if (Player_Query_Agenda() == kPlayerAgendaSurly
+					||  Player_Query_Agenda() == kPlayerAgendaErratic) {
+						Actor_Says(kActorMcCoy, 6295, 18); //00-6295.AUD	Who made you queen of the world?
+					} else {
+						Actor_Says(kActorMcCoy, 855, 18); //00-0855.AUD	What?
+					}
+					Actor_Says(kActorSteele, 1930, kAnimationModeTalk); //01-1930.AUD	Just kidding, Slim.
+				}
+			} else {
+				Actor_Says(kActorSteele, 90, kAnimationModeTalk); //01-0090.AUD	Just another stroll in the park.
+			}
+			Actor_Clue_Acquire(kActorMcCoy, kClueCrystalRetiredIzo, true, kActorSteele);
+			Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -1);
+			Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, -1);
+			Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, -1);
+			Actor_Set_Goal_Number(kActorSteele, kGoalSteeleLeaveRC03);
+		} else {
+			Actor_Force_Stop_Walking(kActorMcCoy);
+			Sound_Play(kSfxSMCAL3, 100, 0, 0, 50);
+			// Scene_Exits_Enable() is done in Izo's kGoalIzoDie - CompletedMovementTrack() case
+			Actor_Set_Goal_Number(kActorIzo, kGoalIzoDie);
+			Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeIdle);
+			Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
+			Loop_Actor_Walk_To_Actor(kActorSteele, 0, 48, false, true);
+			Actor_Says(kActorSteele, 1860, kAnimationModeTalk); //01-1860.AUD	You blew your retirement loot this time, Slim.
+			Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
+			Actor_Says(kActorMcCoy, 4825, 18); //00-4825.AUD	What are you doing here?
+			Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
+			Actor_Says(kActorSteele, 1870, kAnimationModeTalk); //01-1870.AUD	Tracking this piece of shit.
+			Actor_Says(kActorSteele, 1880, kAnimationModeTalk); //01-1880.AUD	What are you doing here besides putting your nuts on the chopping block?
+			Actor_Says(kActorMcCoy, 4830, 13); //00-4830.AUD	Investigating Izo. Maybe we should compare notes.
+			Actor_Says(kActorSteele, 1890, kAnimationModeTalk); //01-1890.AUD	Maybe you should find another line of work.
+			Actor_Says(kActorSteele, 1900, kAnimationModeTalk); //01-1900.AUD	Just in case I'm not around to bail you out next time.
+			Actor_Says(kActorSteele, 1910, kAnimationModeTalk); //01-1910.AUD	I'll wait for the uniforms. Why don't you grab yourself a slice of quiche or something.
+			Actor_Face_Actor(kActorSteele, kActorIzo, true);
+			Actor_Says(kActorSteele, 1920, kAnimationModeTalk); //01-1920.AUD	And pick up a bottle of scotch for the real Blade Runner, will ya?
+			Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
+			Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
+			Actor_Says(kActorSteele, 1930, kAnimationModeTalk); //01-1930.AUD	Just kidding, Slim.
+			Actor_Set_Goal_Number(kActorSteele, kGoalSteeleLeaveRC03);
+		}
 #if BLADERUNNER_ORIGINAL_BUGS
 		Player_Gains_Control(); // redundant - causes "WARNING: Unbalanced call to BladeRunnerEngine::playerGainsControl"
 #endif // BLADERUNNER_ORIGINAL_BUGS
@@ -801,38 +986,124 @@ bool AIScriptSteele::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		Actor_Face_Actor(kActorSteele, kActorIzo, true);
 		Actor_Change_Animation_Mode(kActorIzo, kAnimationModeIdle);
 		Actor_Face_Actor(kActorIzo, kActorSteele, true);
-		Actor_Says_With_Pause(kActorSteele, 2010, 0.0f, kAnimationModeCombatIdle);
+		if (_vm->_cutContent) {
+			if (Actor_Query_Intelligence(kActorSteele) == 90) {
+				Actor_Says(kActorSteele, 2510, kAnimationModeTalk); //01-2510.AUD	Freeze! Don't even go for it!
+				Delay(2000);
+			} else if (Actor_Query_Intelligence(kActorSteele) == 70) {
+				Actor_Change_Animation_Mode(kActorSteele, kAnimationModeCombatIdle);
+				Loop_Actor_Walk_To_Actor(kActorSteele, kActorIzo, 60, false, false);
+				Actor_Change_Animation_Mode(kActorSteele, kAnimationModeCombatIdle);
+				_animationState = 23;
+				_animationFrame = 0;
+				Actor_Says(kActorIzo, 660, kAnimationModeTalk);
+				Actor_Says_With_Pause(kActorSteele, 2020, 0.0f, kAnimationModeCombatIdle); //01-2020.AUD	Whatever.
+			}
+		} else {
+			Actor_Change_Animation_Mode(kActorSteele, kAnimationModeCombatIdle);
+			Loop_Actor_Walk_To_Actor(kActorSteele, kActorIzo, 60, false, false);
+			Actor_Change_Animation_Mode(kActorSteele, kAnimationModeCombatIdle);
+			_animationState = 23;
+			_animationFrame = 0;
+			Actor_Says(kActorIzo, 660, kAnimationModeTalk);
+			Actor_Says_With_Pause(kActorSteele, 2020, 0.0f, kAnimationModeCombatIdle); //01-2020.AUD	Whatever.
+		}
+		Actor_Says_With_Pause(kActorSteele, 2030, 0.0f, kAnimationModeCombatIdle); //01-2030.AUD	Been keeping yourself busy?
 		Actor_Change_Animation_Mode(kActorSteele, kAnimationModeCombatIdle);
-		Loop_Actor_Walk_To_Actor(kActorSteele, kActorIzo, 60, false, false);
-		Actor_Change_Animation_Mode(kActorSteele, kAnimationModeCombatIdle);
-		_animationState = 23;
-		_animationFrame = 0;
-		Actor_Says(kActorIzo, 660, kAnimationModeTalk);
-		Actor_Says_With_Pause(kActorSteele, 2020, 0.0f, kAnimationModeCombatIdle);
-		Actor_Says_With_Pause(kActorSteele, 2030, 0.0f, kAnimationModeCombatIdle);
-		Actor_Change_Animation_Mode(kActorSteele, kAnimationModeCombatIdle);
-		Actor_Says(kActorIzo, 670, kAnimationModeTalk);
-		Actor_Says(kActorSteele, 2040, kAnimationModeCombatIdle);
-		Actor_Says(kActorIzo, 680, kAnimationModeTalk);
-		Actor_Says(kActorSteele, 2050, kAnimationModeTalk);
+		if (_vm->_cutContent) {
+			if (Actor_Query_Intelligence(kActorIzo) == 65) {
+				Actor_Says(kActorIzo, 670, kAnimationModeTalk);
+				Actor_Says(kActorSteele, 2040, kAnimationModeCombatIdle);
+				Actor_Says(kActorIzo, 680, kAnimationModeTalk);
+				Actor_Says(kActorSteele, 2050, kAnimationModeTalk);
+			} else if (Actor_Query_Intelligence(kActorIzo) == 85) {
+				Actor_Says(kActorIzo, 580, kAnimationModeTalk); //07-0580.AUD	I wish I had something to say.
+			}
+		} else {
+			Actor_Says(kActorIzo, 670, kAnimationModeTalk);
+			Actor_Says(kActorSteele, 2040, kAnimationModeCombatIdle);
+			Actor_Says(kActorIzo, 680, kAnimationModeTalk);
+			Actor_Says(kActorSteele, 2050, kAnimationModeTalk);
+		}
 		Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
-		Actor_Says(kActorSteele, 2060, kAnimationModeTalk);
+		if (_vm->_cutContent) {
+			Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
+		}
+		Actor_Says(kActorSteele, 2060, kAnimationModeTalk); //01-2060.AUD	What are you doing here, Slim?
+		if (_vm->_cutContent) {
+			Loop_Actor_Walk_To_Actor(kActorMcCoy, kActorIzo, 36, false, true);
+			Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
+			Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
+		}
 		Actor_Says(kActorMcCoy, 4845, kAnimationModeTalk);
-		Actor_Says(kActorSteele, 2070, kAnimationModeTalk);
-		Actor_Says(kActorSteele, 2080, kAnimationModeTalk);
+		if (_vm->_cutContent) {
+			if (Actor_Query_Intelligence(kActorIzo) == 65) {
+				Actor_Says(kActorSteele, 2070, kAnimationModeTalk); //01-2070.AUD	I've been tracking this boy for a week. He thinks he's pretty clever.
+			} else if (Actor_Query_Intelligence(kActorIzo) == 85) {
+				Actor_Says(kActorSteele, 1870, kAnimationModeTalk); //01-1870.AUD	Tracking this piece of shit.
+			}
+		} else {
+			Actor_Says(kActorSteele, 2070, kAnimationModeTalk); //01-2070.AUD	I've been tracking this boy for a week. He thinks he's pretty clever.
+		}
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) > 52) {
+				Actor_Says(kActorSteele, 2080, kAnimationModeTalk); //01-2080.AUD	He's a material witness in a case I'm working.
+			}
+		} else {
+			Actor_Says(kActorSteele, 2080, kAnimationModeTalk); //01-2080.AUD	He's a material witness in a case I'm working.
+		}
 		Actor_Face_Actor(kActorSteele, kActorIzo, true);
-		Actor_Says(kActorSteele, 2090, kAnimationModeTalk);
-		Actor_Says_With_Pause(kActorSteele, 2100, 1.0f, kAnimationModeTalk);
-		Actor_Says(kActorIzo, 690, kAnimationModeTalk);
-		Actor_Says(kActorSteele, 2110, kAnimationModeTalk);
-		Actor_Says(kActorSteele, 2120, kAnimationModeTalk);
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagSadikIsReplicant)) {
+				Actor_Face_Actor(kActorMcCoy, kActorIzo, true);
+				Actor_Says(kActorSteele, 2090, kAnimationModeTalk); //01-2090.AUD	In fact your best buddy's a Replicant, isn't he?
+				Actor_Says_With_Pause(kActorSteele, 2100, 1.0f, kAnimationModeTalk);
+				Actor_Says(kActorIzo, 690, kAnimationModeTalk);
+				Actor_Says(kActorSteele, 2110, kAnimationModeTalk);
+				Actor_Says(kActorSteele, 2120, kAnimationModeTalk); //01-2120.AUD	You'll be giving him up to me soon enough.
+			}
+		} else {
+			Actor_Says(kActorSteele, 2090, kAnimationModeTalk); //01-2090.AUD	In fact your best buddy's a Replicant, isn't he?
+			Actor_Says_With_Pause(kActorSteele, 2100, 1.0f, kAnimationModeTalk);
+			Actor_Says(kActorIzo, 690, kAnimationModeTalk);
+			Actor_Says(kActorSteele, 2110, kAnimationModeTalk);
+			Actor_Says(kActorSteele, 2120, kAnimationModeTalk); //01-2120.AUD	You'll be giving him up to me soon enough.
+		}
 		Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
-		Actor_Says(kActorSteele, 2140, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 4850, kAnimationModeTalk);
-		Actor_Says(kActorSteele, 2150, kAnimationModeTalk);
+		if (_vm->_cutContent) {
+			Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
+			if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 53) {
+				if (Actor_Query_Intelligence(kActorSteele) == 90) {
+					Actor_Says(kActorSteele, 2140, kAnimationModeTalk); //01-2140.AUD	I can handle it from here, Slim. Why don't you go buy yourself a lollipop? Something else to suck on.
+					Actor_Says(kActorMcCoy, 4850, kAnimationModeTalk);
+					Actor_Says(kActorSteele, 2150, kAnimationModeTalk); //01-2150.AUD	But I wasn't trying to be.
+				} else if (Actor_Query_Intelligence(kActorSteele) == 70) {
+					Actor_Says(kActorSteele, 1910, kAnimationModeTalk); //01-1910.AUD	I'll wait for the uniforms. Why don't you grab yourself a slice of quiche or something.
+					Actor_Says(kActorSteele, 1920, kAnimationModeTalk); //01-1920.AUD	And pick up a bottle of scotch for the real Blade Runner, will ya?
+					Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
+					Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
+					if (Player_Query_Agenda() == kPlayerAgendaSurly
+					||  Player_Query_Agenda() == kPlayerAgendaErratic) {
+						Actor_Says(kActorMcCoy, 6295, 18); //00-6295.AUD	Who made you queen of the world?
+					} else {
+						Actor_Says(kActorMcCoy, 855, 18); //00-0855.AUD	What?
+					}
+					Actor_Says(kActorSteele, 1930, kAnimationModeTalk); //01-1930.AUD	Just kidding, Slim.
+				}
+			} else {
+				Actor_Says(kActorSteele, 90, kAnimationModeTalk); //01-0090.AUD	Just another stroll in the park.
+			}
+		} else {
+			Actor_Says(kActorSteele, 2140, kAnimationModeTalk); //01-2140.AUD	I can handle it from here, Slim. Why don't you go buy yourself a lollipop? Something else to suck on.
+			Actor_Says(kActorMcCoy, 4850, kAnimationModeTalk);
+			Actor_Says(kActorSteele, 2150, kAnimationModeTalk); //01-2150.AUD	But I wasn't trying to be.
+		}
 		// Scene_Exits_Enable() is done in Izo's kGoalIzoGetArrested - CompletedMovementTrack() case
 		Actor_Set_Goal_Number(kActorIzo, kGoalIzoGetArrested);
 		Actor_Set_Goal_Number(kActorSteele, kGoalSteeleLeaveRC03);
+		if (_vm->_cutContent) {
+			Game_Flag_Set(kFlagIzoArrested);
+		}
 #if BLADERUNNER_ORIGINAL_BUGS
 		Actor_Set_Goal_Number(kActorSteele, kGoalSteeleDefault); // TODO - a bug? why set to default here?
 #endif // BLADERUNNER_ORIGINAL_BUGS
@@ -846,12 +1117,59 @@ bool AIScriptSteele::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
 		Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
 		Actor_Says(kActorSteele, 1950, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 4835, 14);
-		Actor_Says(kActorSteele, 1980, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 4840, 15);
-		Actor_Says(kActorSteele, 1990, kAnimationModeTalk);
-		Actor_Says(kActorSteele, 2000, kAnimationModeTalk);
+		if (_vm->_cutContent) {
+			if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+				Actor_Says(kActorMcCoy, 4835, 13); //00-4835.AUD	Sorry, I bet you can still catch him if you want.
+				if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) > 52) {
+					Delay(2000);
+					Actor_Says(kActorSteele, 2110, 15); //01-2110.AUD	That's okay.
+				} else {
+					Actor_Says(kActorSteele, 1980, 60); //01-1980.AUD	If I didn't know any better, I'd think you wanted him to get away.
+					if (Player_Query_Agenda() == kPlayerAgendaSurly
+					|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+						Actor_Says(kActorMcCoy, 4840, 15); //00-4840.AUD	You crazy? I've been tailing him myself.
+					} else {
+						Actor_Says(kActorMcCoy, 7815, 13); //00-7815.AUD	No.
+					}
+					Actor_Says(kActorSteele, 1990, 60); //01-1990.AUD	A little word of advice, Slim. Stay out of my way.
+					Actor_Says(kActorSteele, 2000, kAnimationModeTalk); //01-2000.AUD	Next time I'm not gonna worry about who's in my line of fire, understand?
+					Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -2);
+					Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, -2);
+					Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, 2);
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 7835, 18); //00-7835.AUD	Is that so?
+				if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 53) {
+					Actor_Says(kActorSteele, 1980, 60); //01-1980.AUD	If I didn't know any better, I'd think you wanted him to get away.
+					if (Player_Query_Agenda() == kPlayerAgendaSurly
+					|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+						Actor_Says(kActorMcCoy, 4840, 15); //00-4840.AUD	You crazy? I've been tailing him myself.
+					} else {
+						Actor_Says(kActorMcCoy, 7815, 13); //00-7815.AUD	No.
+					}
+				}
+				Actor_Says(kActorSteele, 1990, 60); //01-1990.AUD	A little word of advice, Slim. Stay out of my way.
+				if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 53
+				&& Actor_Query_Intelligence(kActorSteele) == 70) {
+					Actor_Says(kActorSteele, 2000, kAnimationModeTalk); //01-2000.AUD	Next time I'm not gonna worry about who's in my line of fire, understand?
+				}
+				Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -2);
+				Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, -2);
+				Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, 2);
+			}
+		} else {
+			Actor_Says(kActorSteele, 1980, 60); //01-1980.AUD	If I didn't know any better, I'd think you wanted him to get away.
+			Actor_Says(kActorMcCoy, 4840, 15); //00-4840.AUD	You crazy? I've been tailing him myself.
+			Actor_Says(kActorSteele, 1990, kAnimationModeTalk); //01-1990.AUD	A little word of advice, Slim. Stay out of my way.
+			Actor_Says(kActorSteele, 2000, kAnimationModeTalk); //01-2000.AUD	Next time I'm not gonna worry about who's in my line of fire, understand?
+		}
+		Player_Gains_Control();
 		Actor_Set_Goal_Number(kActorSteele, kGoalSteeleLeaveRC03);
+		if (_vm->_cutContent) {
+			Player_Gains_Control();
+			Game_Flag_Set(kFlagIzoBlockedByMcCoy);
+			Game_Flag_Set(kFlagIzoGotAway);
+		}
 		Scene_Exits_Enable();
 		return true;
 
@@ -926,34 +1244,104 @@ bool AIScriptSteele::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 			Actor_Change_Animation_Mode(kActorSteele, kAnimationModeCombatIdle);
 			Delay(2000);
 			Actor_Says(kActorSteele, 1700, 58);
-			Actor_Says(kActorMcCoy, 3800, 3);
+			if (_vm->_cutContent) {
+				if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)
+				&& !Actor_Clue_Query(kActorDektora, kClueMcCoyHelpedDektora)) {
+					Actor_Says(kActorMcCoy, 3800, 3); //00-3800.AUD	It's gotta be around here somewhere.
+				} else {
+					Actor_Says(kActorMcCoy, 7815, 13); //00-7815.AUD	No.
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 3800, 3);
+			}
 			Actor_Says(kActorSteele, 1710, 59);
 			Actor_Set_Goal_Number(kActorSteele, kGoalSteeleNR11Shoot);
 			break;
 
 		case kGoalDektoraNR11WalkAway:
 			Actor_Face_Actor(kActorSteele, kActorDektora, true);
-			Actor_Says(kActorSteele, 1790, 3);
+			Actor_Says(kActorSteele, 1790, 3); //01-1790.AUD	We having fun yet?
 			Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
 			Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
-			Actor_Says(kActorMcCoy, 3830, 17);
-			Actor_Says(kActorSteele, 1800, 17);
-			Actor_Says(kActorMcCoy, 3835, 18);
-			Actor_Says(kActorSteele, 1810, 16);
+			Actor_Says(kActorMcCoy, 3830, 17); //00-3830.AUD	Oh, yeah.
+			Actor_Says(kActorSteele, 1800, 17); //01-1800.AUD	You should have waited for me, Slim.
+			Actor_Says(kActorMcCoy, 3835, 18); //00-3835.AUD	I had the shot, so I took it.
+			Actor_Says(kActorSteele, 1810, 16); //01-1810.AUD	(smacks lips) We'll see who has it next time.
 			Game_Flag_Set(kFlagDektoraRanAway);
 			Actor_Set_Goal_Number(kActorDektora, kGoalDektoraGone);
 			Actor_Set_Goal_Number(kActorSteele, kGoalSteeleNRxxGoToSpinner);
 			break;
 
 		case kGoalDektoraNR11FallThroughWindow:
-			Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 6);
+			if (!_vm->_cutContent) {
+				Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 6);
+			}
+			if (_vm->_cutContent) {
+				Music_Play(kMusicBRBlues, 52, 0, 2, -1, kMusicLoopPlayOnce, 1);
+			}
 			Actor_Says(kActorSteele, 1750, 12);
-			Actor_Says(kActorMcCoy, 3815, 19);
-			Actor_Says(kActorSteele, 1760, 13);
-			Actor_Says(kActorMcCoy, 3820, 18);
-			Actor_Says(kActorSteele, 1770, 14);
-			Actor_Says(kActorSteele, 1780, 15);
-			Actor_Says(kActorMcCoy, 3825, 14);
+			if (_vm->_cutContent) {
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+					Actor_Says(kActorMcCoy, 3815, 19); //00-3815.AUD	I think we can safely say that one's in bio-mechanical purgatory.
+				} else {
+					Actor_Says(kActorMcCoy, 5705, 19); //00-5705.AUD	Uh-huh.
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 3815, 19);
+			}
+			Actor_Says(kActorSteele, 1760, 13); //01-1760.AUD	You had to clear out everything else up here too.
+			if (_vm->_cutContent) {
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+					Actor_Voice_Over(180, kActorVoiceOver); //99-0180.AUD	Sometimes my trigger finger starts to itch.
+				} else if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+					Actor_Says(kActorMcCoy, 7980, 19); //00-7980.AUD	Yeah. Maybe.
+				} else {
+					Actor_Says(kActorMcCoy, 8535, 13); //00-8535.AUD	Yeah.
+				}
+				Delay(500);
+				Actor_Says(kActorSteele, 2110, 14); //01-2110.AUD	That's okay.
+				Delay(1000);
+				Actor_Clue_Acquire(kActorClovis, kClueMcCoyRetiredDektora, true, kActorSteele);
+				Actor_Clue_Acquire(kActorMcCoy, kClueMcCoyRetiredDektora, true, kActorSteele);
+				Actor_Clue_Acquire(kActorLucy, kClueMcCoyRetiredDektora, true, kActorSteele);
+				Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+				Game_Flag_Set(kFlagMcCoyRetiredReplicant);
+				Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 2);
+				Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, -4);
+				Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, 2);
+				Actor_Modify_Friendliness_To_Other(kActorGaff, kActorMcCoy, 2);
+				if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+					Global_Variable_Increment(kVariableChinyen, 200);
+				}
+			}
+			if (_vm->_cutContent) {
+				if (!Game_Flag_Query(kFlagEarlyQDead)
+				&& !Game_Flag_Query(kFlagNR04EarlyQStungByScorpions)) {
+					Actor_Says(kActorMcCoy, 3820, 18); //00-3820.AUD	Hope Early's got insurance.
+					Actor_Says(kActorSteele, 1770, 14);
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 3820, 18); //00-3820.AUD	Hope Early's got insurance.
+				Actor_Says(kActorSteele, 1770, 14);
+			}
+			if (_vm->_cutContent) {
+				if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) > 59) {
+					Actor_Says(kActorSteele, 1780, 15);
+					if (Player_Query_Agenda() == kPlayerAgendaSurly
+					|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+						Actor_Says(kActorMcCoy, 3825, 14); //00-3825.AUD	Next time.
+					}
+				}
+			} else {
+				Actor_Says(kActorSteele, 1780, 15);
+				Actor_Says(kActorMcCoy, 3825, 14);
+			}
+			if (_vm->_cutContent) {
+				Actor_Says(kActorSteele, 1740, 15); //01-1740.AUD	Come on, let's blow while the getting's good.
+				Actor_Says(kActorSteele, 140, 14); //01-0140.AUD	Maybe Guzza's got some answers about those guys who grabbed you up.
+			}
 			Game_Flag_Set(kFlagDektoraRanAway);
 			Actor_Set_Goal_Number(kActorDektora, kGoalDektoraGone);
 			Actor_Set_Goal_Number(kActorSteele, kGoalSteeleNRxxGoToSpinner);
@@ -978,6 +1366,13 @@ bool AIScriptSteele::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		Actor_Set_At_XYZ(kActorSteele, -1034.09f, 0.32f, 224.77f, 440);
 		Game_Flag_Set(kFlagChapter4Starting);
 		Set_Enter(kSetNR05_NR08, kSceneNR08);
+		return true;
+
+	case kGoalSteeleRC03GoToAR02:
+		AI_Movement_Track_Flush(kActorSteele);
+		Actor_Put_In_Set(kActorSteele, kSetAR01_AR02);
+		Actor_Set_At_XYZ(kActorSteele, -250.43, 0.57, -741.23, 372);
+		Set_Enter(kSetAR01_AR02, kSceneAR02);
 		return true;
 
 	case kGoalSteeleNR01GoToNR02:
@@ -1023,6 +1418,15 @@ bool AIScriptSteele::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		return true;
 
 	case kGoalSteeleHF02ShootLucy:
+		if (_vm->_cutContent) {
+			Music_Stop(1u);
+			if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+				Actor_Says(kActorMcCoy, 1595, 14); //00-1595.AUD	Everybody out of the way!
+			} else {
+				Actor_Says(kActorMcCoy, 8955, 16); //00-8955.AUD	Stop!
+			}
+			Actor_Says(kActorLucy, 330, 16); //06-0330.AUD	Please, please don't!
+		}
 		Actor_Change_Animation_Mode(kActorSteele, kAnimationModeCombatAttack);
 		Delay(500);
 		Actor_Change_Animation_Mode(kActorLucy, kAnimationModeDie);
@@ -1033,6 +1437,9 @@ bool AIScriptSteele::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		AI_Movement_Track_Append_Run(kActorSteele, 380, 0);
 		AI_Movement_Track_Repeat(kActorSteele);
 		Delay(500);
+		if (_vm->_cutContent) {
+			Music_Play(kMusicCrysDie1, 25, 0, 1, -1, kMusicLoopPlayOnce, 0);
+		}
 		ADQ_Add(kActorLucy, 340, kAnimationModeDie);
 		return true;
 
@@ -1040,24 +1447,53 @@ bool AIScriptSteele::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		AI_Movement_Track_Flush(kActorSteele);
 		Player_Loses_Control();
 		Delay(500);
-		Actor_Says(kActorSteele, 0, 14);
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 60) {
+				Actor_Says(kActorSteele, 0, 14); //01-0000.AUD	Easy money. You missed the boat this time, Slim.
+			} else {
+				Actor_Says(kActorSteele, 1080, 17); //01-1080.AUD	I really must be sick. I actually live for those moments.
+			}
+		} else {
+			Actor_Says(kActorSteele, 1080, 17); //01-1080.AUD	I really must be sick. I actually live for those moments.
+		}
 		Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
-		Actor_Says(kActorMcCoy, 1540, 16);
-		Actor_Says(kActorSteele, 10, 13);
-		Actor_Says(kActorSteele, 20, 18);
-		Actor_Says(kActorMcCoy, 1545, 13);
+		Actor_Says(kActorMcCoy, 1540, 16); //00-1540.AUD	Hope we were right about her.
+		Actor_Says(kActorSteele, 10, 13); //01-0010.AUD	I wouldn't worry about 'em.
+		Actor_Says(kActorSteele, 20, 18); //01-0020.AUD	No matter how smart the make 'em, they just ain't smart enough.
+		Actor_Says(kActorMcCoy, 1545, 13); //00-1545.AUD	What'd it say?
 		Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
-		Actor_Says(kActorSteele, 30, 18);
-		Actor_Says(kActorSteele, 40, 18);
-		Actor_Says(kActorMcCoy, 1550, 13);
-		Actor_Face_Actor(kActorSteele, kActorLucy, true);
-		Actor_Says(kActorSteele, 50, 12);
-		Actor_Says(kActorMcCoy, 1555, 13);
-		Actor_Says(kActorSteele, 60, 12);
-		Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
-		Actor_Says(kActorSteele, 80, 16);
-		Actor_Says(kActorMcCoy, 1560, 13);
-
+		Actor_Says(kActorSteele, 30, 18); //01-0030.AUD	The last gasp? Something about a lake and trees.
+		Actor_Says(kActorSteele, 40, 18); //01-0040.AUD	Maybe she'll see 'em in the next life.
+		Actor_Says(kActorMcCoy, 1550, 13); //00-1550.AUD	You're cruel and unusual.
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) > 59) {
+				Actor_Face_Actor(kActorSteele, kActorLucy, true);
+				Actor_Face_Actor(kActorMcCoy, kActorLucy, true);
+				Actor_Says(kActorSteele, 50, 12); //01-0050.AUD	That's funny. Sometimes I actually feel bad for these poor Lolita models.
+				Actor_Says(kActorMcCoy, 1555, 13); //00-1555.AUD	You do?
+				Actor_Says(kActorSteele, 60, 12); //01-0060.AUD	There ain't nothing in this world, even a skin-job, who deserves to be sold into sexual slavery.
+				Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
+				Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
+				Actor_Says(kActorSteele, 80, 16); //01-0080.AUD	That Tyrell is one sick dude.
+				Delay(1000);
+			}
+		} else {
+			Actor_Face_Actor(kActorSteele, kActorLucy, true);
+			Actor_Says(kActorSteele, 50, 12); //01-0050.AUD	That's funny. Sometimes I actually feel bad for these poor Lolita models.
+			Actor_Says(kActorMcCoy, 1555, 13); //00-1555.AUD	You do?
+			Actor_Says(kActorSteele, 60, 12); //01-0060.AUD	There ain't nothing in this world, even a skin-job, who deserves to be sold into sexual slavery.
+			Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
+			Actor_Says(kActorSteele, 80, 16); //01-0080.AUD	That Tyrell is one sick dude.
+			Actor_Says(kActorMcCoy, 1560, 13); //00-1560.AUD	Commerce is our business.
+		}
+		if (_vm->_cutContent) {
+			Delay(1000);
+			Actor_Says(kActorSteele, 1740, 15); //01-1740.AUD	Come on, let's blow while the getting's good.
+			Actor_Says(kActorSteele, 140, 14); //01-0140.AUD	Maybe Guzza's got some answers about those guys who grabbed you up.
+			Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -1);
+			Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, -1);
+			Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, -1);
+		}
 		Delay(500);
 		Game_Flag_Set(kFlagSpinnerMissing);
 		Player_Gains_Control();
@@ -1072,7 +1508,12 @@ bool AIScriptSteele::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 			Actor_Set_At_XYZ(kActorSteele, 324.32f, 8.0f, -465.87f, 674);
 			Game_Flag_Reset(kFlagSpinnerAtNR01);
 			Game_Flag_Reset(kFlagSpinnerAtHF01);
-			Set_Enter(kSetHF01, kSceneHF04);
+			if (_vm->_cutContent) {
+				Game_Flag_Set(kFlagHF02toHF01);
+				Set_Enter(kSetHF01, kSceneHF01);
+			} else {
+				Set_Enter(kSetHF01, kSceneHF04);
+			}
 		}
 		return true;
 
@@ -1085,11 +1526,39 @@ bool AIScriptSteele::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 
 	case kGoalSteeleHF02LucyShotByMcCoy:
 		Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
-		Actor_Says(kActorMcCoy, 1560, 14);
+		// Added in some dialogue along with the McCoy retired Lucy clue.
+		Actor_Says(kActorMcCoy, 1560, 14); //00-1560.AUD	Commerce is our business.
 		Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
-		Actor_Says(kActorSteele, 100, 13);
-		Actor_Says(kActorMcCoy, 1575, 13);
-		Actor_Says(kActorSteele, 120, 15);
+		if (_vm->_cutContent) {
+			Actor_Says(kActorSteele, 90, 13); //01-0090.AUD	Just another stroll in the park.
+		}
+		if (_vm->_cutContent) {
+			if (Actor_Query_Intelligence(kActorSteele) == 70) {
+				Actor_Says(kActorSteele, 100, 13); //01-0100.AUD	Unless Tyrell can design a faster brain processor, I'm gonna get pretty damn bored with this gig.
+			}
+		} else {
+			Actor_Says(kActorSteele, 100, 13); //01-0100.AUD	Unless Tyrell can design a faster brain processor, I'm gonna get pretty damn bored with this gig.
+		}
+		if (_vm->_cutContent) {
+			Actor_Says(kActorMcCoy, 1575, 13); //00-1575.AUD	You don't feel bad about juicing a little girl?
+			if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 60) {
+				Actor_Says(kActorSteele, 120, 15); //She was an it, Slim. Don't you forget that.
+			} else {
+				Actor_Says(kActorSteele, 50, 12); //01-0050.AUD	That's funny. Sometimes I actually feel bad for these poor Lolita models.
+				Actor_Says(kActorMcCoy, 1555, 13); //00-1555.AUD	You do?
+				Actor_Says(kActorSteele, 60, 12); //01-0060.AUD	There ain't nothing in this world, even a skin-job, who deserves to be sold into sexual slavery.
+				Actor_Says(kActorSteele, 80, 16); //01-0080.AUD	That Tyrell is one sick dude.
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 1575, 13); //00-1575.AUD	You don't feel bad about juicing a little girl?
+			Actor_Says(kActorSteele, 120, 15); //She was an it, Slim. Don't you forget that.
+		}
+		if (_vm->_cutContent) {
+			Delay(1000);
+			Actor_Says(kActorSteele, 1740, 15); //01-1740.AUD	Come on, let's blow while the getting's good.
+			Actor_Says(kActorSteele, 140, 14); //01-0140.AUD	Maybe Guzza's got some answers about those guys who grabbed you up.
+			Actor_Clue_Acquire(kActorMcCoy, kClueMcCoyRetiredLucy, true, kActorSteele);
+		}
 		Actor_Set_Goal_Number(kActorSteele, kGoalSteeleHFxxGoToSpinner);
 		return true;
 
@@ -1097,19 +1566,46 @@ bool AIScriptSteele::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
 		Actor_Says(kActorSteele, 150, 13);
 		Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
-		Actor_Says(kActorMcCoy, 1580, 13);
-		Actor_Says(kActorSteele, 160, 14);
-		Actor_Says(kActorMcCoy, 1585, 16);
-		Actor_Says(kActorSteele, 170, 16);
-		Actor_Says(kActorSteele, 180, 17);
-		Actor_Says(kActorMcCoy, 1590, 17);
-		Actor_Says(kActorSteele, 200, 15);
+		Actor_Says(kActorMcCoy, 1580, 13); //00-1580.AUD	She got away.
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 60) {
+				Actor_Says(kActorSteele, 160, 14); //01-0160.AUD	How the hell did it get away? We had it cornered.
+				Actor_Says(kActorMcCoy, 1585, 16); //00-1585.AUD	This one must be pretty damn clever.
+			} else {
+				Delay(1000);
+				Actor_Says(kActorSteele, 2110, 14); //01-2110.AUD	That's okay.
+				Actor_Voice_Over(190, kActorVoiceOver); //99-0190.AUD	If only we had a target range worth a damn back at the station.
+			}
+		} else {
+			Actor_Says(kActorSteele, 160, 14); //01-0160.AUD	How the hell did it get away? We had it cornered.
+			Actor_Says(kActorMcCoy, 1585, 16); //00-1585.AUD	This one must be pretty damn clever.
+		}
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 60) {
+				Delay(1000);
+				Actor_Says(kActorSteele, 170, 16); //01-0170.AUD	What's the problem, Slim?
+				Actor_Says(kActorSteele, 180, 17); //01-0180.AUD	If you can't even retire a freaking Lolita, how do you expect to dance with a combat Six?
+				Actor_Says(kActorMcCoy, 1590, 17);
+				Actor_Says(kActorSteele, 200, 15); //01-0200.AUD	Don't even ask me who'd be doing the leading, Rookie.
+			} else {
+				Delay(1000);
+				Actor_Says(kActorSteele, 50, 12); //01-0050.AUD	That's funny. Sometimes I actually feel bad for these poor Lolita models.
+				Actor_Says(kActorMcCoy, 1555, 13); //00-1555.AUD	You do?
+				Actor_Says(kActorSteele, 60, 12); //01-0060.AUD	There ain't nothing in this world, even a skin-job, who deserves to be sold into sexual slavery.
+				Actor_Says(kActorSteele, 80, 16); //01-0080.AUD	That Tyrell is one sick dude.
+			}
+		} else {
+			Actor_Says(kActorSteele, 170, 16); //01-0170.AUD	What's the problem, Slim?
+			Actor_Says(kActorSteele, 180, 17); //01-0180.AUD	If you can't even retire a freaking Lolita, how do you expect to dance with a combat Six?
+			Actor_Says(kActorMcCoy, 1590, 17);
+			Actor_Says(kActorSteele, 200, 15); //01-0200.AUD	Don't even ask me who'd be doing the leading, Rookie.
+		}
 		Actor_Set_Goal_Number(kActorSteele, kGoalSteeleHFxxGoToSpinner);
 		return true;
 
 	case kGoalSteeleHFxxGoToSpinner:
-		Actor_Says(kActorSteele, 130, 13);
-		Actor_Says(kActorSteele, 140, 13);
+		Actor_Says(kActorSteele, 130, 13); //01-0130.AUD	Let's go find your Spinner. Report in.
+		Actor_Says(kActorSteele, 140, 13); //01-0140.AUD	Maybe Guzza's got some answers about those guys who grabbed you up.
 
 		Delay(500);
 		Game_Flag_Set(kFlagSpinnerMissing);
@@ -1157,12 +1653,48 @@ bool AIScriptSteele::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		Player_Set_Combat_Mode(false);
 		Actor_Says(kActorSteele, 1070, 14);
 		Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
-		Actor_Says(kActorSteele, 1260, 16);
-		Actor_Says(kActorSteele, 1270, 13);
+		if (_vm->_cutContent) {
+			if (Player_Query_Agenda() == kPlayerAgendaSurly
+			|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+				Actor_Says(kActorMcCoy, 3065, 18); //00-3065.AUD	Sure took your time with him.
+			}
+		}
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 60) {
+				Actor_Says(kActorSteele, 1260, 16); //01-1260.AUD	Screwed the pooch, Slim.
+			} else {
+				Delay(1000);
+			}
+		} else {
+			Actor_Says(kActorSteele, 1260, 16); //01-1260.AUD	Screwed the pooch, Slim.
+		}
+		Actor_Says(kActorSteele, 1270, 13); //01-1270.AUD	If you were just a little faster, the retirement money would have been yours.
 		Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
-		Actor_Says(kActorMcCoy, 3065, 18);
-		Actor_Says(kActorSteele, 1280, 13);
+		if (_vm->_cutContent) {
+			if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+				Actor_Says(kActorMcCoy, 3065, 18);
+				if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 60) {
+					Actor_Says(kActorSteele, 1280, 13); //01-1280.AUD	This is the real world, Slim. Not some candy-ass video game.
+				} else {
+					Actor_Says(kActorSteele, 2620, kAnimationModeTalk); //01-2620.AUD	There's a first for everything.
+					Actor_Says(kActorMcCoy, 3935, 13);	// Thanks.
+					if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+						Global_Variable_Increment(kVariableChinyen, 100);
+					}
+				}
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 3065, 18);
+			Actor_Says(kActorSteele, 1280, 13); //01-1280.AUD	This is the real world, Slim. Not some candy-ass video game.
+		}
 		Actor_Says(kActorSteele, 1290, 13);
+		//Added in a clue.
+		if (_vm->_cutContent) {
+			Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -1);
+			Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, -1);
+			Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, -1);
+			Actor_Clue_Acquire(kActorMcCoy, kClueCrystalRetiredGordo, true, kActorSteele);
+		}
 		Game_Flag_Set(kFlagGordoRanAway);
 		Player_Gains_Control();
 		if (Game_Flag_Query(kFlagSpinnerAtHF01)) {
@@ -1185,6 +1717,9 @@ bool AIScriptSteele::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeDie);
 		Actor_Retired_Here(kActorMcCoy, 12, 12, true, -1);
 		Actor_Set_Goal_Number(kActorGordo, kGoalGordoNR01ReleaseHostage);
+		if (_vm->_cutContent) {
+			Actor_Says(kActorSteele, 1240, kAnimationModeTalk); //01-1240.AUD	Move!
+		}
 		Actor_Says(kActorSteele, 1250, kAnimationModeTalk);
 		return true;
 
@@ -1202,17 +1737,71 @@ bool AIScriptSteele::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		Actor_Change_Animation_Mode(kActorSteele, kAnimationModeIdle);
 		Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeIdle);
 		Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
-		Actor_Says(kActorSteele, 1080, 17);
+		Actor_Says(kActorSteele, 1080, 17); //01-1080.AUD	I really must be sick. I actually live for those moments.
 		Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
-		Actor_Says(kActorMcCoy, 3025, 14);
-		Actor_Says(kActorSteele, 1090, 16);
+		if (_vm->_cutContent) {
+			if (Player_Query_Agenda() != kPlayerAgendaSurly
+			&& Player_Query_Agenda() != kPlayerAgendaErratic) {
+				Actor_Says(kActorMcCoy, 3025, 14);
+				if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 60) {
+					Actor_Says(kActorSteele, 2620, kAnimationModeTalk); //01-2620.AUD	There's a first for everything.
+					if (Query_Difficulty_Level() > kGameDifficultyEasy) {
+						Global_Variable_Increment(kVariableChinyen, 100);
+					}
+				} else {
+					Actor_Says(kActorSteele, 1090, 16); //01-1090.AUD	Nah, you nailed it. This one's yours, Slim.
+					if (Query_Difficulty_Level() > kGameDifficultyEasy) {
+						Global_Variable_Increment(kVariableChinyen, 200);
+					}
+				}
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 3025, 14);
+			Actor_Says(kActorSteele, 1090, 16); //01-1090.AUD	Nah, you nailed it. This one's yours, Slim.
+		}
 		Actor_Face_Actor(kActorSteele, kActorGordo, true);
-		Actor_Says(kActorSteele, 1100, 13);
-		Actor_Says(kActorSteele, 1110, 17);
-		Actor_Says(kActorMcCoy, 3030, 19);
-		Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
-		Actor_Says(kActorSteele, 1130, 15);
+		if (_vm->_cutContent) {
+			Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
+		}
+		if (_vm->_cutContent) {
+			if (Actor_Query_Intelligence(kActorSteele) == 70) {
+				Actor_Says(kActorSteele, 1100, 13); //01-1100.AUD	Pathetic. Maybe he wasn't a combat model after all.
+				Actor_Says(kActorSteele, 1110, 17); //01-1110.AUD	Heard Tyrell was making a few lounge act versions. You know, for the troop shows Off-World.
+			}
+		} else {
+			Actor_Says(kActorSteele, 1100, 13); //01-1100.AUD	Pathetic. Maybe he wasn't a combat model after all.
+			Actor_Says(kActorSteele, 1110, 17); //01-1110.AUD	Heard Tyrell was making a few lounge act versions. You know, for the troop shows Off-World.
+		}
+		if (_vm->_cutContent) {
+			if (Player_Query_Agenda() == kPlayerAgendaSurly
+			|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+				Actor_Says(kActorMcCoy, 3030, 19); //00-3030.AUD	His act certainly left room for improvement.
+				Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
+				Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
+				Actor_Says(kActorSteele, 1130, 15);
+		 	} else {
+				Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
+				Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 3030, 19); //00-3030.AUD	His act certainly left room for improvement.
+			Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
+			Actor_Says(kActorSteele, 1130, 15);
+		}
 		Actor_Says(kActorSteele, 1140, 12);
+		// Flag is reset and friendliness towards Steele is altered when McCoy shoots Gordo.
+		if (_vm->_cutContent) {
+			Game_Flag_Set(kFlagMcCoyShotGordoHostage);
+			Game_Flag_Set(kFlagMcCoyRetiredReplicant);
+			Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+			Actor_Clue_Acquire(kActorMcCoy, kClueMcCoyRetiredGordo, true, kActorSteele);
+			Actor_Clue_Acquire(kActorLucy, kClueMcCoyRetiredGordo, true, -1);
+			Actor_Clue_Acquire(kActorDektora, kClueMcCoyRetiredGordo, true, -1);
+			Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 2);
+			Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, -2);
+			Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, 2);
+			Actor_Modify_Friendliness_To_Other(kActorGaff, kActorMcCoy, 2);
+		}
 		Player_Gains_Control();
 		Actor_Set_Goal_Number(kActorSteele, kGoalSteeleTalkAboutMissingSpinner);
 		return true;
@@ -1232,20 +1821,48 @@ bool AIScriptSteele::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 
 	case kGoalSteeleNR01TalkAboutShotGun:
 		Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
-		Actor_Says(kActorSteele, 1160, 15);
+		Actor_Says(kActorSteele, 1160, 15); //01-1160.AUD	Dah! What the hell?! Now we'll never catch it.
 		Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
-		Actor_Says(kActorMcCoy, 3035, 14);
-		Actor_Says(kActorSteele, 1170, 16);
-		Actor_Says(kActorMcCoy, 3040, 15);
-		Actor_Says(kActorSteele, 1180, 16);
-		Actor_Says(kActorMcCoy, 3045, 15);
-		Actor_Says(kActorMcCoy, 3055, 15);
-		Actor_Says(kActorSteele, 1190, 16);
-		Actor_Says(kActorMcCoy, 3060, 15);
-		Actor_Says(kActorSteele, 1200, 16);
-		Actor_Says(kActorSteele, 1210, 14);
-		Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -5);
-		Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, 2);
+		Actor_Says(kActorMcCoy, 3035, 14); //00-3035.AUD	You were gonna shoot!
+		Actor_Says(kActorSteele, 1170, 16); //01-1170.AUD	Damn straight!
+		Actor_Says(kActorMcCoy, 3040, 15); //00-3040.AUD	What about the hostage?
+		if (_vm->_cutContent) {
+			if (Actor_Query_Intelligence(kActorSteele) == 70) {
+				Actor_Says(kActorSteele, 1180, 16); //01-1180.AUD	A small price to pay to juice that skin-job.
+			} else if (Actor_Query_Intelligence(kActorSteele) == 90) {
+				Delay(1000);
+			}
+		} else {
+			Actor_Says(kActorSteele, 1180, 16); //01-1180.AUD	A small price to pay to juice that skin-job.
+		}
+		Actor_Says(kActorMcCoy, 3045, 15); //00-3045.AUD	You think Bryant is gonna keep you on if you start wasting civilians in the middle of the street?
+		Actor_Says(kActorMcCoy, 3055, 15); //00-3055.AUD	I just saved your job, Steele.
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 60) {
+				Actor_Says(kActorSteele, 1190, 16); //01-1190.AUD	I can't believe you took a shot at me!
+				Actor_Says(kActorMcCoy, 3060, 15); //00-3060.AUD	At your gun. There's a difference.
+				Actor_Says(kActorSteele, 1200, 16); //01-1200.AUD	Yeah, about three inches!
+			} else {
+				Delay(2000);
+			}
+		} else {
+			Actor_Says(kActorSteele, 1190, 16); //01-1190.AUD	I can't believe you took a shot at me!
+			Actor_Says(kActorMcCoy, 3060, 15); //00-3060.AUD	At your gun. There's a difference.
+			Actor_Says(kActorSteele, 1200, 16); //01-1200.AUD	Yeah, about three inches!
+		}
+		Actor_Says(kActorSteele, 1210, 14); //01-1210.AUD	We'd better call this in. Maybe we can seal off the sewers and get a search team out here. Your vehicle close by?
+		if (_vm->_cutContent) {
+			Actor_Clue_Acquire(kActorMcCoy, kClueMcCoyHelpedGordo, true, kActorSteele);
+			Actor_Clue_Acquire(kActorGordo, kClueMcCoyHelpedGordo, true, -1);
+			Game_Flag_Set(kFlagMcCoyIsHelpingReplicants);
+			Game_Flag_Set(kFlagGordoEscaped);
+			Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -2);
+			Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, 2);
+			Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, -2);
+		} else {
+			Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -5);
+			Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, 2);
+		}
 		Player_Set_Combat_Mode(false);
 		Music_Stop(2u);
 		Player_Gains_Control();
@@ -1266,6 +1883,7 @@ bool AIScriptSteele::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 
 	case kGoalSteeleNRxxGoToSpinner:
 		Delay(500);
+
 		Game_Flag_Set(kFlagSpinnerMissing);
 		Player_Gains_Control();
 		if (Game_Flag_Query(kFlagSpinnerAtNR01)) {
@@ -1285,36 +1903,141 @@ bool AIScriptSteele::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 
 	case kGoalSteeleTalkAboutMissingSpinner:
 		Actor_Says(kActorMcCoy, 2970, 15);
+		if (_vm->_cutContent) {
+			Music_Play(kMusicBRBlues, 52, 0, 2, -1, kMusicLoopPlayOnce, 1);
+		}
 		Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
 		Actor_Says(kActorSteele, 840, 16);
 		Actor_Says(kActorMcCoy, 2975, 15);
-		Actor_Says(kActorSteele, 850, 16);
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 60) {
+				Actor_Says(kActorSteele, 850, 16); //01-0850.AUD	Maybe you're living in an alternate reality, Slim.
+			}
+		} else {
+			Actor_Says(kActorSteele, 850, 16); //01-0850.AUD	Maybe you're living in an alternate reality, Slim.
+		}
 		Actor_Says(kActorDispatcher, 0, kAnimationModeTalk);
 		Actor_Says(kActorDispatcher, 10, kAnimationModeTalk);
 		if (_vm->_cutContent) {
-			Actor_Says(kActorDispatcher, 20, kAnimationModeTalk);
+			Actor_Says(kActorDispatcher, 20, kAnimationModeTalk); // 38-0020.AUD Photo and descriptive information available on ESPER.
+			Actor_Clue_Acquire(kActorMcCoy, kClueMcCoysDescription, true, kActorDispatcher);
 		}
 		Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
 		Actor_Says(kActorMcCoy, 2980, 12);
-		Actor_Says(kActorSteele, 860, 14);
-		Actor_Says(kActorMcCoy, 2985, 13);
-		Actor_Says(kActorSteele, 870, 15);
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) > 59) {
+				Actor_Says(kActorSteele, 860, 14); //01-0860.AUD	Maybe they just want to bring you in for questioning.
+			} else {
+				Actor_Says(kActorSteele, 1380, 14); //01-1380.AUD	Is it true, Slim? Did you kill somebody?
+			}
+		} else {
+			Actor_Says(kActorSteele, 860, 14); //01-0860.AUD	Maybe they just want to bring you in for questioning.
+		}
+		// Made it so if McCoy actually did shoot Izo he won't say the line I didn't kill Izo.
+		if (_vm->_cutContent) {
+			if (!Game_Flag_Query(kFlagMcCoyShotIzo)) {
+				Actor_Says(kActorMcCoy, 2985, 13); //00-2985.AUD	I didn't kill Izo.
+			} else {
+				Actor_Says(kActorMcCoy, 855, 18); //00-0855.AUD	What?
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 2985, 13); //00-2985.AUD	I didn't kill Izo.
+		}
+		Actor_Says(kActorSteele, 870, 15); //01-0870.AUD	Hm, maybe they... think you're not what you think you are.
 		Actor_Says(kActorMcCoy, 2990, 16);
-		Actor_Says(kActorSteele, 880, 17);
-		Actor_Says(kActorSteele, 890, 18);
-		Actor_Says(kActorMcCoy, 2995, 12);
-		Actor_Says(kActorSteele, 900, 13);
-		Actor_Says(kActorMcCoy, 3000, 13);
-		Actor_Says(kActorSteele, 920, 12);
+		if (_vm->_cutContent) {
+			Delay(2000);
+			if (Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+				Actor_Says(kActorSteele, 880, 17); //01-0880.AUD	The look on your face after that last one?
+				Actor_Says(kActorSteele, 890, 18); //01-0890.AUD	The minute you start to feel something for skin-jobs you're in big trouble.
+				if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+					Actor_Says(kActorMcCoy, 2995, 12); //00-2995.AUD	Maybe I just got too much empathy.
+					Actor_Says(kActorSteele, 900, 13); //01-0900.AUD	In all the wrong places.
+				}
+			}
+		} else {
+			Actor_Says(kActorSteele, 880, 17);
+			Actor_Says(kActorSteele, 890, 18);
+			Actor_Says(kActorMcCoy, 2995, 12);
+			Actor_Says(kActorSteele, 900, 13);
+		}
+		if (_vm->_cutContent) {
+			if (Actor_Query_Intelligence(kActorSteele) == 90) {
+				Delay(1000);
+				Actor_Says(kActorSteele, 1370, 12); //01-1370.AUD	The uniforms know you're down here. They already towed your Spinner.
+				Actor_Says(kActorMcCoy, 3125, 15); //00-3125.AUD	I was wondering where it went.
+				Delay(1000);
+			} else if (Actor_Query_Intelligence(kActorSteele) == 70) {
+				Delay(1000);
+			}
+		}
+		Actor_Says(kActorMcCoy, 3000, 13); //00-3000.AUD	You wanna put me on the Machine?
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 60) {
+				Actor_Says(kActorSteele, 1390, 13); //01-1390.AUD	I ain't sure yet. I like to be sure.
+			} else {
+				Actor_Says(kActorSteele, 920, 12); //01-0920.AUD	Hey! I don't want anything, Slim. You're the one they want.
+			}
+		} else {
+			Actor_Says(kActorSteele, 920, 12); //01-0920.AUD	Hey! I don't want anything, Slim. You're the one they want.
+		}
 		Actor_Says(kActorDispatcher, 30, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 3005, 14);
-		Actor_Says(kActorSteele, 930, 16);
-		Actor_Says(kActorSteele, 950, 13);
-		Actor_Says(kActorMcCoy, 3010, 15);
-		Actor_Says(kActorSteele, 960, 15);
-		Actor_Says(kActorSteele, 970, 13);
-		Actor_Says(kActorMcCoy, 3015, 12);
-		Actor_Says(kActorSteele, 980, 17);
+		Actor_Says(kActorMcCoy, 3005, 14); //00-3005.AUD	What are you gonna do? Take me in?
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 60) {
+				Actor_Says(kActorSteele, 930, 16); //01-0930.AUD	No matter what they say, you're not on my list yet, Slim. You know what that means.
+				Actor_Says(kActorSteele, 950, 13); //01-0950.AUD	And there's no use juicing you, if I can't make some honest chinyen off it, you know?
+				if (Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+					Actor_Says(kActorMcCoy, 3010, 15); //00-3010.AUD	I never appreciated your baser instincts so much.
+				}
+			} else if (Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsDektora
+			&& Game_Flag_Query(kFlagDektoraIsReplicant)) {
+				Actor_Says(kActorSteele, 930, 16); //01-0930.AUD	No matter what they say, you're not on my list yet, Slim. You know what that means.
+				Actor_Says(kActorSteele, 950, 13); //01-0950.AUD	And there's no use juicing you, if I can't make some honest chinyen off it, you know?
+				if (Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+					Actor_Says(kActorMcCoy, 3010, 15); //00-3010.AUD	I never appreciated your baser instincts so much.
+				}
+			} else if (Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsLucy
+			&& Game_Flag_Query(kFlagLucyIsReplicant)) {
+				Actor_Says(kActorSteele, 930, 16); //01-0930.AUD	No matter what they say, you're not on my list yet, Slim. You know what that means.
+				Actor_Says(kActorSteele, 950, 13); //01-0950.AUD	And there's no use juicing you, if I can't make some honest chinyen off it, you know?
+				if (Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+					Actor_Says(kActorMcCoy, 3010, 15); //00-3010.AUD	I never appreciated your baser instincts so much.
+				}
+			} else {
+				Actor_Says(kActorSteele, 640, 12); //01-0640.AUD	No chance.
+				Delay(1000);
+				Actor_Says(kActorSteele, 1420, 12); //01-1420.AUD	Go, if you're going. I'm gonna talk to Guzza before I do anything.
+				Actor_Says(kActorMcCoy, 8565, 15); //00-8565.AUD	Really?
+				Actor_Says(kActorSteele, 960, 15); //01-0960.AUD	Guzza must have messed up somehow. I'll check it out, see what's going on and then...
+			}
+		} else {
+			Actor_Says(kActorSteele, 930, 16); //01-0930.AUD	No matter what they say, you're not on my list yet, Slim. You know what that means.
+			Actor_Says(kActorSteele, 950, 13); //01-0950.AUD	And there's no use juicing you, if I can't make some honest chinyen off it, you know?
+			Actor_Says(kActorMcCoy, 3010, 15); //00-3010.AUD	I never appreciated your baser instincts so much.
+			Actor_Says(kActorSteele, 960, 15); //01-0960.AUD	Guzza must have messed up somehow. I'll check it out, see what's going on and then...
+		}
+		Actor_Says(kActorSteele, 970, 13); //01-0970.AUD	We'll be meeting again, Slim. You can bank on it.
+		// If McCoy has establshed an affection rating with eiher Dektora or Lucy and is heading towards the car ending Crystal will say this ominous line.
+		// Some foreshadowing for the events of the car ending.
+		if (_vm->_cutContent) {
+			if (Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsDektora
+			&& Game_Flag_Query(kFlagDektoraIsReplicant)) {
+				Actor_Says(kActorMcCoy, 3140, 15); //00-3140.AUD	Thanks.
+				Actor_Says(kActorSteele, 1430, 12); //01-1430.AUD	Don't thank me yet. The next time you see me... (smacks lips twice)
+			} else if (Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsLucy
+			&& Game_Flag_Query(kFlagLucyIsReplicant)) {
+				Actor_Says(kActorMcCoy, 3140, 15); //00-3140.AUD	Thanks.
+				Actor_Says(kActorSteele, 1430, 12); //01-1430.AUD	Don't thank me yet. The next time you see me... (smacks lips twice)
+			} else {
+				Actor_Says(kActorMcCoy, 3015, 12); // 00-3015.AUD	You got a deal.
+				Actor_Says(kActorSteele, 980, 17); //01-0980.AUD	Now get cracking. Before I change my mind.
+			}
+			Music_Stop(1u);
+		} else {
+			Actor_Says(kActorMcCoy, 3015, 12); // 00-3015.AUD	You got a deal.
+			Actor_Says(kActorSteele, 980, 17); //01-0980.AUD	Now get cracking. Before I change my mind.
+		}
 		if (Player_Query_Current_Scene() == kSceneNR01) {
 			Actor_Set_Goal_Number(kActorSteele, kGoalSteeleNR01StartChapter4);
 		} else {
@@ -1382,7 +2105,20 @@ bool AIScriptSteele::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 
 	case kGoalSteeleKP03Walk:
 		Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
-		Actor_Says(kActorSteele, 430, 14);
+		if (_vm->_cutContent) {
+			if (Actor_Query_Intelligence(kActorSteele) == 90) {
+				Actor_Says(kActorSteele, 430, 14);
+				if (Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+					Actor_Says(kActorMcCoy, 8225, 14); //00-8225.AUD	Just relax.
+				}
+			}
+		}
+		// If McCoy is on the Crystal betrayal path he will automatically let Crystal trigger the bomb.
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+				Player_Loses_Control();
+			}
+		}
 		Actor_Change_Animation_Mode(kActorSteele, kAnimationModeCombatIdle);
 		Delay(4000);
 		Async_Actor_Walk_To_XYZ(kActorSteele, -109.0f, -36.55f, 26.0f, 0, false);
@@ -1406,12 +2142,67 @@ bool AIScriptSteele::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		Actor_Set_At_XYZ(kActorSteele, -48.83f, -36.55f, 69.98f, 280);
 		Loop_Actor_Walk_To_Actor(kActorMcCoy, kActorSteele, 36, false, true);
 		Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
-		if (Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
-			Actor_Says(kActorSteele, 400, 3);
-			Actor_Says(kActorMcCoy, 2165, 14);
-			Actor_Says(kActorSteele, 410, 3);
-			Actor_Says(kActorMcCoy, 2170, 14);
-			Actor_Says(kActorSteele, 420, 3);
+		// Fixed the code here. I forgot to make sure the betrayal dialogue only plays in cut content mode.
+		// Also made it so McCoy receives the McCoy betrayal clue when he betrays Crystal.
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+				Actor_Says(kActorSteele, 400, 3); //01-0400.AUD	How could you... double cross me?
+				Actor_Says(kActorMcCoy, 2165, 14);
+				Actor_Says(kActorSteele, 410, 3);
+				// Removed this line because it makes no sense for Crystal to kill Maggie if she likes McCoy and legitimately trusted him.
+				Actor_Says(kActorSteele, 420, 3);
+				// Made it so Sadik receives this clue so when you talk with him next Crystal getting blown up is mentioned in the conversation.
+				// Also the player will now gain control.
+				Actor_Clue_Acquire(kActorSadik, kClueMcCoyBetrayal, true, kActorSteele);
+				Actor_Clue_Acquire(kActorMcCoy, kClueMcCoyBetrayal, true, kActorSteele);
+				Actor_Set_Targetable(kActorSteele, false);
+				Actor_Set_Goal_Number(kActorSteele, kGoalSteeleGone);
+				Actor_Retired_Here(kActorSteele, 60, 12, true, -1);
+				Player_Gains_Control();
+			} else {
+				Actor_Says(kActorSteele, 440, 3);
+				if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) > 59) {
+					Actor_Says(kActorMcCoy, 2175, 14); //00-2175.AUD	Hold on, I'll get an ambulance out here.
+				} else if (Player_Query_Agenda() != kPlayerAgendaSurly
+				&& Player_Query_Agenda() != kPlayerAgendaErratic) {
+					Actor_Says(kActorMcCoy, 2175, 14); //00-2175.AUD	Hold on, I'll get an ambulance out here.
+				}
+				Actor_Says(kActorSteele, 450, 3);
+				Actor_Says(kActorSteele, 460, 3); //01-0460.AUD	Promise you'll waste Clovis.
+				if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) > 59) {
+					Actor_Says(kActorMcCoy, 6805, 13); //00-6805.AUD	I-- I promise you. But for now we gotta be careful. You should stay hidden for a while.
+				} else if (Player_Query_Agenda() != kPlayerAgendaSurly
+				&& Player_Query_Agenda() != kPlayerAgendaErratic) {
+					Actor_Says(kActorMcCoy, 6805, 13); //00-6805.AUD	I-- I promise you. But for now we gotta be careful. You should stay hidden for a while.
+				} else {
+					Delay(1000);
+				}
+				if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) > 59) {
+					Actor_Says(kActorSteele, 470, 3); //01-0470.AUD	Taught you pretty well, didn't I?
+				}
+				Delay(2000);
+				Actor_Says(kActorMcCoy, 3970, 14); //00-3970.AUD	Hey.
+				Delay(2000);
+				if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) > 59) {
+					Actor_Says(kActorMcCoy, 2390, kAnimationModeIdle); //00-2390.AUD	Oh, God. No.
+					Delay(1000);
+				} else if (Player_Query_Agenda() != kPlayerAgendaSurly
+				&& Player_Query_Agenda() != kPlayerAgendaErratic) {
+					Actor_Says(kActorMcCoy, 2390, kAnimationModeIdle); //00-2390.AUD	Oh, God. No.
+					Delay(1000);
+				}
+				if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) > 59) {
+					Actor_Says(kActorMcCoy, 2305, 13); //00-2305.AUD	I'm sorry.
+				} else if (Player_Query_Agenda() != kPlayerAgendaSurly
+				&& Player_Query_Agenda() != kPlayerAgendaErratic) {
+					Actor_Says(kActorMcCoy, 2305, 13); //00-2305.AUD	I'm sorry.
+				} else {
+					Actor_Says(kActorMcCoy, 170, 19); //00-0170.AUD	Damn.
+				}
+				Actor_Set_Targetable(kActorSteele, false);
+				Actor_Set_Goal_Number(kActorSteele, kGoalSteeleGone);
+				Actor_Retired_Here(kActorSteele, 60, 12, true, -1);
+			}
 		} else {
 			Actor_Says(kActorSteele, 440, 3);
 			Actor_Says(kActorMcCoy, 2175, 14);
@@ -1437,24 +2228,73 @@ bool AIScriptSteele::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		return true;
 
 	case kGoalSteeleKP01Wait:
-		Actor_Put_In_Set(kActorSteele, kSetKP01);
-		Actor_Set_At_XYZ(kActorSteele, 20.0f, -12.2f, -97.0f, 907);
-		Actor_Change_Animation_Mode(kActorSteele, 43);
+		if (!_vm->_cutContent) {
+			Actor_Put_In_Set(kActorSteele, kSetKP01);
+			Actor_Set_At_XYZ(kActorSteele, 20.0f, -12.2f, -97.0f, 907);
+			Actor_Change_Animation_Mode(kActorSteele, 43);
+		}
 		return true;
 
 	case kGoalSteeleKP01TalkToMcCoy:
 		Game_Flag_Reset(kFlagSteeleSmoking);
-		Delay(2000);
+		// Removed the delay so the conversation happens immediately.
+		if (!_vm->_cutContent) {
+			Delay(2000);
+		}
+		if (_vm->_cutContent) {
+			Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
+		}
 		Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
-		Actor_Says(kActorSteele, 360, -1);
-		Loop_Actor_Walk_To_Actor(kActorMcCoy, kActorSteele, 48, false, false);
-		Actor_Says(kActorMcCoy, 2150, 14);
-		Actor_Says(kActorSteele, 370, 15);
-		Actor_Says(kActorMcCoy, 2155, 12);
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 60) {
+				Actor_Says(kActorSteele, 360, -1); //01-0360.AUD	About time you got here.
+				Loop_Actor_Walk_To_Actor(kActorMcCoy, kActorSteele, 48, false, false);
+			} else {
+				Actor_Says(kActorSteele, 2600, kAnimationModeTalk); //01-2600.AUD	Hey, Slim!
+				Loop_Actor_Walk_To_Actor(kActorMcCoy, kActorSteele, 48, false, false);
+			}
+		} else {
+			Actor_Says(kActorSteele, 360, -1); //01-0360.AUD	About time you got here.
+			Loop_Actor_Walk_To_Actor(kActorMcCoy, kActorSteele, 48, false, false);
+		}
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)
+			|| Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 60) {
+				Actor_Says(kActorMcCoy, 2150, 14);
+				Actor_Says(kActorSteele, 370, 15);
+			} else {
+				Actor_Says(kActorMcCoy, 6185, 19); //00-6185.AUD	(sighs) You got any idea how glad I am to see ya?
+				Actor_Says(kActorSteele, 2350, 13); //01-2350.AUD	Ditto.
+				Delay(1000);
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 2150, 14);
+			Actor_Says(kActorSteele, 370, 15);
+		}
+		Actor_Says(kActorMcCoy, 2155, 12); //00-2155.AUD	I got a little hung up. Where's the moonbus?
 		Actor_Says(kActorSteele, 380, 16);
-		Actor_Says(kActorMcCoy, 2160, 18);
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+				Actor_Says(kActorMcCoy, 8535, 13); //00-8535.AUD	Yeah.
+			} else {
+				Actor_Says(kActorMcCoy, 2160, 18); //00-2160.AUD	Hell, yeah.
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 2160, 18); //00-2160.AUD	Hell, yeah.
+		}
 		Actor_Says(kActorSteele, 390, 13);
-		Actor_Set_Goal_Number(kActorSteele, kGoalSteeleKP01Leave);
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagHanoiIsReplicant)
+			&& !Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)
+			&& !Game_Flag_Query(kFlagKP03BombExploded)) {
+				Loop_Actor_Walk_To_XYZ(kActorSteele, -125.0f, -12.2f, -61.0f, 0, true, false, false);
+				Actor_Put_In_Set(kActorSteele, kSetKP05_KP06);
+			} else {
+				Actor_Set_Goal_Number(kActorSteele, kGoalSteeleKP01Leave);
+			}
+		} else {
+			Actor_Set_Goal_Number(kActorSteele, kGoalSteeleKP01Leave);
+		}
 		return true;
 
 	case kGoalSteeleKP01Leave:
@@ -1488,9 +2328,17 @@ bool AIScriptSteele::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		AI_Movement_Track_Repeat(kActorSteele);
 		return true;
 
+	case kGoalSteeleBlownUp:
+		AI_Movement_Track_Flush(kActorSteele);
+		_animationState = 34;
+		_animationFrame = Slice_Animation_Query_Number_Of_Frames(kModelAnimationSteeleShotDead) - 1;
+		return true;
+
 	case 450:
-		Actor_Put_In_Set(kActorSteele, kSetKP05_KP06);
-		Actor_Set_At_XYZ(kActorSteele, -947.39f, 0.0f, 728.89f, 0);
+		if (!_vm->_cutContent) {
+			Actor_Put_In_Set(kActorSteele, kSetKP05_KP06);
+			Actor_Set_At_XYZ(kActorSteele, -947.39f, 0.0f, 728.89f, 0);
+		}
 		return true;
 
 	case 499:

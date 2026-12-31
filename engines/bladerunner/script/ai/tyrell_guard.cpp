@@ -124,9 +124,21 @@ bool AIScriptTyrellGuard::GoalChanged(int currentGoalNumber, int newGoalNumber) 
 		return true;
 
 	case kGoalTyrellGuardWakeUp:
+		// Added in a little beep sound which wakes up the guard.
+		if (_vm->_cutContent) {
+			Delay(300);
+			Sound_Play(kSfxGUNAIM1, 100, 0, 0, 50);
+			Actor_Face_Actor(kActorMcCoy, kActorTyrellGuard, true);
+			Delay(1000);
+		}
 		AI_Countdown_Timer_Reset(kActorTyrellGuard, kActorTimerAIScriptCustomTask0);
 		Actor_Says(kActorTyrellGuard, 310, 14);
 		AI_Countdown_Timer_Start(kActorTyrellGuard, kActorTimerAIScriptCustomTask1, 20);
+		// Added in a line for the Tyrell guard.
+		if (_vm->_cutContent) {
+			ADQ_Add (kActorTyrellGuard, 320, 13); //17-0320.AUD	Hey, you! Stop!
+			Game_Flag_Set(kFlagElevatorLocked);
+		}
 		return true;
 
 	case kGoalTyrellGuardArrestMcCoy:

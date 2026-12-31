@@ -211,6 +211,14 @@ void AIScriptMaggie::ReceivedClue(int clueId, int fromActorId) {
 }
 
 void AIScriptMaggie::ClickedByPlayer() {
+	if (_vm->_cutContent) {
+		if (Actor_Query_In_Set(kActorMaggie, kSetKP07)) {
+			Loop_Actor_Walk_To_Actor(kActorMcCoy, kActorMaggie, 24, true, false);
+			Actor_Face_Actor(kActorMcCoy, kActorMaggie, true);
+			Actor_Face_Actor(kActorMaggie, kActorMcCoy, true);
+			Actor_Says(kActorMcCoy, 2400, kAnimationModeFeeding);
+		}
+	}
 	if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)
 	 &&  Global_Variable_Query(kVariableChapter) == 5
 	) {
@@ -218,6 +226,12 @@ void AIScriptMaggie::ClickedByPlayer() {
 			Actor_Set_Targetable(kActorMaggie, true);
 			AI_Movement_Track_Flush(kActorMaggie);
 			Actor_Face_Actor(kActorMcCoy, kActorMaggie, true);
+			Actor_Says(kActorMcCoy, 2400, kAnimationModeFeeding);
+		}
+	} else if (Actor_Query_In_Set(kActorMaggie, kSetPS09)) {
+		if (Loop_Actor_Walk_To_Actor(kActorMcCoy, kActorMaggie, 24, true, false)) {
+			Actor_Face_Actor(kActorMcCoy, kActorMaggie, true);
+			Actor_Face_Actor(kActorMaggie, kActorMcCoy, true);
 			Actor_Says(kActorMcCoy, 2400, kAnimationModeFeeding);
 		}
 		return; // true
@@ -242,11 +256,6 @@ void AIScriptMaggie::ClickedByPlayer() {
 	float mccoy_x, mccoy_y, mccoy_z;
 	Actor_Query_XYZ(kActorMcCoy, &mccoy_x, &mccoy_y, &mccoy_z);
 	if (distanceToActor(kActorMaggie, mccoy_x, mccoy_y, mccoy_z) > 60.0f) {
-		if (_vm->_cutContent && Random_Query(0, 1)) {
-			Actor_Says(kActorMcCoy, 2395, 18);
-		} else {
-			Actor_Says(kActorMcCoy, 2430, 18);
-		}
 		Actor_Set_Goal_Number(kActorMaggie, kGoalMaggieMA02WalkToMcCoy);
 		return; // true
 	}
@@ -356,7 +365,7 @@ void AIScriptMaggie::ClickedByPlayer() {
 		// Maggie just stands up
 		Actor_Change_Animation_Mode(kActorMaggie, kAnimationModeIdle);
 		if (_varMaggieClickResponse == 2) {
-			// Maggie makes "Need" sounds 
+			// Maggie makes "Need" sounds
 			// (Cut Content; _varMaggieClickResponse only gets values > 0 in Cut Content)
 			_varMaggieSoundPan = _vm->_actors[kActorMaggie]->soundPan(75);
 			Sound_Play(Random_Query(kSfxDOGNEED1, kSfxDOGNEED2), 50, _varMaggieSoundPan, _varMaggieSoundPan, 50);
@@ -592,6 +601,10 @@ bool AIScriptMaggie::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 
 	case kGoalMaggieKP05McCoyEntered:
 		Scene_Exits_Disable();
+		if (_vm->_cutContent) {
+			Sound_Play(kSfxDOGFAR1,  40, 0, 0, 50);
+			Delay(1000);
+		}
 		Loop_Actor_Walk_To_XYZ(kActorMaggie, -734.0, 0.0, -432.0, 0, false, false, false);
 		Actor_Face_Actor(kActorMaggie, kActorMcCoy, true);
 		Actor_Change_Animation_Mode(kActorMaggie, 56);
@@ -603,6 +616,11 @@ bool AIScriptMaggie::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 	case kGoalMaggieKP05WalkToMcCoy:
 		if (Actor_Query_Is_In_Current_Set(kActorSteele)) {
 			Actor_Says(kActorSteele, 3270, 59);
+		}
+		if (_vm->_cutContent) {
+			Delay(2000);
+			Sound_Play(kSfxDOGCRY1,  40, 0, 0, 50);
+			Delay(1000);
 		}
 		AI_Movement_Track_Flush(kActorMaggie);
 		AI_Movement_Track_Append(kActorMaggie, 540, 0);
@@ -626,6 +644,9 @@ bool AIScriptMaggie::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 			Actor_Retired_Here(kActorMcCoy, 6, 6, true, -1);
 		} else {
 			Delay(3000);
+			if (_vm->_cutContent) {
+				Music_Play(kMusicCrysDie1, 25, 0, 1, -1, kMusicLoopPlayOnce, 1);
+			}
 			Scene_Exits_Disable();
 			Actor_Says(kActorMcCoy, 2235, 12);
 			if (Actor_Query_Is_In_Current_Set(kActorSteele)) {
@@ -634,7 +655,79 @@ bool AIScriptMaggie::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 			}
 			Delay(2000);
 			Actor_Says(kActorMcCoy, 2390, 13);
-			if (Actor_Query_Goal_Number(kActorSadik) == 411) {
+			if (_vm->_cutContent) {
+				Delay(2000);
+				Actor_Says(kActorMcCoy, 2305, 19); //00-2305.AUD	I'm sorry.
+				Delay(2000);
+			}
+			// Altered code so if Sadik is dead Clovis will be the one who kills Maggie. His dialogue with McCoy is already fixed in Clovis ai sheet and this code this will trigger it.
+			if (_vm->_cutContent) {
+				if (Actor_Query_Goal_Number(kActorSadik) == kGoalSadikGone) {
+					Actor_Face_Actor(kActorMcCoy, kActorClovis, true);
+					Actor_Face_Actor(kActorClovis, kActorMcCoy, true);
+					Actor_Says(kActorClovis, 110, kAnimationModeTalk);
+					Actor_Says(kActorMcCoy, 2240, kAnimationModeTalk); //00-2240.AUD	You bastard! She was an innocent!
+					Actor_Says(kActorClovis, 120, kAnimationModeTalk); //05-0120.AUD	Can't see it yet? You came down to Terra with us, McCoy.
+					Actor_Says(kActorClovis, 130, kAnimationModeTalk); //05-0130.AUD	The police got a hold of you and Tyrell created your past.
+					Actor_Says(kActorClovis, 140, kAnimationModeTalk);
+					Actor_Says(kActorClovis, 150, kAnimationModeTalk); //05-0150.AUD	Come join me. Our final party before returning to the heavens.
+					Loop_Actor_Walk_To_XYZ(kActorClovis, -731.0f, 8.26f, -657.0f, 0, false, false, false);
+					Actor_Put_In_Set(kActorClovis, kSetKP07);
+					Actor_Set_Goal_Number(kActorClovis, kGoalClovisKP07Wait);
+					Actor_Says(kActorMcCoy, 2260, kAnimationModeTalk); //00-2260.AUD	That line almost worked before, Clovis.
+					Scene_Exits_Enable();
+				} else {
+					if (Game_Flag_Query(kFlagSadikIsReplicant)) {
+						Actor_Says(kActorSadik, 60, 3);
+						Actor_Says(kActorMcCoy, 2240, kAnimationModeTalk); //00-2240.AUD	You bastard! She was an innocent!
+						Actor_Says(kActorSadik, 70, 3);
+						Actor_Says(kActorSadik, 80, 3);
+						Actor_Says(kActorMcCoy, 2245, 3);
+						Actor_Says(kActorSadik, 90, 3);
+						Actor_Says(kActorSadik, 100, 3);
+						Player_Set_Combat_Mode(true);
+						Actor_Says(kActorMcCoy, 2250, 3);
+						Music_Play(kMusicMoraji, 71, 0, 0, -1, kMusicLoopPlayOnce, 2);
+						Loop_Actor_Walk_To_XYZ(kActorMcCoy, -929.61f, 1.31f, 893.68f, 0, true, true, false);
+						Actor_Face_Actor(kActorMcCoy, kActorSadik, true);
+						Actor_Clue_Acquire(kActorMcCoy, kClueMcCoyRetiredSadik, true, kActorSadik);
+						Actor_Set_Goal_Number(kActorSadik, 413);
+					} else {
+						Actor_Face_Actor(kActorMcCoy, kActorClovis, true);
+						Actor_Face_Actor(kActorClovis, kActorMcCoy, true);
+						Actor_Says(kActorClovis, 110, kAnimationModeTalk);
+						if (Player_Query_Agenda() == kPlayerAgendaSurly
+						|| (Player_Query_Agenda() == kPlayerAgendaErratic)) {
+							Actor_Says(kActorMcCoy, 2255, kAnimationModeTalk); //00-2255.AUD	She was innocent, you bastard!
+						} else {
+							Actor_Says(kActorMcCoy, 2240, kAnimationModeTalk); //00-2240.AUD	You bastard! She was an innocent!
+						}
+						Actor_Says(kActorClovis, 120, kAnimationModeTalk); //05-0120.AUD	Can't see it yet? You came down to Terra with us, McCoy.
+						Actor_Says(kActorClovis, 130, kAnimationModeTalk); //05-0130.AUD	The police got a hold of you and Tyrell created your past.
+						Actor_Says(kActorClovis, 140, kAnimationModeTalk);
+						Actor_Says(kActorClovis, 150, kAnimationModeTalk); //05-0150.AUD	Come join me. Our final party before returning to the heavens.
+						Loop_Actor_Walk_To_XYZ(kActorClovis, -731.0f, 8.26f, -657.0f, 0, false, false, false);
+						Actor_Put_In_Set(kActorClovis, kSetKP07);
+						Actor_Set_Goal_Number(kActorClovis, kGoalClovisKP07Wait);
+						Actor_Says(kActorMcCoy, 2260, kAnimationModeTalk); //00-2260.AUD	That line almost worked before, Clovis.
+						Actor_Says(kActorSadik, 90, 3); //08-0090.AUD	You don't remember it I'm thinking.
+						Actor_Says(kActorSadik, 100, 3); //08-0100.AUD	None of it. Them false memories. They really worked you good.
+						Actor_Says(kActorMcCoy, 2245, 14); //00-2245.AUD	That-- that's a lie!
+						Sound_Play(kSfxSHOTGUN1, 90, 0, 0, 50);
+						Actor_Change_Animation_Mode(kActorMcCoy, 21);
+						Delay(2000);
+						Actor_Says(kActorSadik, 60, 3); //08-0060.AUD	You like my present, mon?
+						Player_Set_Combat_Mode(true);
+						Actor_Says(kActorMcCoy, 2250, 3); //00-2250.AUD	Come out and show yourself, you coward!
+						Music_Play(kMusicMoraji, 71, 0, 0, -1, kMusicLoopPlayOnce, 2);
+						Loop_Actor_Walk_To_XYZ(kActorMcCoy, -929.61f, 1.31f, 893.68f, 0, true, true, false);
+						Actor_Face_Actor(kActorMcCoy, kActorSadik, true);
+						Actor_Clue_Acquire(kActorMcCoy, kClueMcCoyRetiredSadik, true, kActorSadik);
+						Actor_Set_Goal_Number(kActorSadik, 413);
+					}
+				}
+				Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+			} else if (Actor_Query_Goal_Number(kActorSadik) == 411) {
 				Actor_Set_Goal_Number(kActorSadik, 412);
 			} else { // there is no way how Maggie can explode and Sadik's goal is not 411
 				Actor_Set_Goal_Number(kActorClovis, kGoalClovisKP06TalkToMcCoy);
@@ -849,7 +942,7 @@ bool AIScriptMaggie::UpdateAnimation(int *animation, int *frame) {
 				// This case was missing from the original engine
 				// but is required in order to set Maggie's goal properly,
 				// so that when she get's up she will go through the proper standing up animation.
-				// This could be guarded with a _cutContent clause check, 
+				// This could be guarded with a _cutContent clause check,
 				// since this fix restores untriggered cases,
 				// but since it's fixing a missing animation glitch,
 				// it will be part of vanilla mode, as well.

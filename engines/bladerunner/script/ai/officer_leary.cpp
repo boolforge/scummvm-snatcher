@@ -45,7 +45,16 @@ void AIScriptOfficerLeary::Initialize() {
 }
 
 bool AIScriptOfficerLeary::Update() {
-	if (Global_Variable_Query(kVariableChapter) == 4
+	// Added in code so Leary will appear in Bobs shop if Bob is alive and he is a replicant.
+	// When McCoy enters Bob shop Bob has fled and Leary is there. Leary is killed by Bobs tracking gun
+	// which Bob set up as a trap.
+	if (Game_Flag_Query(kFlagBulletBobIsReplicant)
+	&& Actor_Query_Goal_Number(kActorBulletBob) < kGoalBulletBobGone
+	&& Global_Variable_Query(kVariableChapter) == 4) {
+		Actor_Set_Goal_Number(kActorOfficerLeary, kGoalOfficerLearyAtBulletBobs);
+	} else if (Game_Flag_Query(kFlagUG18GuzzaScene)) {
+		Actor_Set_Goal_Number(kActorOfficerLeary, kGoalOfficerLearyAtPS14);
+	} else if (Global_Variable_Query(kVariableChapter) == 4
 	 && Actor_Query_Goal_Number(kActorOfficerLeary) < kGoalOfficerLearyStartOfAct4
 	) {
 		AI_Movement_Track_Flush(kActorOfficerLeary);
@@ -61,12 +70,27 @@ bool AIScriptOfficerLeary::Update() {
 		return false;
 	}
 
-	if (!Game_Flag_Query(kFlagMcCoyInRunciters)
-	 &&  Game_Flag_Query(kFlagRC51ChopstickWrapperTaken)
-	 &&  Game_Flag_Query(kFlagRC01ChromeDebrisTaken)
-	 &&  Player_Query_Current_Scene() != kSceneRC01
-	 &&  !Game_Flag_Query(kFlagRC01PoliceDone)          // otherwise this clause keeps repeating
-	 &&  Global_Variable_Query(kVariableChapter) < 3
+	if (_vm->_cutContent) {
+		// Made it so the police do not leave Runciters until McCoy has the necessary clues to continue the investigation.
+		if (!Game_Flag_Query(kFlagMcCoyInRunciters)
+		&&  Game_Flag_Query(kFlagRC51ChopstickWrapperTaken)
+		&&  Actor_Clue_Query(kActorMcCoy, kClueCrowdInterviewA)
+		&&  Actor_Clue_Query(kActorMcCoy, kClueSightingMcCoyRuncitersShop)
+		&&  Actor_Clue_Query(kActorMcCoy, kClueRuncitersVideo)
+		&&  Player_Query_Current_Scene() != kSceneRC01
+		&&  !Game_Flag_Query(kFlagRC01PoliceDone)          // otherwise this clause keeps repeating
+		&&  Global_Variable_Query(kVariableChapter) < 2
+		) {
+			Game_Flag_Set(kFlagRC01PoliceDone);
+			Actor_Set_Goal_Number(kActorOfficerLeary, kGoalOfficerLearyPoliceDoneFromRC01);
+			return false;
+		}
+	} else if (!Game_Flag_Query(kFlagMcCoyInRunciters)
+	&&  Game_Flag_Query(kFlagRC51ChopstickWrapperTaken)
+	&&  Game_Flag_Query(kFlagRC01ChromeDebrisTaken)
+	&&  Player_Query_Current_Scene() != kSceneRC01
+	&&  !Game_Flag_Query(kFlagRC01PoliceDone)          // otherwise this clause keeps repeating
+	&&  Global_Variable_Query(kVariableChapter) < 3
 	) {
 		Game_Flag_Set(kFlagRC01PoliceDone);
 		Actor_Set_Goal_Number(kActorOfficerLeary, kGoalOfficerLearyPoliceDoneFromRC01);
@@ -108,9 +132,8 @@ bool AIScriptOfficerLeary::Update() {
 		Actor_Set_Goal_Number(kActorOfficerLeary, kGoalOfficerLearyHuntingAroundAct4);
 		return false;
 	}
-
 	if (Actor_Query_Goal_Number(kActorOfficerLeary) == kGoalOfficerLearyDead
-	 && Actor_Query_Which_Set_In(kActorOfficerLeary) != Player_Query_Current_Set()
+	&& Actor_Query_Which_Set_In(kActorOfficerLeary) != Player_Query_Current_Set()
 	) {
 		// dead officer gets revived and re-used
 		Actor_Set_Health(kActorOfficerLeary, 40, 40);
@@ -364,7 +387,13 @@ bool AIScriptOfficerLeary::GoalChanged(int currentGoalNumber, int newGoalNumber)
 			) {
 				Actor_Clue_Acquire(kActorOfficerLeary, kClueCrowdInterviewA, false, -1);
 			} else if (!Actor_Clue_Query(kActorOfficerLeary, kClueCrowdInterviewB)) {
-				Actor_Clue_Acquire(kActorOfficerLeary, kClueCrowdInterviewB, false, -1);
+				if (_vm->_cutContent) {
+					if (Game_Flag_Query(kFlagGordoIsReplicant)) {
+						Actor_Clue_Acquire(kActorOfficerLeary, kClueCrowdInterviewB, false, -1);
+					}
+				} else {
+					Actor_Clue_Acquire(kActorOfficerLeary, kClueCrowdInterviewB, false, -1);
+				}
 			}
 		}
 		if (Game_Flag_Query(kFlagMcCoyInRunciters)) {
@@ -398,6 +427,13 @@ bool AIScriptOfficerLeary::GoalChanged(int currentGoalNumber, int newGoalNumber)
 
 	case kGoalOfficerLearyEndOfAct1:
 		AI_Movement_Track_Flush(kActorOfficerLeary);
+		return false;
+
+	case kGoalOfficerLearyAtPS14:
+		AI_Movement_Track_Flush(kActorOfficerLeary);
+		Actor_Put_In_Set(kActorOfficerLeary, kSetPS14);
+		Actor_Set_At_XYZ(kActorOfficerLeary,  -849.86, 507.81, -1023.00, 0);
+		Actor_Face_Actor(kActorOfficerLeary, kActorOfficerGrayford, true);
 		return false;
 
 	case kGoalOfficerLearyVisitsBulletBob:
@@ -713,7 +749,13 @@ bool AIScriptOfficerLeary::GoalChanged(int currentGoalNumber, int newGoalNumber)
 		Actor_Set_Goal_Number(kActorOfficerLeary, kGoalOfficerLearyDummyGoalAct5);
 		Actor_Set_Goal_Number(kActorOfficerGrayford, kGoalOfficerGrayfordDummyGoalAct5);
 		return false;
-
+	// Officer Learys goal for appearing in Bobs shop.
+	case kGoalOfficerLearyAtBulletBobs:
+		AI_Movement_Track_Flush(kActorOfficerLeary);
+		Actor_Put_In_Set(kActorOfficerLeary, kSetRC04);
+		Actor_Set_At_XYZ(kActorOfficerLeary, 69.31, 0.25, -109.61, 12);
+		Actor_Change_Animation_Mode(kActorOfficerLeary, kAnimationModeCombatIdle);
+		return false;
 	default:
 		return false;
 	}

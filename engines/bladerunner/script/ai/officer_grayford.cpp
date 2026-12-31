@@ -46,7 +46,9 @@ void AIScriptOfficerGrayford::Initialize() {
 }
 
 bool AIScriptOfficerGrayford::Update() {
-	if (Global_Variable_Query(kVariableChapter) == 4
+	 if (Game_Flag_Query(kFlagUG18GuzzaScene)) {
+		Actor_Set_Goal_Number(kActorOfficerGrayford, kGoalOfficerGrayfordAtPS14);
+	 } else	if (Global_Variable_Query(kVariableChapter) == 4
 	 && Actor_Query_Goal_Number(kActorOfficerGrayford) < kGoalOfficerGrayfordStartOfAct4) {
 		AI_Movement_Track_Flush(kActorOfficerGrayford);
 		Actor_Set_Goal_Number(kActorOfficerGrayford, kGoalOfficerGrayfordStartOfAct4);
@@ -99,9 +101,9 @@ bool AIScriptOfficerGrayford::Update() {
 		Actor_Set_Goal_Number(kActorOfficerGrayford, kGoalOfficerGrayfordHuntingAroundAct4);
 		return false;
 	}
-
+	// Made it so Grayford doesn't come back to life if he dies. I mean..... that makes no sense.
 	if (Actor_Query_Goal_Number(kActorOfficerGrayford) == kGoalOfficerGrayfordDead
-	 && Actor_Query_Which_Set_In(kActorOfficerGrayford) != Player_Query_Current_Set()
+	&& Actor_Query_Which_Set_In(kActorOfficerGrayford) != Player_Query_Current_Set()
 	) {
 		// dead officer gets revived and re-used
 		Actor_Set_Health(kActorOfficerGrayford, 50, 50);
@@ -286,6 +288,11 @@ void AIScriptOfficerGrayford::CompletedMovementTrack() {
 		Actor_Face_Actor(kActorOfficerGrayford, kActorMcCoy, true);
 		break;
 
+	case kGoalOfficerGrayfordAtPS14:
+		Actor_Put_In_Set(kActorOfficerGrayford, kSetPS14);
+		Actor_Set_At_XYZ(kActorOfficerGrayford, -879.97, 507.86, -1132.41, 0);
+		AI_Movement_Track_Flush(kActorOfficerGrayford);
+		break;
 	}
 
 	// return true;
@@ -303,7 +310,7 @@ void AIScriptOfficerGrayford::ClickedByPlayer() {
 		Actor_Face_Actor(kActorMcCoy, kActorOfficerGrayford, true);
 		Actor_Face_Actor(kActorOfficerGrayford, kActorMcCoy, true);
 		if (Random_Query(1, 2) == 1) {
-			Actor_Says(kActorMcCoy, 5075, 14);
+			Actor_Says(kActorMcCoy, 5075, 14); //00-5075.AUD	Hey, pal.
 		} else {
 			Actor_Says(kActorMcCoy, 4515, 13);
 			Actor_Says(kActorOfficerGrayford, 230, 13);
@@ -363,8 +370,30 @@ void AIScriptOfficerGrayford::ClickedByPlayer() {
 		AI_Movement_Track_Flush(kActorOfficerGrayford);
 		Actor_Set_Goal_Number(kActorOfficerGrayford, kGoalOfficerGrayfordStopAndTalk1);
 		Actor_Face_Actor(kActorMcCoy, kActorOfficerGrayford, true);
-		Actor_Says(kActorMcCoy, 4515, 14);
-		Actor_Says(kActorOfficerGrayford, 330, 13);
+		if (!_vm->_cutContent) {
+			Actor_Says(kActorMcCoy, 4515, 14);
+		}
+		// Added in some dialogue for Grayford where he screws around with McCoy by pretending that he has something to tell him, only to reveal that he knows nothing.
+		if (_vm->_cutContent) {
+			if (!Game_Flag_Query(kFlagGrayfordPS09Talk)) {
+				if (Actor_Query_Intelligence(kActorOfficerGrayford) == 30) {
+					Actor_Says(kActorMcCoy, 5295, kAnimationModeTalk); //00-5295.AUD	Learn anything?
+					Actor_Says(kActorOfficerGrayford, 310, 13); //24-0310.AUD	Yeah, I dug up a couple of leads. Let me clue you in.
+					Actor_Says(kActorMcCoy, 4940, 18); //00-4940.AUD	Okay, let's have it.
+					Actor_Says(kActorOfficerGrayford, 350, 15); //24-0350.AUD	Eh, Gaff said that you didn't need to hear this. Ah, but I guess you deserve to know.
+					Actor_Says(kActorMcCoy, 4515, 13); //00-4515.AUD	What do you know?
+					Actor_Says(kActorOfficerGrayford, 330, 16); //24-0330.AUD	Zero that would interest you, detective.
+					Actor_Says(kActorMcCoy, 5075, 14); //00-5075.AUD	Hey, pal.
+				} else if (Actor_Query_Intelligence(kActorOfficerGrayford) == 50) {
+					Actor_Says(kActorOfficerGrayford, 330, 16); //24-0330.AUD	Zero that would interest you, detective.
+				}
+				Game_Flag_Set(kFlagGrayfordPS09Talk);
+			} else {
+				Actor_Says(kActorMcCoy, 5075, 14); //00-5075.AUD	Hey, pal.
+			}
+		} else {
+			Actor_Says(kActorOfficerGrayford, 330, 16); //24-0330.AUD	Zero that would interest you, detective.
+		}
 		Actor_Set_Goal_Number(kActorOfficerGrayford, kGoalOfficerGrayfordWalksInPS09b);
 		break;
 
@@ -538,7 +567,20 @@ bool AIScriptOfficerGrayford::GoalChanged(int currentGoalNumber, int newGoalNumb
 			Actor_Set_Goal_Number(kActorMcCoy, kGoalMcCoyArrested);
 		} else {
 			Actor_Says(kActorMcCoy, 960, 15);
-			Actor_Says(kActorMcCoy, 965, 18);
+			if (_vm->_cutContent) {
+				if (Actor_Query_Intelligence(kActorOfficerGrayford) == 30) {
+					Actor_Says(kActorOfficerGrayford, 70, -1); //24-0070.AUD	All right, assume the position. On the ground!
+					Actor_Says(kActorMcCoy, 815, 14); //00-0815.AUD	Listen to me!
+					Actor_Says(kActorMcCoy, 965, 18); //00-0965.AUD	McCoy, Rep Detect. BR 61-661.
+					Actor_Says(kActorOfficerGrayford, 90, -1); //24-0090.AUD	if you are lying, if you've killed any humans in the process...
+					Actor_Says(kActorMcCoy, 725, 13); //00-0725.AUD	Relax! I hear ya.
+					Delay(2000);
+				} else if (Actor_Query_Intelligence(kActorOfficerGrayford) == 50) {
+					Actor_Says(kActorMcCoy, 965, 18); //00-0965.AUD	McCoy, Rep Detect. BR 61-661.
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 965, 18); //00-0965.AUD	McCoy, Rep Detect. BR 61-661.
+			}
 			_animationState = 24;
 		}
 		return true;
@@ -549,33 +591,92 @@ bool AIScriptOfficerGrayford::GoalChanged(int currentGoalNumber, int newGoalNumb
 	case kGoalOfficerGrayfordTalkToMcCoyAndReportAtDR04:
 		// kSetDR01_DR02_DR04
 		Actor_Says(kActorOfficerGrayford, 120, 19);
-		Actor_Says_With_Pause(kActorMcCoy, 970, 0.2f, 13); // Got a dead man here. Victim of an explosion.
-		Actor_Says(kActorMcCoy, 975, 12); // TODO - a bug? McCoy may not know Moraji's name here(?)
-
-		if (Actor_Clue_Query(kActorMcCoy, kClueMorajiInterview) == 1) {
-			Actor_Says(kActorMcCoy, 980, 16);
-			Actor_Says_With_Pause(kActorOfficerGrayford, 130, 0.1f, 13);
-			Actor_Says(kActorMcCoy, 985, 14);
-			Actor_Says_With_Pause(kActorMcCoy, 990, 0.0f, 17);
+		// Made it so McCoy only says the dialogue of Moraji being dead and what his final words were if Moraji dies.
+		if (_vm->_cutContent) {
+			if (!Game_Flag_Query(kFlagMorajiAlive)) {
+				Actor_Says_With_Pause(kActorMcCoy, 970, 0.2f, 13); // Got a dead man here. Victim of an explosion.
+				if (Actor_Clue_Query(kActorMcCoy, kClueChewInterview)) {
+					Actor_Says(kActorMcCoy, 975, 12); //00-0975.AUD	His name is, er, was Moraji.
+				}
+				if (Game_Flag_Query(kFlagMorajiTalkSuspects)) {
+					Actor_Says(kActorMcCoy, 980, 16);
+					Actor_Says_With_Pause(kActorOfficerGrayford, 130, 0.1f, 13);
+					if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+						Actor_Says(kActorMcCoy, 985, 14); //00-0985.AUD	I'm practically waxing their tails, Officer. I'm that close.
+					}
+				}
+			}
+			// If Moraji survives, after Grayford says what do you know about this we skip straight to this dialogue.
+			Actor_Says_With_Pause(kActorMcCoy, 990, 0.0f, 17); //00-0990.AUD	But I don't have a lot of time. You mind, eh...
 			Actor_Says_With_Pause(kActorOfficerGrayford, 140, 1.0f, 16);
 			Actor_Says_With_Pause(kActorOfficerGrayford, 150, 0.0f, 17);
 			Actor_Says(kActorOfficerGrayford, 160, 15);
-			Actor_Says_With_Pause(kActorMcCoy, 995, 0.3f, 14);
+			if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+				Actor_Says_With_Pause(kActorMcCoy, 995, 0.3f, 14); //00-0995.AUD	Appreciate it.
+			}
+			if (!Game_Flag_Query(kFlagMorajiAlive)) {
+				Actor_Face_Actor(kActorOfficerGrayford, kActorMoraji, true);
+				Actor_Change_Animation_Mode(kActorOfficerGrayford, 43);
+				Actor_Says(kActorOfficerGrayford, 170, kAnimationModeTalk); // This is 32, Sector 3. Reporting a homicide. Possible act of terrorism.
+				Scene_Exits_Enable();
+				// If Moraji survives McCoy depending on his agenda, comforts Moraji or tries to question him. If he comforts him Moraji gives McCoy the DNA data and if
+				// McCoy questions him Moraji doesn't give him the data. Also made it so the scene eits enable.
+			} else {
+				Delay(1000);
+				Actor_Face_Actor(kActorMcCoy, kActorMoraji, true);
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+					Actor_Says(kActorMcCoy, 8920, 15); //00-8920.AUD	I gotta ask you a question.
+					Actor_Says(kActorMoraji, 9020, kAnimationModeTalk); //35-9020.AUD	No.
+					Delay (2000);
+					Actor_Says(kActorMcCoy, 440, 16); //00-0440.AUD	Forget it.
+					Scene_Exits_Enable();
+				} else {
+					Actor_Says(kActorMcCoy, 945, 13); //00-0945.AUD	Hold on. An ambulance will be coming.
+					if (!Game_Flag_Query(kFlagSadikIsReplicant)) {
+						Delay (1000);
+						Actor_Says(kActorMcCoy, 8990, 15);	//00-8990.AUD	What have you got there?
+						Delay (2000);
+						Item_Pickup_Spin_Effect_From_Actor(kModelAnimationDNADataDisc, kActorMoraji, 0, 0);
+						Actor_Says(kActorMcCoy, 8501, 13); //00-8501.AUD	DNA information?
+						Delay (2000);
+						Actor_Says(kActorMcCoy, 1345, 18); //00-1345.AUD	Thanks.
+						Actor_Clue_Acquire(kActorMcCoy, kClueDNAMoraji, true, kActorMoraji);
+					}
+					Scene_Exits_Enable();
+				}
+			}
+		} else {
+			Actor_Says_With_Pause(kActorMcCoy, 970, 0.2f, 13); // Got a dead man here. Victim of an explosion.
+			Actor_Says(kActorMcCoy, 975, 12); // TODO - a bug? McCoy may not know Moraji's name here(?)
+
+			if (Actor_Clue_Query(kActorMcCoy, kClueMorajiInterview) == 1) {
+				Actor_Says(kActorMcCoy, 980, 16);
+				Actor_Says_With_Pause(kActorOfficerGrayford, 130, 0.1f, 13);
+				Actor_Says(kActorMcCoy, 985, 14);
+				Actor_Says_With_Pause(kActorMcCoy, 990, 0.0f, 17);
+				Actor_Says_With_Pause(kActorOfficerGrayford, 140, 1.0f, 16);
+				Actor_Says_With_Pause(kActorOfficerGrayford, 150, 0.0f, 17);
+				Actor_Says(kActorOfficerGrayford, 160, 15);
+				Actor_Says_With_Pause(kActorMcCoy, 995, 0.3f, 14);
+			}
 		}
 
 		Player_Gains_Control();
+		if (!_vm->_cutContent) {
+			if (Actor_Query_Goal_Number(kActorMoraji) == kGoalMorajiDead) {
+				Actor_Face_Actor(kActorOfficerGrayford, kActorMoraji, true);
+			} else {
+				Actor_Face_Waypoint(kActorOfficerGrayford, 97, true);
+			}
 
-		if (Actor_Query_Goal_Number(kActorMoraji) == kGoalMorajiDead) {
-			Actor_Face_Actor(kActorOfficerGrayford, kActorMoraji, true);
-		} else {
-			Actor_Face_Waypoint(kActorOfficerGrayford, 97, true);
+			Actor_Change_Animation_Mode(kActorOfficerGrayford, 43);
+
+			if (Player_Query_Current_Scene() == kSceneDR04) {
+				Actor_Says(kActorOfficerGrayford, 170, kAnimationModeTalk); // This is 32, Sector 3. Reporting a homicide. Possible act of terrorism.
+			}
 		}
-
-		Actor_Change_Animation_Mode(kActorOfficerGrayford, 43);
-
-		if (Player_Query_Current_Scene() == kSceneDR04) {
-			Actor_Says(kActorOfficerGrayford, 170, kAnimationModeTalk); // This is 32, Sector 3. Reporting a homicide. Possible act of terrorism.
-		}
+		Scene_Exits_Enable();
 		return true;
 
 	case kGoalOfficerGrayfordPatrolsAtDR04a:
@@ -596,20 +697,84 @@ bool AIScriptOfficerGrayford::GoalChanged(int currentGoalNumber, int newGoalNumb
 
 	case kGoalOfficerGrayfordStopPatrolToTalkToMcCoyAtDR04:
 		Actor_Face_Actor(kActorMcCoy, kActorOfficerGrayford, true);
-		Actor_Says(kActorMcCoy, 1000, 14); // You got a sheet or something...?
-		AI_Movement_Track_Flush(kActorOfficerGrayford);
-		AI_Countdown_Timer_Reset(kActorOfficerGrayford, kActorTimerAIScriptCustomTask2);
+		if (_vm->_cutContent) {
+			if (!Game_Flag_Query(kFlagMorajiAlive)) {
+				if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+					Actor_Says(kActorMcCoy, 1000, 14); // You got a sheet or something...?
+					AI_Movement_Track_Flush(kActorOfficerGrayford);
+					AI_Countdown_Timer_Reset(kActorOfficerGrayford, kActorTimerAIScriptCustomTask2);
 
-		if (_animationState == 35
-		 || _animationState == 34
-		) {
-			_animationState = 37;
-			_animationFrame = 0;
+					if (_animationState == 35
+					|| _animationState == 34
+					) {
+						_animationState = 37;
+						_animationFrame = 0;
+					}
+
+					Actor_Face_Actor(kActorOfficerGrayford, kActorMcCoy, true);
+					if (Actor_Query_Intelligence(kActorOfficerGrayford) == 50) {
+						Actor_Says(kActorOfficerGrayford, 180, 18);
+					} else if (Actor_Query_Intelligence(kActorOfficerGrayford) == 30) {
+						Actor_Says(kActorOfficerGrayford, 340, 19); //24-0340.AUD	Hey, you ain't talking to some flunky, McCoy.
+					}
+					Actor_Set_Goal_Number(kActorOfficerGrayford, currentGoalNumber);
+				} else {
+					Actor_Says(kActorMcCoy, 5295, kAnimationModeTalk); //00-5295.AUD	Learn anything?
+					AI_Movement_Track_Flush(kActorOfficerGrayford);
+					AI_Countdown_Timer_Reset(kActorOfficerGrayford, kActorTimerAIScriptCustomTask2);
+
+					if (_animationState == 35
+					|| _animationState == 34
+					) {
+						_animationState = 37;
+						_animationFrame = 0;
+					}
+
+					Actor_Face_Actor(kActorOfficerGrayford, kActorMcCoy, true);
+					if (Actor_Query_Intelligence(kActorOfficerGrayford) == 50) {
+						Actor_Says(kActorOfficerGrayford, 320, 19); //24-0320.AUD	Nah, I've hit a brick, McCoy. You running this investigation, right?
+						if (Player_Query_Agenda() == kPlayerAgendaSurly
+						|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+							Actor_Says(kActorMcCoy, 8519, 14); //00-8519.AUD	What do you say we dish each other the straight goods.
+							Actor_Says(kActorOfficerGrayford, 340, 19); //24-0340.AUD	Hey, you ain't talking to some flunky, McCoy.
+						}
+					} else if (Actor_Query_Intelligence(kActorOfficerGrayford) == 30) {
+						Actor_Says(kActorOfficerGrayford, 340, 19); //24-0340.AUD	Hey, you ain't talking to some flunky, McCoy.
+					}
+					Actor_Set_Goal_Number(kActorOfficerGrayford, currentGoalNumber);
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 1005, kAnimationModeTalk); // Don't miss anything.
+				AI_Movement_Track_Flush(kActorOfficerGrayford);
+				AI_Countdown_Timer_Reset(kActorOfficerGrayford, kActorTimerAIScriptCustomTask2);
+				if (_animationState == 35 || _animationState == 34) {
+					_animationState = 37;
+					_animationFrame = 0;
+					Actor_Face_Actor(kActorOfficerGrayford, kActorMcCoy, true);
+					if (Actor_Query_Intelligence(kActorOfficerGrayford) == 50) {
+						Actor_Says(kActorOfficerGrayford, 190, 19);
+					} else if (Actor_Query_Intelligence(kActorOfficerGrayford) == 30) {
+						Actor_Says(kActorOfficerGrayford, 340, 19); //24-0340.AUD	Hey, you ain't talking to some flunky, McCoy.
+					}
+					Actor_Set_Goal_Number(kActorOfficerGrayford, currentGoalNumber);
+				}
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 1000, 14); // You got a sheet or something...?
+			AI_Movement_Track_Flush(kActorOfficerGrayford);
+			AI_Countdown_Timer_Reset(kActorOfficerGrayford, kActorTimerAIScriptCustomTask2);
+
+			if (_animationState == 35
+			|| _animationState == 34
+			) {
+				_animationState = 37;
+				_animationFrame = 0;
+			}
+
+			Actor_Face_Actor(kActorOfficerGrayford, kActorMcCoy, true);
+			Actor_Says(kActorOfficerGrayford, 180, 18);
+			Actor_Set_Goal_Number(kActorOfficerGrayford, currentGoalNumber);
 		}
-
-		Actor_Face_Actor(kActorOfficerGrayford, kActorMcCoy, true);
-		Actor_Says(kActorOfficerGrayford, 180, 18);
-		Actor_Set_Goal_Number(kActorOfficerGrayford, currentGoalNumber);
 		return true; // possible bugfix: was break;
 
 	case kGoalOfficerGrayfordLeavesWithMorajiCorpseDR04:
