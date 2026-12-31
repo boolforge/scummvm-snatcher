@@ -154,9 +154,30 @@ void SceneScriptNR10::SceneFrameAdvanced(int frame) {
 	 && Game_Flag_Query(kFlagNR10McCoyBlinded)
 	) {
 		Game_Flag_Reset(kFlagNR10McCoyBlinded);
-		Player_Set_Combat_Mode(false);
+		if (!_vm->_cutContent) {
+			Player_Set_Combat_Mode(false);
+		}
 		Actor_Set_Invisible(kActorMcCoy, false);
-		Actor_Set_Goal_Number(kActorDektora, kGoalDektoraNR10AttackMcCoy);
+		if (_vm->_cutContent) {
+			if (!Actor_Clue_Query(kActorDektora, kClueMcCoyHelpedDektora)
+			&& Game_Flag_Query(kFlagDektoraIsReplicant)) {
+				Actor_Set_Goal_Number(kActorDektora, kGoalDektoraNR10AttackMcCoy);
+			} else {
+				Actor_Set_Goal_Number(kActorDektora, kGoalDektoraNR11Hiding);
+				Game_Flag_Set(kFlagNR10CameraDestroyed);
+				Game_Flag_Reset(kFlagNR10McCoyBlinded);
+				Actor_Set_Invisible(kActorMcCoy, false);
+				Actor_Set_Invisible(kActorDektora, false);
+				Ambient_Sounds_Remove_Looping_Sound(kSfx35MM, 1u);
+				Sound_Play(kSfx35MMBRK1, 52, 0, 0, 50);
+				Scene_Loop_Set_Default(0);
+				Scene_Loop_Start_Special(kSceneLoopModeOnce, 0, true);
+				Un_Combat_Target_Object("BOX18");
+				Scene_Exits_Enable();
+			}
+		} else {
+			Actor_Set_Goal_Number(kActorDektora, kGoalDektoraNR10AttackMcCoy);
+		}
 		//return true;
 		return;
 	}
@@ -168,7 +189,14 @@ void SceneScriptNR10::ActorChangedGoal(int actorId, int newGoal, int oldGoal, bo
 
 void SceneScriptNR10::PlayerWalkedIn() {
 	if (Actor_Query_Goal_Number(kActorDektora) == kGoalDektoraNR08GoToNR10) {
-		Player_Set_Combat_Mode(true);
+		if (_vm->_cutContent) {
+			if (Global_Variable_Query(kVariableHollowayArrest) == 1
+			|| !Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+				Player_Set_Combat_Mode(true);
+			}
+		} else {
+			Player_Set_Combat_Mode(true);
+		}
 		//return true;
 		return;
 	}
@@ -178,9 +206,21 @@ void SceneScriptNR10::PlayerWalkedIn() {
 		Actor_Says(kActorSteele, 150, 13);
 		Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
 		Actor_Says(kActorMcCoy, 1580, 14);
-		Actor_Says(kActorSteele, 160, 15);
-		Actor_Says(kActorMcCoy, 1585, 16);
-		Actor_Says(kActorSteele, 1160, 16);
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 60) {
+				Actor_Says(kActorSteele, 160, 15); //01-0160.AUD	How the hell did it get away? We had it cornered.
+				Actor_Says(kActorMcCoy, 1585, 16);
+				Actor_Says(kActorSteele, 1160, 16); //01-1160.AUD	Dah! What the hell?! Now we'll never catch it.
+			} else {
+				Delay(1000);
+				Actor_Says(kActorSteele, 2110, 14); //01-2110.AUD	That's okay.
+				Actor_Voice_Over(190, kActorVoiceOver); //99-0190.AUD	If only we had a target range worth a damn back at the station.
+			}
+		} else {
+			Actor_Says(kActorSteele, 160, 15); //01-0160.AUD	How the hell did it get away? We had it cornered.
+			Actor_Says(kActorMcCoy, 1585, 16);
+			Actor_Says(kActorSteele, 1160, 16); //01-1160.AUD	Dah! What the hell?! Now we'll never catch it.
+		}
 		Delay(1000);
 		Actor_Says(kActorSteele, 1290, 14);
 		Actor_Set_Goal_Number(kActorSteele, kGoalSteeleNRxxGoToSpinner);

@@ -62,8 +62,8 @@ void SceneScriptMA06::SceneLoaded() {
 			Actor_Put_In_Set(kActorRachael, kSetMA06);
 			Actor_Set_At_XYZ(kActorRachael, 30.15f, 0.0f, 45.16f, 350);
 			Actor_Set_Goal_Number(kActorRachael, kGoalRachaelIsInsideMcCoysElevatorAct3);
-		} else if (Actor_Query_Goal_Number(kActorRachael) == kGoalRachaelAtEndOfAct3IfMetWithMcCoy
-			&& Game_Flag_Query(kFlagMA02RajifTalk)) {
+		} else if (Game_Flag_Query(kFlagRachaelThirdMeeting)
+		&& Game_Flag_Query(kFlagMA02RajifTalk)) {
 			// Put Rachael in set for her second cut scene (Act 4)
 			AI_Movement_Track_Pause(kActorRachael); // don't allow her to "travel" anywhere
 			Actor_Put_In_Set(kActorRachael, kSetMA06);
@@ -107,6 +107,10 @@ void SceneScriptMA06::ActorChangedGoal(int actorId, int newGoal, int oldGoal, bo
 void SceneScriptMA06::PlayerWalkedIn() {
 	Loop_Actor_Walk_To_XYZ(kActorMcCoy, 40.0f, 1.35f, 0.0f, 0, false, false, false);
 	Actor_Face_Object(kActorMcCoy, "panel", true);
+	if (_vm->_cutContent) {
+		Game_Flag_Reset(kFlagRachaelWalks);
+		Music_Stop(1u);
+	}
 	Delay(500);
 	bool normalElevatorBusiness = true;
 	if (_vm->_cutContent) {
@@ -124,17 +128,17 @@ void SceneScriptMA06::PlayerWalkedIn() {
 			Game_Flag_Reset(kFlagMA06toMA07);
 			Ambient_Sounds_Adjust_Looping_Sound(kSfxELEAMB3,  10, 0, 1u);
 			Ambient_Sounds_Adjust_Looping_Sound(kSfxAPRTFAN1, 10, 0, 1u);
-
-			if (_vm->_cutContent) {
-				Actor_Says(kActorAnsweringMachine, 70, kAnimationModeTalk); // voice print identification
-			}
-			Actor_Says(kActorAnsweringMachine, 80, kAnimationModeTalk);     // your floor number please
-			Actor_Says(kActorMcCoy, 2940, 18);             // McCoy: McCoy 88F
-			Game_Flag_Set(kFlagMA06ToMA02);                // to McCoy's Apartment
-			Actor_Says(kActorAnsweringMachine, 90, kAnimationModeTalk);     // 88 thank you
+			Game_Flag_Set(kFlagMA06toMA07);
 			Actor_Face_Actor(kActorMcCoy, kActorRachael, true);
 			Actor_Says(kActorMcCoy, 2710, 14);             // Excuse me
-
+			Actor_Face_Object(kActorMcCoy, "panel", true);
+			Delay(1000);
+			if (_vm->_cutContent) {
+				Actor_Says(kActorMcCoy, 2865, 17);   // Lobby
+				Delay(1000);
+			}
+			Actor_Face_Actor(kActorMcCoy, kActorRachael, true);
+			Delay(1000);
 			Actor_Says(kActorMcCoy, 2730, 12);             // RachaelRight
 			AI_Movement_Track_Pause(kActorRachael);
 			Actor_Set_Goal_Number(kActorRachael, kGoalRachaelIsInsideElevatorStartTalkAct3);
@@ -148,13 +152,18 @@ void SceneScriptMA06::PlayerWalkedIn() {
 			Ambient_Sounds_Remove_Looping_Sound(kSfxSPINUP1,  1u);         // stop elev moving sound
 			Ambient_Sounds_Remove_Looping_Sound(kSfxAPRTFAN1, 1u);         // stop other ambient
 			Ambient_Sounds_Remove_Looping_Sound(kSfxELEAMB3,  1u);         // stop other ambient
-			Actor_Says_With_Pause(kActorRachael, 300, 1.0f, 14);  // GoodbyeMcCoy
-			Actor_Says(kActorRachael, 310, 14);                   // IsntThisYourFloor --
-			Actor_Says(kActorMcCoy, 2860, 14);                    // YouTakeCareOfYourself
-
-			Set_Enter(kSetMA02_MA04, kSceneMA02);
+			if (_vm->_cutContent) {
+				Set_Enter(kSetMA07, kSceneMA07);
+			} else {
+				Actor_Says_With_Pause(kActorRachael, 300, 1.0f, 14); // GoodbyeMcCoy
+				Actor_Says(kActorRachael, 310, 14);                  // IsntThisYourFloor --
+				Actor_Says(kActorMcCoy, 2860, 14);                   // YouTakeCareOfYourself
+				Set_Enter(kSetMA02_MA04, kSceneMA02);
+			}
 			Scene_Loop_Start_Special(kSceneLoopModeChangeSet, kMA06LoopDoorClose, true);
 			Sound_Play(kSfxELDOORO2, 100, 50, 50, 50);
+			Delay(1100);
+			Actor_Set_Goal_Number(kActorRachael, kGoalRachaelAtEndOfAct3IfMetWithMcCoy);
 		} else if (Game_Flag_Query(kFlagMA02toMA06)
 			&& Actor_Query_Goal_Number(kActorRachael) == kGoalRachaelIsInsideMcCoysElevatorAct4
 		) {
@@ -280,6 +289,9 @@ void SceneScriptMA06::activateElevator() {
 		Scene_Loop_Start_Special(kSceneLoopModeOnce, kMA06LoopMainLoop, true);
 
 		if (floorLevel > 1) {
+			if (_vm->_cutContent) {
+				Actor_Says(kActorMcCoy, 2865, 17);   // Lobby
+			}
 			Game_Flag_Set(kFlagMA06toMA07);
 		} else if (floorLevel == 1) {
 			if (Game_Flag_Query(kFlagSpinnerAtMA01)) {

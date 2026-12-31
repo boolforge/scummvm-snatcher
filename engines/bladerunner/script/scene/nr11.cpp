@@ -177,7 +177,12 @@ bool SceneScriptNR11::ClickedOn3DObject(const char *objectName, bool combatMode)
 				} else {
 					Actor_Says(kActorMcCoy, 3840, 18);
 					Delay(1000);
-					if (Actor_Query_Friendliness_To_Other(kActorDektora, kActorMcCoy) > 59
+					if (_vm->_cutContent) {
+						if (Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsDektora
+						) {
+							Music_Play(kMusicLoveSong, 35, 0, 3, -1, kMusicLoopPlayOnce, 0);
+						}
+					} else if (Actor_Query_Friendliness_To_Other(kActorDektora, kActorMcCoy) > 59
 					 && Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsNone
 					) {
 						Music_Play(kMusicLoveSong, 35, 0, 3, -1, kMusicLoopPlayOnce, 0);
@@ -185,42 +190,125 @@ bool SceneScriptNR11::ClickedOn3DObject(const char *objectName, bool combatMode)
 					Loop_Actor_Walk_To_XYZ(kActorDektora, -135.0f, 0.33f, -267.0f, 0, false, false, false);
 					Actor_Face_Actor(kActorDektora, kActorMcCoy, true);
 					Actor_Face_Actor(kActorMcCoy, kActorDektora, true);
-					Actor_Clue_Acquire(kActorMcCoy, kClueDektoraInterview4, true, kActorDektora);
-					Actor_Says(kActorDektora, 990, 13);
-					Actor_Says(kActorDektora, 1000, 14);
-					Loop_Actor_Walk_To_Actor(kActorDektora, kActorMcCoy, 108, false, false);
-					Actor_Says(kActorMcCoy, 3845, 13);
-					Actor_Says(kActorMcCoy, 3850, 15);
-					Actor_Says(kActorDektora, 1010, 14);
-					Actor_Says(kActorMcCoy, 3855, 13);
-					Actor_Says(kActorDektora, 1020, 12);
-					Actor_Says(kActorMcCoy, 3860, 12);
-					Actor_Says_With_Pause(kActorDektora, 1030, 1.0f, 14);
-					Actor_Says(kActorDektora, 1040, 13);
-					Actor_Says(kActorMcCoy, 3865, 15);
-					Actor_Says_With_Pause(kActorDektora, 1050, 0.8f, 14);
-					Actor_Says(kActorDektora, 1060, 13);
-					Actor_Says(kActorMcCoy, 3870, 3);
-					Actor_Says(kActorDektora, 1070, 14);
-					Actor_Modify_Friendliness_To_Other(kActorDektora, kActorMcCoy, 5);
-					if (Actor_Query_Friendliness_To_Other(kActorDektora, kActorMcCoy) > 55
-					 && Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsNone
-					) {
-						Global_Variable_Set(kVariableAffectionTowards, kAffectionTowardsDektora);
-						Actor_Says(kActorDektora, 1130, 17);
-						Actor_Says(kActorMcCoy, 6365, 12);
-						Actor_Says(kActorDektora, 1140, 14);
-						Actor_Says(kActorMcCoy, 6370, 14);
-						Actor_Says(kActorDektora, 1150, 12);
-						Actor_Says(kActorDektora, 1160, 16);
+					//Repurposed the Dektora interview 4 clue for reasons I mentioned in NR07.
+					if (_vm->_cutContent) {
+						Actor_Clue_Acquire(kActorMcCoy, kClueMcCoyHelpedDektora, true, kActorDektora);
+					} else {
+						Actor_Clue_Acquire(kActorMcCoy, kClueDektoraInterview4, true, kActorDektora);
 					}
-					Actor_Says(kActorDektora, 1080, 13);
-					Actor_Says(kActorMcCoy, 3875, 14);
-					Actor_Says(kActorDektora, 1090, 17);     // I... appreciate it, Mr. McCoy.
-					if (_vm->_cutContent
-					 && Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsDektora) {
-						Actor_Says(kActorMcCoy, 3880, -1);   // Call me Ray.
-						Actor_Says(kActorDektora, 1100, 12); // Okay. Ray.
+					if (_vm->_cutContent) {
+						if (!Actor_Clue_Query(kActorDektora, kClueMcCoyHelpedDektora)) {
+							Actor_Says(kActorDektora, 990, 13); //03-0990.AUD	You say a lot of things, Mr. McCoy.
+							Actor_Says(kActorDektora, 1000, 14); //03-1000.AUD	But you're a Blade Runner. It's hard to know what's real.
+						}
+						Loop_Actor_Walk_To_Actor(kActorDektora, kActorMcCoy, 108, false, false);
+						Actor_Says(kActorMcCoy, 3845, 13); //00-3845.AUD	One of my associates is after you and your friends.
+						Actor_Says(kActorDektora, 2090, 13); //03-2090.AUD	Oh.
+						Delay(1000);
+						if (Game_Flag_Query(kFlagDektoraIsReplicant)) {
+							Actor_Says(kActorMcCoy, 3850, 15); //00-3850.AUD	I'm not sure I can hold her off much longer.
+							Actor_Says(kActorDektora, 1010, 14); //03-1010.AUD	I'm not worried. She may kill some of us but not all of us. Clovis will see to that.
+						} else {
+							Actor_Says(kActorMcCoy, 6535, 15); //00-6535.AUD	I need to see Clovis ASAP.
+							Actor_Says(kActorMcCoy, 3870, 3); //00-3870.AUD	Can you take me to him?
+							if (!Actor_Clue_Query(kActorDektora, kClueMcCoyHelpedDektora)) {
+								Actor_Says(kActorDektora, 2060, 14);//03-2060.AUD	No.
+								Delay(1000);
+							} else {
+								Actor_Says(kActorDektora, 1070, 14); //03-1070.AUD	I'm afraid that's impossible right now.
+								Actor_Says(kActorDektora, 1080, 14); //03-1080.AUD	Clovis will find you, when he's ready.
+								Delay(1000);
+							}
+						}
+						if (!Actor_Clue_Query(kActorMcCoy, kClueClovisFlowers)) {
+							Actor_Says(kActorMcCoy, 3855, 13); //00-3855.AUD	Is he the one that sent you the flowers?
+							if (!Actor_Clue_Query(kActorDektora, kClueMcCoyHelpedDektora)) {
+								Actor_Says(kActorDektora, 2060, 14);//03-2060.AUD	No.
+								Delay(1000);
+							} else {
+								Actor_Says(kActorDektora, 1020, 12); //03-1020.AUD	Yes.
+								Actor_Says(kActorMcCoy, 3860, 12);
+								Actor_Says_With_Pause(kActorDektora, 1030, 1.0f, 14); //03-1030.AUD	We were once. But now we've evolved beyond that.
+								Delay(1000);
+							}
+						}
+						if (Actor_Clue_Query(kActorDektora, kClueMcCoyHelpedDektora)) {
+							Actor_Says(kActorDektora, 1040, 13); //03-1040.AUD	They are still my family. Clovis and Lucy.
+							Actor_Says(kActorMcCoy, 3865, 15); //00-3865.AUD	What's Clovis looking for?
+							Actor_Says_With_Pause(kActorDektora, 1050, 0.8f, 14); //03-1050.AUD	Information. Data. Four years isn't enough time, Mr. McCoy.
+							Actor_Says(kActorDektora, 1060, 13); //03-1060.AUD	If anyone deserves more than four years, it's Clovis. If you could only meet him.
+							Actor_Says(kActorMcCoy, 3870, 3); //00-3870.AUD	Can you take me to him?
+							Actor_Says(kActorDektora, 1070, 14);
+							Actor_Says(kActorDektora, 1080, 14);
+							Delay(1000);
+						}
+						Actor_Says(kActorMcCoy, 3875, 14);
+						if (_vm->_cutContent) {
+							if (!Actor_Clue_Query(kActorDektora, kClueMcCoyRetiredZuben)
+							&& !Actor_Clue_Query(kActorDektora, kClueMcCoyRetiredLucy)
+							&& !Actor_Clue_Query(kActorDektora, kClueMcCoyRetiredGordo)) {
+								Actor_Says(kActorDektora, 1090, 17);     // I... appreciate it, Mr. McCoy.
+							} else {
+								Delay(2000);
+								Actor_Says(kActorMcCoy, 1660, 15); //00-1660.AUD	Go! Quickly.
+								Delay(1000);
+							}
+						} else {
+							Actor_Says(kActorDektora, 1090, 17);     // I... appreciate it, Mr. McCoy.
+						}
+						Game_Flag_Set(kFlagMcCoyIsHelpingReplicants);
+						Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -2);
+						Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, 2);
+						Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, -2);
+						Actor_Modify_Friendliness_To_Other(kActorDektora, kActorMcCoy, 2);
+						if (Actor_Query_Friendliness_To_Other(kActorDektora, kActorMcCoy) > 49
+						&& Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsNone
+						&& !Actor_Clue_Query(kActorDektora, kClueMcCoyRetiredZuben)
+						&& !Actor_Clue_Query(kActorDektora, kClueMcCoyRetiredLucy)
+						&& !Actor_Clue_Query(kActorDektora, kClueMcCoyRetiredGordo)) {
+							Global_Variable_Set(kVariableAffectionTowards, kAffectionTowardsDektora);
+						}
+						if (Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsDektora) {
+							Actor_Says(kActorMcCoy, 3880, -1);   // Call me Ray.
+							Actor_Says(kActorDektora, 1100, 12); // Okay. Ray.
+						}
+					} else {
+						Actor_Says(kActorDektora, 990, 13);
+						Actor_Says(kActorDektora, 1000, 14);
+						Loop_Actor_Walk_To_Actor(kActorDektora, kActorMcCoy, 108, false, false);
+						Actor_Says(kActorMcCoy, 3845, 13);
+						Actor_Says(kActorMcCoy, 3850, 15);
+						Actor_Says(kActorDektora, 1010, 14);
+						Actor_Says(kActorMcCoy, 3855, 13);
+						Actor_Says(kActorDektora, 1020, 12);
+						Actor_Says(kActorMcCoy, 3860, 12);
+						Actor_Says_With_Pause(kActorDektora, 1030, 1.0f, 14);
+						Actor_Says(kActorDektora, 1040, 13);
+						Actor_Says(kActorMcCoy, 3865, 15);
+						Actor_Says_With_Pause(kActorDektora, 1050, 0.8f, 14);
+						Actor_Says(kActorDektora, 1060, 13);
+						Actor_Says(kActorMcCoy, 3870, 3); //00-3870.AUD	Can you take me to him?
+						Actor_Says(kActorDektora, 1070, 14);
+						Actor_Modify_Friendliness_To_Other(kActorDektora, kActorMcCoy, 5);
+						if (Actor_Query_Friendliness_To_Other(kActorDektora, kActorMcCoy) > 55
+						&& Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsNone
+						) {
+							Global_Variable_Set(kVariableAffectionTowards, kAffectionTowardsDektora);
+							Actor_Says(kActorDektora, 1130, 17);
+							Actor_Says(kActorMcCoy, 6365, 12); //00-6365.AUD	Jealous, huh? On top of everything else?
+							Actor_Says(kActorDektora, 1140, 14);
+							Actor_Says(kActorMcCoy, 6370, 14); //00-6370.AUD	Then he's no different from anybody else.
+							Actor_Says(kActorDektora, 1150, 12);
+							Actor_Says(kActorDektora, 1160, 16);
+						}
+						Actor_Says(kActorDektora, 1080, 13);
+						Actor_Says(kActorMcCoy, 3875, 14);
+						Actor_Says(kActorDektora, 1090, 17);     // I... appreciate it, Mr. McCoy.
+						if (_vm->_cutContent
+						&& Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsDektora) {
+							Actor_Says(kActorMcCoy, 3880, -1);   // Call me Ray.
+							Actor_Says(kActorDektora, 1100, 12); // Okay. Ray.
+						}
 					}
 					Music_Stop(4u);
 					Actor_Set_Goal_Number(kActorDektora, kGoalDektoraNR11WalkAway);
@@ -240,7 +328,13 @@ bool SceneScriptNR11::ClickedOn3DObject(const char *objectName, bool combatMode)
 					Unclickable_Object("CLOTHING B 03");
 					Unclickable_Object("BUST BUST");
 #endif // !BLADERUNNER_ORIGINAL_BUGS
-					if (Global_Variable_Query(kVariableHollowayArrest) == 1) {
+					if (_vm->_cutContent) {
+						if (Game_Flag_Query(kFlagDektoraIsReplicant)) {
+							if (Global_Variable_Query(kVariableHollowayArrest) == 1) {
+								Actor_Set_Goal_Number(kActorSteele, kGoalSteeleNR10Wait);
+							}
+						}
+					} else if (Global_Variable_Query(kVariableHollowayArrest) == 1) {
 						Actor_Set_Goal_Number(kActorSteele, kGoalSteeleNR10Wait);
 					}
 					Game_Flag_Set(kFlagDektoraRanAway);
@@ -284,8 +378,12 @@ bool SceneScriptNR11::ClickedOn2DRegion(int region) {
 }
 
 void SceneScriptNR11::SceneFrameAdvanced(int frame) {
+	//Made it so this soundtrack plays when McCoy shoots the place up.
 	if (frame == 62) {
 		Ambient_Sounds_Play_Sound(kSfxMCGUN1,  40, 100, 100, 10);
+		if (_vm->_cutContent) {
+			Music_Play(kMusicMoraji, 71, 0, 0, -1, kMusicLoopPlayOnce, 2);
+		}
 	}
 
 	if (frame == 67) {
@@ -329,10 +427,20 @@ void SceneScriptNR11::SceneFrameAdvanced(int frame) {
 	if (Game_Flag_Query(kFlagNR11SteeleShoot)) {
 		untargetEverything();
 		Player_Loses_Control();
-		if (!Player_Query_Combat_Mode()) {
-			Player_Set_Combat_Mode(true);
+		if (_vm->_cutContent) {
+			if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)
+			&& !Actor_Clue_Query(kActorDektora, kClueMcCoyHelpedDektora)) {
+				if (!Player_Query_Combat_Mode()) {
+					Player_Set_Combat_Mode(true);
+				}
+				Actor_Set_Goal_Number(kActorMcCoy, kGoalMcCoyNR11Shoot);
+			}
+		} else {
+			if (!Player_Query_Combat_Mode()) {
+				Player_Set_Combat_Mode(true);
+			}
+			Actor_Set_Goal_Number(kActorMcCoy, kGoalMcCoyNR11Shoot);
 		}
-		Actor_Set_Goal_Number(kActorMcCoy, kGoalMcCoyNR11Shoot);
 		Scene_Loop_Set_Default(kNR11LoopMainLoopFires);
 		Scene_Loop_Start_Special(kSceneLoopModeOnce, kNR11LoopGunshots, true);
 		Game_Flag_Reset(kFlagNR11SteeleShoot);
@@ -363,8 +471,18 @@ void SceneScriptNR11::ActorChangedGoal(int actorId, int newGoal, int oldGoal, bo
 }
 
 void SceneScriptNR11::PlayerWalkedIn() {
+	if (_vm->_cutContent) {
+		Music_Stop(4u);
+	}
 	if (Actor_Query_Goal_Number(kActorDektora) == kGoalDektoraNR11Hiding) {
-		Player_Set_Combat_Mode(true);
+		if (_vm->_cutContent) {
+			if (Global_Variable_Query(kVariableHollowayArrest) == 1
+			|| !Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+				Player_Set_Combat_Mode(true);
+			}
+		} else {
+			Player_Set_Combat_Mode(true);
+		}
 		if (Game_Flag_Query(kFlagDektoraIsReplicant)) {
 			Actor_Set_Goal_Number(kActorSteele, kGoalSteeleNR11StartWaiting);
 		}
@@ -390,22 +508,84 @@ void SceneScriptNR11::PlayerWalkedIn() {
 				Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
 			} else {
 				Actor_Set_At_XYZ(kActorMcCoy, -15.53f, 0.33f, 73.49f, 954);
-				Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 3);
+				if (!_vm->_cutContent) {
+					Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 3);
+				}
 				Delay(1500);
-				Actor_Says(kActorMcCoy, 3805, 12);
-				Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
-				Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
-				Actor_Says_With_Pause(kActorSteele, 1720, 0.3f, 16);
-				Actor_Says(kActorMcCoy, 3810, 16);
-				Actor_Says_With_Pause(kActorSteele, 1730, 0.2f, 14);
-				Actor_Says(kActorSteele, 1740, 15);
+				if (_vm->_cutContent) {
+					if (!Game_Flag_Query(kFlagEarlyQDead)
+					&& !Game_Flag_Query(kFlagNR04EarlyQStungByScorpions)) {
+						Actor_Says(kActorMcCoy, 3805, 12); //00-3805.AUD	Hope Early's got insurance.
+						Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
+						Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
+						Actor_Says_With_Pause(kActorSteele, 1720, 0.3f, 16); //01-1720.AUD	Putz employs Replicants, you gotta expect the worst.
+					} else {
+						Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
+						Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
+					}
+				} else {
+					Actor_Says(kActorMcCoy, 3805, 12); //00-3805.AUD	Hope Early's got insurance.
+					Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
+					Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
+					Actor_Says_With_Pause(kActorSteele, 1720, 0.3f, 16); //01-1720.AUD	Putz employs Replicants, you gotta expect the worst.
+				}
+				if (_vm->_cutContent) {
+					if (Player_Query_Agenda() != kPlayerAgendaPolite
+					&& !Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)
+					&& !Actor_Clue_Query(kActorDektora, kClueMcCoyHelpedDektora)) {
+						Actor_Says(kActorMcCoy, 1570, 13); //00-1570.AUD	You sure aired that sucker out.
+						Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, -2);
+						Delay(500);
+					} else {
+						Actor_Says(kActorMcCoy, 3810, 16); //00-3810.AUD	You could have taken her out in a more discrete way.
+						Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -1);
+						Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, -1);
+						Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, -1);
+						if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 60) {
+							Actor_Says_With_Pause(kActorSteele, 1730, 0.2f, 14); //01-1730.AUD	What's this "her" crap? It's an "it", remember? A goddamn machine.
+						} else {
+							Delay(1000);
+						}
+					}
+				} else {
+					Actor_Says(kActorMcCoy, 3810, 16); //00-3810.AUD	You could have taken her out in a more discrete way.
+					Actor_Says_With_Pause(kActorSteele, 1730, 0.2f, 14); //01-1730.AUD	What's this "her" crap? It's an "it", remember? A goddamn machine.
+				}
+				Actor_Says(kActorSteele, 1740, 15); //01-1740.AUD	Come on, let's blow while the getting's good.
 				Actor_Set_Goal_Number(kActorDektora, kGoalDektoraGone);
 				Actor_Put_In_Set(kActorDektora, kSetFreeSlotI);
 				Actor_Set_At_Waypoint(kActorDektora, 41, 0);
 				Actor_Set_Goal_Number(kActorSteele, kGoalSteeleNRxxGoToSpinner);
 			}
 		} else {
-			Actor_Set_Goal_Number(kActorMcCoy, kGoalMcCoyArrested);
+			if (_vm->_cutContent) {
+				Delay(2000);
+				Actor_Voice_Over(2100, kActorVoiceOver); //99-2100.AUD	I'd crossed the line.
+				Player_Set_Combat_Mode(false);
+				Delay(1000);
+				Actor_Voice_Over(300, kActorVoiceOver); //99-0300.AUD	I'd screwed up. Plain and simple.
+				Delay(2000);
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+					Actor_Says(kActorMcCoy, 170, 19); //00-0170.AUD	Damn.
+					Delay(2000);
+					Actor_Voice_Over(2120, kActorVoiceOver); //99-2120.AUD	I didn't have a lot of time and my options were pretty lousy.
+					Actor_Voice_Over(2130, kActorVoiceOver); //99-2130.AUD	Stay and face the music or take off and hope I didn't get caught.
+					Game_Flag_Set(kFlagMcCoyRetiredHuman);
+					Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+					Actor_Clue_Acquire(kActorLucy, kClueMcCoyRetiredDektora, true, -1);
+					Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, -2);
+					Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -2);
+					Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, -2);
+				} else {
+					Actor_Says(kActorMcCoy, 2305, 13); //00-2305.AUD	I'm sorry.
+					Delay(2000);
+					Outtake_Play(kOuttakeAway1, true, -1);
+					Actor_Set_Goal_Number(kActorMcCoy, kGoalMcCoyArrested);
+				}
+			} else {
+				Actor_Set_Goal_Number(kActorMcCoy, kGoalMcCoyArrested);
+			}
 		}
 	}
 	// return true;

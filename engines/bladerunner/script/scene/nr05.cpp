@@ -107,8 +107,14 @@ bool SceneScriptNR05::ClickedOn3DObject(const char *objectName, bool a2) {
 
 bool SceneScriptNR05::ClickedOnActor(int actorId) {
 	if (actorId == kActorEarlyQBartender) {
-		if (!Loop_Actor_Walk_To_Actor(kActorMcCoy, kActorEarlyQBartender, 120, true, false)) {
-			talkToBartender();
+		if (_vm->_cutContent) {
+			if (!Loop_Actor_Walk_To_XYZ(kActorMcCoy, -656.61f, 0.41f, -399.82f, 0, true, false, false)) {
+				talkToBartender();
+			}
+		} else {
+			if (!Loop_Actor_Walk_To_Actor(kActorMcCoy, kActorEarlyQBartender, 120, true, false)) {
+				talkToBartender();
+			}
 		}
 		return true;
 	}
@@ -255,22 +261,102 @@ void SceneScriptNR05::talkToBartender() {
 		Actor_Says(kActorMcCoy, 3470, kAnimationModeTalk);
 		Actor_Says(kActorEarlyQBartender, 10, 23);
 		Game_Flag_Set(kFlagNR05BartenderTalk1);
-		Actor_Change_Animation_Mode(kActorMcCoy, 75);
-		Global_Variable_Increment(kVariableMcCoyDrinks, 1);
+		if (_vm->_cutContent) {
+			if (Global_Variable_Query(kVariableChinyen) >= 5
+			|| Query_Difficulty_Level() == kGameDifficultyEasy) {
+				Actor_Change_Animation_Mode(kActorMcCoy, 23);
+				Actor_Change_Animation_Mode(kActorEarlyQBartender, 23);
+				Delay(1500);
+				Actor_Change_Animation_Mode(kActorMcCoy, 75);
+				Global_Variable_Increment(kVariableMcCoyDrinks, 1);
+				if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+					Global_Variable_Decrement(kVariableChinyen, 5);
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 125, 13); //00-0125.AUD	I'm a little strapped for cash right now.
+			}
+		} else {
+			Actor_Change_Animation_Mode(kActorMcCoy, 75);
+			Global_Variable_Increment(kVariableMcCoyDrinks, 1);
+		}
 	} else if (!Game_Flag_Query(kFlagNR05BartenderTalk2)) {
 		Actor_Says(kActorMcCoy, 3475, 17);
 		Actor_Says(kActorEarlyQBartender, 20, 23);
 		Game_Flag_Set(kFlagNR05BartenderTalk2);
-		Actor_Change_Animation_Mode(kActorMcCoy, 75);
-		Global_Variable_Increment(kVariableMcCoyDrinks, 1);
+		if (_vm->_cutContent) {
+			if (Global_Variable_Query(kVariableChinyen) >= 5
+			|| Query_Difficulty_Level() == kGameDifficultyEasy) {
+				Actor_Change_Animation_Mode(kActorMcCoy, 23);
+				Actor_Change_Animation_Mode(kActorEarlyQBartender, 23);
+				Delay(1500);
+				Actor_Change_Animation_Mode(kActorMcCoy, 75);
+				Global_Variable_Increment(kVariableMcCoyDrinks, 1);
+				if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+					Global_Variable_Decrement(kVariableChinyen, 5);
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 125, 13); //00-0125.AUD	I'm a little strapped for cash right now.
+			}
+		} else {
+			Actor_Change_Animation_Mode(kActorMcCoy, 75);
+			Global_Variable_Increment(kVariableMcCoyDrinks, 1);
+		}
 	} else {
-		Actor_Says(kActorMcCoy, 3480, 19);
-		Actor_Says(kActorEarlyQBartender, 30, 12);
-		Actor_Says(kActorMcCoy, 3485, kAnimationModeTalk);
-		Actor_Says(kActorEarlyQBartender, 40, 13);
-		Actor_Change_Animation_Mode(kActorEarlyQBartender, 23);
-		Actor_Change_Animation_Mode(kActorMcCoy, 75);
-		Global_Variable_Increment(kVariableMcCoyDrinks, 1);
+		if (_vm->_cutContent) {
+			if (!Actor_Clue_Query(kActorMcCoy, kClueFlaskOfAbsinthe)) {
+				Actor_Says(kActorMcCoy, 3480, 19);
+				Delay(1000);
+				Actor_Says(kActorMcCoy, 8990, 14); //00-8990.AUD	What have you got there?
+				Delay(1000);
+				Actor_Says(kActorMcCoy, 8880, 13); //00-8880.AUD	A flask of absinthe.
+				Delay(1000);
+				if (Global_Variable_Query(kVariableChinyen) >= 20
+				|| Query_Difficulty_Level() == kGameDifficultyEasy) {
+					Actor_Says(kActorMcCoy, 4940, 18); //00-4940.AUD	Okay, let's have it.
+					Actor_Change_Animation_Mode(kActorEarlyQBartender, 23);
+					Actor_Change_Animation_Mode(kActorMcCoy, 23);
+					Delay(800);
+					Item_Pickup_Spin_Effect_From_Actor(kModelAnimationFlaskOfAbsinthe, kActorMcCoy, 0, 0);
+					Actor_Clue_Acquire(kActorMcCoy, kClueFlaskOfAbsinthe, true, kActorEarlyQBartender);
+					if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+						Global_Variable_Decrement(kVariableChinyen, 20);
+					}
+					Delay(800);
+				} else {
+					Actor_Says(kActorMcCoy, 125, 13); //00-0125.AUD	I'm a little strapped for cash right now.
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 3480, 19);
+				Actor_Says(kActorEarlyQBartender, 30, 12);
+				Actor_Says(kActorMcCoy, 3485, kAnimationModeTalk);
+				Actor_Says(kActorEarlyQBartender, 40, 13);
+				if (Global_Variable_Query(kVariableChinyen) >= 5
+				|| Query_Difficulty_Level() == kGameDifficultyEasy) {
+					if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+						Actor_Says(kActorMcCoy, 3490, kAnimationModeTalk); //00-3490.AUD	Here's what I need.
+						Actor_Says(kActorMcCoy, 3330, kAnimationModeTalk); //00-3330.AUD	Single orange. Straight up.
+					}
+					Actor_Change_Animation_Mode(kActorMcCoy, 23);
+					Actor_Change_Animation_Mode(kActorEarlyQBartender, 23);
+					Delay(1500);
+					Actor_Change_Animation_Mode(kActorMcCoy, 75);
+					Global_Variable_Increment(kVariableMcCoyDrinks, 1);
+					if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+						Global_Variable_Decrement(kVariableChinyen, 5);
+					}
+				} else {
+					Actor_Says(kActorMcCoy, 125, 13); //00-0125.AUD	I'm a little strapped for cash right now.
+				}
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 3480, 19);
+			Actor_Says(kActorEarlyQBartender, 30, 12);
+			Actor_Says(kActorMcCoy, 3485, kAnimationModeTalk);
+			Actor_Says(kActorEarlyQBartender, 40, 13);
+			Actor_Change_Animation_Mode(kActorEarlyQBartender, 23);
+			Actor_Change_Animation_Mode(kActorMcCoy, 75);
+			Global_Variable_Increment(kVariableMcCoyDrinks, 1);
+		}
 	}
 }
 
@@ -283,33 +369,90 @@ void SceneScriptNR05::talkToEarlyQ() {
 	Actor_Face_Actor(kActorEarlyQ, kActorMcCoy, true);
 
 	if (!Game_Flag_Query(kFlagNR05EarlyQTalk)) {
-		Actor_Says(kActorMcCoy, 8513, kAnimationModeTalk);
-		Actor_Says(kActorEarlyQ, 360, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 3495, 11);
-		Actor_Says(kActorEarlyQ, 370, 15);
-		Actor_Says(kActorMcCoy, 3500, 17);
-		Actor_Says(kActorEarlyQ, 380, 13);
-		Game_Flag_Set(kFlagNR05EarlyQTalk);
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagEarlyQIsReplicant)) {
+				Actor_Says(kActorMcCoy, 8513, kAnimationModeTalk); //00-8513.AUD	Early, how's it hanging?
+				Actor_Says(kActorEarlyQ, 360, kAnimationModeTalk);
+				if (Game_Flag_Query(kFlagHanoiTalk)) {
+					Actor_Says(kActorMcCoy, 3495, 11); //00-3495.AUD	Your man gave me a hard time out there.
+					Actor_Says(kActorEarlyQ, 370, 15); //18-0370.AUD	I like Hanoi but I can't deny his sphincter is a little tight.
+				}
+				Actor_Says(kActorMcCoy, 3500, 17); //00-3500.AUD	What's on tap tonight?
+				Actor_Says(kActorEarlyQ, 380, 13);
+				Game_Flag_Set(kFlagNR05EarlyQTalk);
+			} else {
+				Actor_Says(kActorMcCoy, 3520, kAnimationModeTalk); //00-3520.AUD	Hey, Early.
+				Actor_Says(kActorMcCoy, 8605, 14); //00-8605.AUD	You staying out of trouble, buddy?.
+				Actor_Says(kActorEarlyQ, 750, 18); //18-0750.AUD	Look, General. No reason to get your panties in a bind. If I'd known you were gonna get so testy, I would have tossed you the straight dope to begin with.
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+					Actor_Says(kActorMcCoy, 4940, 13); //00-4940.AUD	Okay, let's have it.
+					Actor_Change_Animation_Mode(kActorMcCoy, 23);
+					Actor_Change_Animation_Mode(kActorEarlyQ, 23);
+					Delay(2000);
+					Actor_Change_Animation_Mode(kActorMcCoy, 75);
+					Delay(1000);
+					Ambient_Sounds_Play_Sound(kSfxDRUGOUT, 50, 99, 0, 0);
+					Delay(6000);
+				} else {
+					Actor_Says(kActorMcCoy, 3390, 14); //00-3390.AUD	Not interested.
+					Actor_Says(kActorEarlyQ, 110, 18);
+					Actor_Says(kActorMcCoy, 9045, 14); //00-9045.AUD	Not these days.
+					Delay(1000);
+				}
+				Actor_Says(kActorMcCoy, 8615, 16); //00-8615.AUD	Heard anything on the street?
+				Actor_Says(kActorEarlyQ, 700, kAnimationModeTalk); //18-0700.AUD	I heard some things, yeah. I'm the kind of guy people confide in, you know.
+				if (Player_Query_Agenda() != kPlayerAgendaSurly
+				&& Player_Query_Agenda() != kPlayerAgendaErratic) {
+					Actor_Says(kActorMcCoy, 4880, 13); //00-4880.AUD	Is that right?
+				} else {
+					Actor_Says(kActorMcCoy, 2485, 18); //00-2485.AUD	I've a hard time believing that.
+				}
+				Game_Flag_Set(kFlagNR05EarlyQTalk);
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 8513, kAnimationModeTalk);
+			Actor_Says(kActorEarlyQ, 360, kAnimationModeTalk);
+			Actor_Says(kActorMcCoy, 3495, 11); //00-3495.AUD	Your man gave me a hard time out there.
+			Actor_Says(kActorEarlyQ, 370, 15); //18-0370.AUD	I like Hanoi but I can't deny his sphincter is a little tight.
+			Actor_Says(kActorMcCoy, 3500, 17);
+			Actor_Says(kActorEarlyQ, 380, 13);
+			Game_Flag_Set(kFlagNR05EarlyQTalk);
+		}
 		return;
 	}
 
 	Dialogue_Menu_Clear_List();
 	if (Actor_Query_Friendliness_To_Other(kActorEarlyQ, kActorMcCoy) >= 48) {
 		if (Actor_Clue_Query(kActorMcCoy, kClueDragonflyCollection)
-		 || Actor_Clue_Query(kActorMcCoy, kClueCollectionReceipt)
-		) {
-			DM_Add_To_List_Never_Repeat_Once_Selected(890, -1, 4, 8); // JEWELRY
+		|| Actor_Clue_Query(kActorMcCoy, kClueCollectionReceipt)) {
+			if (!Actor_Clue_Query(kActorMcCoy, kClueEarlyInterviewB1)) {
+				if (_vm->_cutContent) {
+					DM_Add_To_List_Never_Repeat_Once_Selected(890, 6, 7, 8); // JEWELRY
+				} else {
+					DM_Add_To_List_Never_Repeat_Once_Selected(890, -1, 4, 8); // JEWELRY
+				}
+			}
 		}
-		if (Actor_Clue_Query(kActorMcCoy, kClueLucy)) {
+		// Made it you can now ask Early Q about Lucy even if you don't have her photo.
+		if (_vm->_cutContent) {
+			if (Actor_Clue_Query(kActorMcCoy, kClueHysteriaToken)) {
+				if (Actor_Query_Goal_Number(kActorLucy) != kGoalLucyGone
+				&& Global_Variable_Query(kVariableAffectionTowards) != kAffectionTowardsLucy)  {
+					DM_Add_To_List_Never_Repeat_Once_Selected(900, 5, 6, 5); // LUCY
+				}
+			}
+		} else if (Actor_Clue_Query(kActorMcCoy, kClueLucy)
+		&& Actor_Query_Goal_Number(kActorLucy) != kGoalLucyGone) {
 			DM_Add_To_List_Never_Repeat_Once_Selected(900, 5, 6, 5); // LUCY
 		}
 		bool canAskAboutBlondWoman;
 		if (_vm->_cutContent) {
-			// Can ask this if McCoy saw her with Clovis (the prime suspect).
-			canAskAboutBlondWoman = Actor_Clue_Query(kActorMcCoy, kClueIzosFriend);
+			canAskAboutBlondWoman = (Game_Flag_Query(kFlagDektoraIdentified)
+			                         && (Actor_Clue_Query(kActorMcCoy, kClueChinaBar)
+			                          || Actor_Clue_Query(kActorMcCoy, kClueWomanInAnimoidRow)))
+			                     || Actor_Clue_Query(kActorMcCoy, kClueIzosFriend);
 		} else {
-			// A bug? McCoy can't get this clue prior to this event.
-			// This would also mean that Early Q already told McCoy about her identity.
 			canAskAboutBlondWoman = Actor_Clue_Query(kActorMcCoy, kClueDektorasDressingRoom);
 		}
 		if (canAskAboutBlondWoman) {
@@ -318,8 +461,30 @@ void SceneScriptNR05::talkToEarlyQ() {
 	}
 
 	if (!Dialogue_Menu_Query_List_Size()) {
-		Actor_Says(kActorMcCoy, 3520, kAnimationModeTalk);
-		Actor_Says(kActorEarlyQ, 730, kAnimationModeTalk);
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagEarlyQIsReplicant)) {
+				Actor_Says(kActorMcCoy, 3520, kAnimationModeTalk); //00-3520.AUD	Hey, Early.
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 3520, kAnimationModeTalk); //00-3520.AUD	Hey, Early.
+		}
+		// Added in some banter dialogue.
+		if (_vm->_cutContent) {
+			Actor_Says(kActorMcCoy, 8514, kAnimationModeTalk); //00-8514.AUD	Got anything new to tell me?
+			Actor_Says(kActorEarlyQ, 710, kAnimationModeTalk); //18-0710.AUD	The only thing I've heard lately is that ol' moan of pleasure from an ultra-vixen, if you know what I mean.
+			if (Player_Query_Agenda() != kPlayerAgendaPolite
+			|| !Game_Flag_Query(kFlagEarlyQIsReplicant)) {
+				Actor_Says(kActorMcCoy, 3910, kAnimationModeTalk); //00-3910.AUD	You're lying.
+				Actor_Says(kActorEarlyQ, 740, kAnimationModeTalk); //18-0740.AUD	Hey, would this face lie to you?
+				Delay(500);
+				if (!Game_Flag_Query(kFlagEarlyQIsReplicant)) {
+					Actor_Says(kActorMcCoy, 1025, 13); //00-1025.AUD	Absolutely.
+					Delay(2000);
+				}
+			}
+			Actor_Says(kActorMcCoy, 5150, kAnimationModeTalk); //00-5150.AUD	One more thing.
+		}
+		Actor_Says(kActorEarlyQ, 730, kAnimationModeTalk); //18-0730.AUD	I'm working right now, General. Ask me later.
 		Actor_Face_Heading(kActorEarlyQ, 849, false);
 		return;
 	}
@@ -334,63 +499,200 @@ void SceneScriptNR05::talkToEarlyQ() {
 	case 890: // JEWELRY
 		Game_Flag_Set(kFlagMcCoyAskedEarlyQAboutJewelry);
 		Actor_Says(kActorMcCoy, 3505, kAnimationModeTalk);
-		Actor_Modify_Friendliness_To_Other(kActorEarlyQ, kActorMcCoy, -1);
-		Actor_Says(kActorEarlyQ, 420, 12);
-		Actor_Says(kActorEarlyQ, 430, 13);
-		Actor_Says(kActorMcCoy, 3530, 15);
-		Actor_Says(kActorEarlyQ, 440, 15);
-		Actor_Says(kActorMcCoy, 3535, 13);
-		Actor_Says(kActorEarlyQ, 460, 16);
-		Actor_Says(kActorMcCoy, 3540, 15);
-		Actor_Says(kActorEarlyQ, 490, 16);
-		Actor_Says(kActorEarlyQ, 500, 13);
-		Actor_Says(kActorMcCoy, 3545, 15);
-		Actor_Says(kActorEarlyQ, 520, 12);
-		Actor_Face_Heading(kActorEarlyQ, 849, false);
+		// Made it so Early Q will be resistant to answering McCoys question about the jewelry if he is a replicant. In fact Early Q won't answer the question at all if he is a rep.
+		// However if Early Q is human he will answer McCoys question about the jewelry, he won't even resist.
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagEarlyQIsReplicant)) {
+				Actor_Says(kActorEarlyQ, 420, 12); //18-0420.AUD	Who's asking?
+				Actor_Says(kActorEarlyQ, 430, 13); //18-0430.AUD	You ain't with Robbery-Homicide.
+				Actor_Says(kActorMcCoy, 3530, 15); //00-3530.AUD	No, sir.
+				Actor_Says(kActorEarlyQ, 730, kAnimationModeTalk); //18-0730.AUD	I'm working right now, General. Ask me later.
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| (Player_Query_Agenda() == kPlayerAgendaErratic)) {
+					Actor_Says(kActorMcCoy, 8519, 14);//00-8519.AUD	What do you say we dish each other the straight goods.
+					Delay(2000);
+					Actor_Says(kActorMcCoy, 8445, 14); //00-8445.AUD	Cough it up!
+					Delay(1000);
+					Actor_Says(kActorEarlyQ, 440, 15); //18-0440.AUD	Eh, those pieces ain't hot. I got the papers to prove it. I picked them up at a legitimate auction. Cost me nearly a pound of flesh too.
+					Actor_Says(kActorMcCoy, 3535, 13);
+					Actor_Says(kActorEarlyQ, 460, 16); //18-0460.AUD	You kiddin'? I ain't that stupid. No, no, no, no. I was letting one of my dancers use the stuff in her act. Kind of a tribute to the ancient swamp lands, you know what I mean?
+					Actor_Says(kActorMcCoy, 3540, 15);
+					Actor_Says(kActorEarlyQ, 490, 16); //18-0490.AUD	Hecuba. She's going on in a few.
+					Actor_Says(kActorEarlyQ, 500, 13); //18-0500.AUD	She's one of my biggest earners too. She ain't in any trouble now, is she?
+					if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)
+					|| Player_Query_Agenda() != kPlayerAgendaPolite) {
+						Actor_Says(kActorMcCoy, 3545, 15);
+					} else {
+						Actor_Says(kActorMcCoy, 7815, 15); //00-7815.AUD	No.
+					}
+					Actor_Says(kActorEarlyQ, 520, 12); //18-0520.AUD	(sighs) Good, good. Wouldn't wanna slaughter the goose that lays them golden eggs.
+					Actor_Clue_Acquire(kActorMcCoy, kClueEarlyInterviewA, true, kActorEarlyQ);
+				}
+			} else {
+				Actor_Says(kActorEarlyQ, 440, 15); //18-0440.AUD	Eh, those pieces ain't hot. I got the papers to prove it. I picked them up at a legitimate auction. Cost me nearly a pound of flesh too.
+				Actor_Says(kActorMcCoy, 3535, 13);
+				Actor_Says(kActorEarlyQ, 460, 16); //18-0460.AUD	You kiddin'? I ain't that stupid. No, no, no, no. I was letting one of my dancers use the stuff in her act. Kind of a tribute to the ancient swamp lands, you know what I mean?
+				Actor_Says(kActorMcCoy, 3540, 15);
+				Actor_Says(kActorEarlyQ, 490, 16); //18-0490.AUD	Hecuba. She's going on in a few.
+				Actor_Says(kActorEarlyQ, 500, 13); //18-0500.AUD	She's one of my biggest earners too. She ain't in any trouble now, is she?
+				if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)
+				|| Player_Query_Agenda() != kPlayerAgendaPolite) {
+					Actor_Says(kActorMcCoy, 3545, 15);
+				} else {
+					Actor_Says(kActorMcCoy, 7815, 15); //00-7815.AUD	No.
+				}
+				Actor_Says(kActorEarlyQ, 520, 12); //18-0520.AUD	(sighs) Good, good. Wouldn't wanna slaughter the goose that lays them golden eggs.
+				Actor_Clue_Acquire(kActorMcCoy, kClueEarlyInterviewA, true, kActorEarlyQ);
+			}
+			Game_Flag_Set(kFlagEarlyQTalkJewelry);
+			Actor_Face_Heading(kActorEarlyQ, 849, false);
+		} else {
+			Actor_Modify_Friendliness_To_Other(kActorEarlyQ, kActorMcCoy, -1);
+			Actor_Says(kActorEarlyQ, 420, 12); //18-0420.AUD	Who's asking?
+			Actor_Says(kActorEarlyQ, 430, 13); //18-0430.AUD	You ain't with Robbery-Homicide.
+			Actor_Says(kActorMcCoy, 3530, 15); //00-3530.AUD	No, sir.
+			Actor_Says(kActorEarlyQ, 440, 15); //18-0440.AUD	Eh, those pieces ain't hot. I got the papers to prove it. I picked them up at a legitimate auction. Cost me nearly a pound of flesh too.
+			Actor_Says(kActorMcCoy, 3535, 13);
+			Actor_Says(kActorEarlyQ, 460, 16); //18-0460.AUD	You kiddin'? I ain't that stupid. No, no, no, no. I was letting one of my dancers use the stuff in her act. Kind of a tribute to the ancient swamp lands, you know what I mean?
+			Actor_Says(kActorMcCoy, 3540, 15);
+			Actor_Says(kActorEarlyQ, 490, 16); //18-0490.AUD	Hecuba. She's going on in a few.
+			Actor_Says(kActorEarlyQ, 500, 13); //18-0500.AUD	She's one of my biggest earners too. She ain't in any trouble now, is she?
+			Actor_Says(kActorMcCoy, 3545, 15);
+			Actor_Says(kActorEarlyQ, 520, 12); //18-0520.AUD	(sighs) Good, good. Wouldn't wanna slaughter the goose that lays them golden eggs.
+			// Added in this flag so when McCoy shows Early Q the photo of Dektora after talking to Early about the jewelry Early mentions Dektora being the one that he gave the jewelry to.
+			// Early slipped up by saying Hecuba was the one he gave the jewelry after looking at the photo of Dektora whereas if you did not ask him about the jewelry he does not
+			// mention that therefore McCoy has no reason not press him into telling the truth and Early outright denies knowing the woman in the photo.
+			//Added in a clue.
+			Actor_Face_Heading(kActorEarlyQ, 849, false);
+		}
 		break;
 
 	case 900: // LUCY
-		Actor_Says(kActorMcCoy, 3510, 15);
-		Actor_Modify_Friendliness_To_Other(kActorEarlyQ, kActorMcCoy, -1);
-		Actor_Says_With_Pause(kActorEarlyQ, 530, 1.2f, kAnimationModeTalk);
-		Actor_Says(kActorEarlyQ, 540, 15);
-		Actor_Says(kActorMcCoy, 3550, 13);
-		Actor_Says(kActorEarlyQ, 560, 14);
-		Actor_Says(kActorEarlyQ, 570, 13);
-		Actor_Says(kActorMcCoy, 3555, 12);
+		if (_vm->_cutContent) {
+			Actor_Says(kActorMcCoy, 3510, 23); //00-3510.AUD	This girl one of yours?
+		} else {
+			Actor_Says(kActorMcCoy, 3510, 15); //00-3510.AUD	This girl one of yours?
+		}
+		if (!_vm->_cutContent) {
+			Actor_Modify_Friendliness_To_Other(kActorEarlyQ, kActorMcCoy, -1);
+		}
+		Actor_Says_With_Pause(kActorEarlyQ, 530, 1.2f, kAnimationModeTalk); //18-0530.AUD	This ain't no daycare center, General.
+		// Made it so if Early Q is a rep he doesn't make those creepy comments about Lucy. If Early Q is a rep he actually cares about the reps and would never hurt Lucy
+		// who is someone that the reps really care about.
+		if (_vm->_cutContent) {
+			if (!Game_Flag_Query(kFlagEarlyQIsReplicant)) {
+				Actor_Says(kActorEarlyQ, 540, 15); //18-0540.AUD	Of course, she ain't half bad looking. My pappy always used to say 'if there's grass on the field, it's time to play ball'.
+				Actor_Says(kActorMcCoy, 8665, 13); //00-8665.AUD	Disgusting.
+				Delay(2000);
+			}
+		} else {
+			Actor_Says(kActorEarlyQ, 540, 15); //18-0540.AUD	Of course, she ain't half bad looking. My pappy always used to say 'if there's grass on the field, it's time to play ball'.
+		}
+		Actor_Says(kActorMcCoy, 3550, 13); //00-3550.AUD	So, she hasn't been around here?
+		Actor_Says(kActorEarlyQ, 560, 14); //18-0560.AUD	Nah, she ain't one of mine.
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagEarlyQIsReplicant)) {
+				Actor_Says(kActorEarlyQ, 570, 13); //18-0570.AUD	Talk to Taffy. He gets most of the peddy business around here.
+				Actor_Says(kActorMcCoy, 3555, 12); //00-3555.AUD	It's men like you that made this country great, Early.
+				Game_Flag_Set(kFlagEarlyQTalkLucy);
+			} else {
+				Actor_Says(kActorMcCoy, 2485, 19); //00-2485.AUD	I've a hard time believing that.
+				Delay(2000);
+				Game_Flag_Set(kFlagEarlyQTalkLucy);
+			}
+		} else {
+			Actor_Says(kActorEarlyQ, 570, 13); //18-0570.AUD	Talk to Taffy. He gets most of the peddy business around here.
+			Actor_Says(kActorMcCoy, 3555, 12); //00-3555.AUD	It's men like you that made this country great, Early.
+		}
 		Actor_Face_Heading(kActorEarlyQ, 849, false);
 		break;
 
 	case 910: // BLOND WOMAN
-		Actor_Says(kActorMcCoy, 3515, 14);
-		Actor_Modify_Friendliness_To_Other(kActorEarlyQ, kActorMcCoy, -1);
-		bool earlyQRevealsHerName;
 		if (_vm->_cutContent) {
-			// This happens if McCoy has already asked about jewelry. This seems to be the only
-			// contextual requirement for the extended dialog. The original dialog priorities
-			// are already set so this happens when talking in the "Surly" mode.
-			earlyQRevealsHerName = Game_Flag_Query(kFlagMcCoyAskedEarlyQAboutJewelry);
+			Actor_Says(kActorMcCoy, 3515, 23); //00-3515.AUD	You ever seen this woman before?
 		} else {
-			// A bug? This clue can't be obtained in the original version. Also, it has no relation 
-			// to Dektora's identity. Instead, it implies Grigorians connection to Crazy-legs Larry 
-			// and the replicants who stole the car.
-			earlyQRevealsHerName = Actor_Clue_Query(kActorMcCoy, kClueGrigoriansNote);
+			Actor_Says(kActorMcCoy, 3515, 14); //00-3515.AUD	You ever seen this woman before?
 		}
-		if (earlyQRevealsHerName) {
-			// Early Q mentions the jewelry and, after a push back, reveals her real name.
-			Actor_Says(kActorEarlyQ, 580, 12);
-			Actor_Says(kActorMcCoy, 3560, 13);
-			Actor_Says(kActorEarlyQ, 590, 16);
-			Actor_Says(kActorMcCoy, 3565, 16);
-			Actor_Says(kActorEarlyQ, 600, 13);
-			Actor_Says(kActorMcCoy, 3570, 14);
-			Actor_Says(kActorEarlyQ, 620, 15);
-			Actor_Says(kActorMcCoy, 3575, 13);
+		if (!_vm->_cutContent) {
+			Actor_Modify_Friendliness_To_Other(kActorEarlyQ, kActorMcCoy, -1);
+		}
+		// Made it so Early Q will only says that he recognises Dektora if he is a human. If he is a rep he will be protecting the reps so he will deny recognising Dektora.
+		if (_vm->_cutContent ? !Game_Flag_Query(kFlagEarlyQIsReplicant) : Actor_Clue_Query(kActorMcCoy, kClueGrigoriansNote)) {
+			// A BUG?
+			// TODO why is Grigorian's Note needed here, for EarlyQ to reveal who Hecuba is?
+			// TODO could CrazysInvolvement also do here?
+			//      maybe another clue should be required in its place or some additional ones?
+			// Early Q acknowledges he knows Dektora, and also reveals Hecuba is her stage name
+			// (Early Q also mentions Hecuba in the JEWELRY question but does not connect her with Dektora)
+			// This dialogue thread assumes:
+			// - Early Q has told McCoy about JEWELRY (weak, not necessarily)
+			// --- If McCoy has not discussed the JEWELRY topic with EarlyQ yet,
+			// --- then he should NOT be able to do this AFTER this conversation IF McCoy has the clue condition
+			// --- for this specific bit of dialogue which reveals Hecuba's identity.
+			// --- Otherwiase it would create inconsistency to what is known about Hecuba
+			// - Dektora/Hecuba has *not* performed her act yet
+			if (_vm->_cutContent) {
+				if (Actor_Clue_Query(kActorMcCoy, kClueEarlyInterviewA)) {
+					Actor_Says(kActorEarlyQ, 580, 12); //18-0580.AUD	Hey. That kinda looks like Hecuba. The one I lent the jewelry to?
+					Actor_Says(kActorMcCoy, 3560, 13);
+					Actor_Says(kActorEarlyQ, 590, 16); //18-0590.AUD	That's it.
+				} else {
+					Actor_Says(kActorEarlyQ, 560, 14); //18-0560.AUD	Nah, she ain't one of mine.
+				}
+			} else {
+				Actor_Says(kActorEarlyQ, 580, 12); //18-0580.AUD	Hey. That kinda looks like Hecuba. The one I lent the jewelry to?
+				Actor_Says(kActorMcCoy, 3560, 13);
+				Actor_Says(kActorEarlyQ, 590, 16); //18-0590.AUD	That's it.
+			}
+			if (_vm->_cutContent) {
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| (Player_Query_Agenda() == kPlayerAgendaErratic)) {
+					if (Actor_Clue_Query(kActorMcCoy, kClueEarlyInterviewA)) {
+						Actor_Says(kActorMcCoy, 3565, 16); //00-3565.AUD	There hasn't been an exotic dancer who used her real name since Jesus was a pup.
+					} else {
+						Actor_Says(kActorMcCoy, 6995, 16); //00-6995.AUD	That's not what I heard. You wanna set the record straight?
+						Delay(2000);
+						Actor_Says(kActorMcCoy, 6985, 16); //00-6985.AUD	Got the straight scoop for me or what?
+						Delay(1000);
+					}
+					Actor_Says(kActorEarlyQ, 600, 13);
+					Actor_Says(kActorMcCoy, 3570, 14); //00-3570.AUD	I'm gonna want to talk to her. When is she up?
+					Actor_Says(kActorEarlyQ, 620, 15); //18-0620.AUD	Next, General. Have a couple of drinks, relax a little. But wait until her act is over. I don't want to deprive a lady of her livelihood.
+					Actor_Says(kActorMcCoy, 3575, 13); //00-3575.AUD	Oh, god forbid.
+					// Added in the this Early interview clue where he mentions Hecuba is Dektora.
+					Actor_Clue_Acquire(kActorMcCoy, kClueEarlyInterviewB1, true, kActorEarlyQ);
+				} else {
+					Actor_Says(kActorMcCoy, 4880, 16); //00-4880.AUD	Is that right?
+					Actor_Says(kActorEarlyQ, 740, 15); // 18-0740.AUD	Hey, would this face lie to you?
+					Actor_Says(kActorMcCoy, 5705, 18); //00-5705.AUD	Uh-huh.
+					Delay(2000);
+					Actor_Says(kActorMcCoy, 745, 14); //00-0745.AUD	I'm watching you, pal.
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 3565, 16); //00-3565.AUD	There hasn't been an exotic dancer who used her real name since Jesus was a pup.
+				Actor_Says(kActorEarlyQ, 600, 13);
+				Actor_Says(kActorMcCoy, 3570, 14);
+				Actor_Says(kActorEarlyQ, 620, 15);
+				Actor_Says(kActorMcCoy, 3575, 13);
+			}
 		} else {
-			// Early Q pretends to be not sure who she is.
-			Actor_Says(kActorEarlyQ, 640, 13);
-			Actor_Says(kActorMcCoy, 3580, 15);
-			Actor_Says(kActorEarlyQ, 660, 12);
+			// Early Q denies recongnizing Dektora
+			Actor_Says(kActorEarlyQ, 640, 13); //18-0640.AUD	Gee, I don't know. She looks kind of familiar but I got so many broads working here, they all get kinda jumbled in my brain.
+			if (_vm->_cutContent) {
+				if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+					Actor_Says(kActorMcCoy, 3580, 15);  //00-3580.AUD	Sure they do.
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 3580, 15);  //00-3580.AUD	Sure they do.
+			}
+			Actor_Says(kActorEarlyQ, 660, 12); //18-0660.AUD	Relax, have a drink, loosen up. You see her, you let me know.
+			if (_vm->_cutContent
+			 && (Player_Query_Agenda() == kPlayerAgendaSurly
+			  || Player_Query_Agenda() == kPlayerAgendaErratic)
+			) {
+				Actor_Says(kActorMcCoy, 8519, 14);//00-8519.AUD	What do you say we dish each other the straight goods.
+				Actor_Says(kActorEarlyQ, 730, kAnimationModeTalk); //18-0730.AUD	I'm working right now, General. Ask me later.
+			}
 		}
 		Actor_Face_Heading(kActorEarlyQ, 849, false);
 		break;

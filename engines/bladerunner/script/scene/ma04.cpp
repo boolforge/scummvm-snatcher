@@ -191,7 +191,32 @@ bool SceneScriptMA04::ClickedOn2DRegion(int region) {
 				}
 #endif // BLADERUNNER_ORIGINAL_BUGS
 				Delay(500);
-				if (Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+				// Altered the conditions for which McCoy receives the phone call from Crystal or Clovis.
+				// In oeder to get Crystal on your side it will not be dependent on whether or not you help the reps since you need to be able to
+				// help them and still get her to trust you so you can get the Crystal betrayal ending. In order to get Crystal on your side (including the true blade runner ending with Crystal) you have to
+				// 1. Not retire a human.
+				// 2. Do not warn Lucy, Dektora and Izo (restored) about Crystal by selecting the Crystal option.
+				// 3. In act 4 when meeting Crystal outside McCoys apartment in act 4 (restored). Have 60 friendliness with Crystal by retiring 2 reps and being
+				// nice to her by accepting her offer to exchange information. You can also get her to trust you by submitting the Guzza evidence to the police.
+				if (_vm->_cutContent) {
+					if (Global_Variable_Query(kVariableAffectionTowards) != kAffectionTowardsDektora
+					&& Global_Variable_Query(kVariableAffectionTowards) != kAffectionTowardsLucy) {
+						if (Game_Flag_Query(kFlagMcCoyIsInnocent)) {
+							if (!Game_Flag_Query(kFlagMcCoyRetiredHuman)) {
+								phoneCallWithSteele();
+							} else {
+								phoneCallWithClovis();
+							}
+						} else {
+							phoneCallWithClovis();
+						}
+					} else if (Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsDektora) {
+						phoneCallWithDektora();
+					} else if (Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsLucy) {
+						phoneCallWithLucy();
+					}
+					Music_Play(kMusicBRBlues, 52, 0, 3, -1, kMusicLoopPlayOnce, 0);
+				} else if (Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
 					if (Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsDektora) {
 						phoneCallWithDektora();
 					} else if (Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsLucy) {
@@ -202,42 +227,68 @@ bool SceneScriptMA04::ClickedOn2DRegion(int region) {
 				} else {
 					phoneCallWithSteele();
 				}
-				if (_vm->_cutContent) {
-					Music_Play(kMusicBRBlues, 52, 0, 3, -1, kMusicLoopPlayOnceRandomStart, 0);
-				} else {
-					Music_Play(kMusicBRBlues, 52, 0, 3, -1, kMusicLoopPlayOnce, 0);
-				}
+				Music_Play(kMusicBRBlues, 52, 0, 3, -1, kMusicLoopPlayOnce, 0);
 				return false;
 			}
 			if (Actor_Clue_Query(kActorClovis, kClueMcCoyRetiredZuben) && !Game_Flag_Query(kFlagMA04PhoneMessageFromClovis)) {
-				Sound_Play(kSfxSPNBEEP9, 100, 0, 0, 50);
-				// No point in checking if there's more messages waiting here,
-				// since this is always the first and remaining one (in this case when Clovis learns about Zuben being Retired)
-				Overlay_Remove("MA04OVER");
-				Delay(500);
+				if (_vm->_cutContent) {
+					Actor_Change_Animation_Mode(kActorMcCoy, 23);
+					Delay(800);
+					Sound_Play(kSfxSPNBEEP9, 100, 0, 0, 50);
+					Overlay_Remove("MA04OVER");
+					Delay(800);
+				} else {
+					Sound_Play(kSfxSPNBEEP9, 100, 0, 0, 50);
+					Overlay_Remove("MA04OVER");
+					Delay(500);
+				}
 				Actor_Says(kActorClovis, 310, 3);
 				Actor_Says(kActorClovis, 320, 3);
-				if (!Game_Flag_Query(kFlagDirectorsCut) && Global_Variable_Query(kVariableChapter) < 3) {
-					Actor_Voice_Over(1300, kActorVoiceOver);
-					Actor_Voice_Over(1310, kActorVoiceOver);
-					Actor_Voice_Over(1320, kActorVoiceOver);
+				if (_vm->_cutContent && Global_Variable_Query(kVariableChapter) < 3) {
+					Actor_Voice_Over(1300, kActorVoiceOver); //99-1300.AUD	Crank calls were a dime a dozen in this city and I'd had my share.
+					Actor_Voice_Over(1310, kActorVoiceOver); //99-1310.AUD	Still, this guy sounded more like an English teacher than the average scumbag.
+					Actor_Voice_Over(1320, kActorVoiceOver); //99-1320.AUD	If I'd been more awake, the message might have spooked me.
+				} else if (!Game_Flag_Query(kFlagDirectorsCut) && Global_Variable_Query(kVariableChapter) < 3) {
+					Actor_Voice_Over(1300, kActorVoiceOver); //99-1300.AUD	Crank calls were a dime a dozen in this city and I'd had my share.
+					Actor_Voice_Over(1310, kActorVoiceOver); //99-1310.AUD	Still, this guy sounded more like an English teacher than the average scumbag.
+					Actor_Voice_Over(1320, kActorVoiceOver); //99-1320.AUD	If I'd been more awake, the message might have spooked me.
 				}
 				Actor_Says(kActorMcCoy, 2445, 13);
 				Sound_Play(kSfxSPNBEEP9, 100, 0, 0, 50);
 				Game_Flag_Set(kFlagMA04PhoneMessageFromClovis);
 				return true;
-			} else if (Actor_Clue_Query(kActorLucy, kClueMcCoyLetZubenEscape) && !Game_Flag_Query(kFlagMA04PhoneMessageFromLucy)) {
-				Sound_Play(kSfxSPNBEEP9, 100, 0, 0, 50);
-				// No point in checking if there's more messages waiting here,
-				// since this is always the first and remaining one (in this case when Lucy learns about Zuben having Escaped)
-				Overlay_Remove("MA04OVER");
-				Delay(500);
+			}
+			if (Actor_Clue_Query(kActorLucy, kClueMcCoyLetZubenEscape) && !Game_Flag_Query(kFlagMA04PhoneMessageFromLucy)) {
+				if (_vm->_cutContent) {
+					Actor_Change_Animation_Mode(kActorMcCoy, 23);
+					Delay(800);
+					Sound_Play(kSfxSPNBEEP9, 100, 0, 0, 50);
+					Overlay_Remove("MA04OVER");
+					Delay(800);
+				} else {
+					Sound_Play(kSfxSPNBEEP9, 100, 0, 0, 50);
+					Overlay_Remove("MA04OVER");
+					Delay(500);
+				}
 				Actor_Says(kActorLucy, 500, 3);
-				Actor_Says(kActorLucy, 510, 3);
-				if (!Game_Flag_Query(kFlagDirectorsCut) && Global_Variable_Query(kVariableChapter) < 3) {
-					Actor_Voice_Over(1330, kActorVoiceOver);
-					Actor_Voice_Over(1340, kActorVoiceOver);
-					Actor_Voice_Over(1350, kActorVoiceOver);
+				Actor_Says(kActorLucy, 510, 3); //-	06-0510.AUD	I heard about what you did for my friend and I just wanted to say thanks.
+				//Added in an extra line
+				if (_vm->_cutContent) {
+					Actor_Says(kActorLucy, 520, 3); //-	06-0520.AUD	Sorry I missed you. Goodbye.
+					if (Global_Variable_Query(kVariableChapter) < 3) {
+						Actor_Voice_Over(1330, kActorVoiceOver); //99-1330.AUD	The message could have come from any of a dozen people.
+						if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+							Actor_Voice_Over(1340, kActorVoiceOver); //99-1340.AUD	I'd done my share of favors when I was in uniform.
+						}
+						Actor_Voice_Over(1350, kActorVoiceOver); //99-1350.AUD	Something about the voice was familiar but I was too tired to place it for sure.
+					} else {
+						Delay(1000);
+						Actor_Says(kActorMcCoy, 1600, 11); //00-1600.AUD	Lucy?
+					}
+				} else if (!Game_Flag_Query(kFlagDirectorsCut) && Global_Variable_Query(kVariableChapter) < 3) {
+					Actor_Voice_Over(1330, kActorVoiceOver); //99-1330.AUD	The message could have come from any of a dozen people.
+					Actor_Voice_Over(1340, kActorVoiceOver); //99-1340.AUD	I'd done my share of favors when I was in uniform.
+					Actor_Voice_Over(1350, kActorVoiceOver); //99-1350.AUD	Something about the voice was familiar but I was too tired to place it for sure.
 				}
 				Actor_Says(kActorMcCoy, 2445, 13);
 				Sound_Play(kSfxSPNBEEP9, 100, 0, 0, 50);
@@ -245,7 +296,9 @@ bool SceneScriptMA04::ClickedOn2DRegion(int region) {
 				return true;
 			}
 			Actor_Says(kActorMcCoy, 2670, 13);
-			if (!Game_Flag_Query(kFlagDirectorsCut)) {
+			if (_vm->_cutContent) {
+				Actor_Says(kActorMcCoy, 2675, 17);
+			} else if (!Game_Flag_Query(kFlagDirectorsCut)) {
 				Actor_Says(kActorMcCoy, 2675, 17);
 			}
 		}
@@ -280,6 +333,25 @@ void SceneScriptMA04::ActorChangedGoal(int actorId, int newGoal, int oldGoal, bo
 }
 
 void SceneScriptMA04::PlayerWalkedIn() {
+	// Made it so when McCoy is drugged and appears in his apartment these unused lines play. McCoy then appears back in nightclub row since the player
+	// can not use the spinner since it is in nightclub row. McCoy had to walk all the way back to nightclub row.
+	if (_vm->_cutContent) {
+		if (Game_Flag_Query(kFlagNR01McCoyIsDrugged)) {
+			Actor_Set_Goal_Number(kActorMcCoy, kGoalMcCoyNR01LayDrugged);
+			Delay(2000);
+			Actor_Says(kActorVoiceOver, 3560, kAnimationModeTalk); //99-3560.AUD	Ugh. This was all too familiar territory. Jackhammers were drilling through my brain and my stomach felt like it had been bathed in battery acid.
+			Actor_Says(kActorVoiceOver, 3580, kAnimationModeTalk); //99-3580.AUD	I couldn't remember how I got home, but it was damn sure a miracle I'd made it at all.
+			Actor_Says(kActorVoiceOver, 3590, kAnimationModeTalk); //99-3590.AUD	I don't know if somebody had slipped me a mickey or what...
+			Actor_Says(kActorVoiceOver, 3600, kAnimationModeTalk); //99-3600.AUD	but whatever it was I was sure as hell paying the price.
+			Actor_Says(kActorVoiceOver, 3610, kAnimationModeTalk); //99-3610.AUD	Something inside told me that if I made a hash out of things any more...
+			Actor_Says(kActorVoiceOver, 3620, kAnimationModeTalk); //99-3620.AUD	the next price I paid would probably be my life.
+			Delay(2000);
+			Game_Flag_Reset(kFlagNR01McCoyIsDrugged);
+			Set_Enter(kSetNR01, kSceneNR01);
+			Scene_Exits_Enable();
+			Player_Gains_Control();
+		}
+	}
 	if (Game_Flag_Query(kFlagMA04McCoySleeping)) {
 		Player_Gains_Control();
 	}
@@ -289,7 +361,13 @@ void SceneScriptMA04::PlayerWalkedIn() {
 	if (Game_Flag_Query(kFlagMA04McCoySleeping)) {
 		Loop_Actor_Walk_To_XYZ(kActorMcCoy, -7139.0f, 954.0f, 1746.0f, 0, true, false, false);
 	} else if (Game_Flag_Query(kFlagMA02ToMA04)) {
-		Loop_Actor_Walk_To_XYZ(kActorMcCoy, -7143.0f, 954.0f, 1868.0f, 0, true, false, false);
+		if (_vm->_cutContent) {
+			Player_Loses_Control();
+			Loop_Actor_Walk_To_XYZ(kActorMcCoy, -7200.37f, 954.09f, 1862.70f, 0, true, false, false);
+			Player_Gains_Control();
+		} else {
+			Loop_Actor_Walk_To_XYZ(kActorMcCoy, -7143.0f, 954.0f, 1868.0f, 0, true, false, false);
+		}
 	}
 	Game_Flag_Reset(kFlagMA02ToMA04);
 	Game_Flag_Reset(kFlagMA05toMA04);
@@ -302,10 +380,31 @@ void SceneScriptMA04::PlayerWalkedIn() {
 			Actor_Says(kActorMcCoy, 2680, kAnimationModeIdle);
 			Sound_Play(kSfxSPNBEEP9, 100, 0, 0, 50);
 			Delay(500);
-			Actor_Says(kActorGuzza, 0, 3);
-			Actor_Says(kActorMcCoy, 2685, 13);
-			Actor_Says(kActorGuzza, 10, 3);
-			Actor_Says(kActorMcCoy, 2690, 17);
+			if (_vm->_cutContent) {
+				if (Actor_Query_Friendliness_To_Other(kActorGuzza, kActorMcCoy) < 51) {
+					Actor_Says(kActorGuzza, 1390, 3); //04-1390.AUD	McCoy! Where the hell have you been? We've been looking all over for you.
+					if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+						Actor_Says(kActorMcCoy, 2545, 13); //00-2545.AUD	Sorry, but I-- I was just... sleeping. What's going on?
+					} else {
+						Actor_Says(kActorMcCoy, 2690, 17);
+					}
+				} else {
+					Actor_Says(kActorGuzza, 0, 3);
+					if (Player_Query_Agenda() != kPlayerAgendaSurly
+					&& Player_Query_Agenda() != kPlayerAgendaErratic) {
+						Actor_Says(kActorMcCoy, 2685, 13);
+					} else {
+						Actor_Says(kActorMcCoy, 665, 16); //00-0665.AUD	Real funny, pal.
+					}
+					Actor_Says(kActorGuzza, 10, 3);
+					Actor_Says(kActorMcCoy, 2690, 17);
+				}
+			} else {
+				Actor_Says(kActorGuzza, 0, 3);
+				Actor_Says(kActorMcCoy, 2685, 13);
+				Actor_Says(kActorGuzza, 10, 3);
+				Actor_Says(kActorMcCoy, 2690, 17);
+			}
 			Actor_Says(kActorGuzza, 30, 3);
 			Actor_Says(kActorMcCoy, 2695, 12);
 			Actor_Says(kActorGuzza, 40, 3);
@@ -330,8 +429,26 @@ void SceneScriptMA04::PlayerWalkedIn() {
 		return;
 	}
 	if ((Game_Flag_Query(kFlagZubenRetired) || Game_Flag_Query(kFlagZubenSpared)) && !Game_Flag_Query(kFlagChapter1Ending)) {
-		Music_Play(kMusicBRBlues, 52, 0, 2, -1, kMusicLoopPlayOnce, 0);
-		Player_Loses_Control();
+		if (_vm->_cutContent) {
+			Sound_Play(kSfxSPNBEEP4, 100, 0, 0, 50);
+			Overlay_Play("MA04OVR2", 0, true, false, 0);
+			Actor_Face_Object(kActorMcCoy, "BED-TV-1", true);
+			ADQ_Add(kActorNewscaster, 40, kAnimationModeTalk);
+			ADQ_Add(kActorNewscaster, 50, kAnimationModeTalk);
+			ADQ_Add(kActorNewscaster, 60, kAnimationModeTalk);
+			ADQ_Add(kActorNewscaster, 70, kAnimationModeTalk);
+			ADQ_Add(kActorNewscaster, 80, kAnimationModeTalk);
+			Delay(20000);
+			Overlay_Remove("MA04OVR2");
+			ADQ_Add(kActorMcCoy, 8625, 14); //00-8625.AUD	This city is a cesspool.
+			Music_Play(kMusicBRBlues, 52, 0, 2, -1, kMusicLoopPlayOnce, 0);
+			Delay(3000);
+			Player_Loses_Control();
+		}
+		if (!_vm->_cutContent) {
+			Music_Play(kMusicBRBlues, 52, 0, 2, -1, kMusicLoopPlayOnce, 0);
+			Player_Loses_Control();
+		}
 		Loop_Actor_Walk_To_XYZ(kActorMcCoy, -7199.0f, 955.0f, 1677.0f, 0, true, false, false);
 		if (isPhoneMessageWaiting() || isPhoneRinging()) {
 			Overlay_Remove("MA04OVER");
@@ -376,84 +493,302 @@ bool SceneScriptMA04::isPhoneMessageWaiting() {
 
 void SceneScriptMA04::phoneCallWithDektora() {
 	int answer;
+	// Made it so this flag is set whenever Dektora Lucy or Clovis gives you a phone call.
+	// With the new requirements I've added it can be possible for the player to reach this part without having the flag set.
+	// So I have set it here and also for Clovis and Lucys phone calls just to be safe.
 	Actor_Says(kActorDektora, 220, 3);
-	Actor_Says(kActorMcCoy, 2460, 0);
-	Actor_Says(kActorDektora, 230, 3);
+	Actor_Says(kActorMcCoy, 2460, 0);  //00-2460.AUD	Yeah.
+	Actor_Says(kActorDektora, 230, 3); //03-0230.AUD	Look, I think I got Clovis and Sadik to let you alone.
 	Actor_Says(kActorDektora, 240, 3);
-	Actor_Says(kActorMcCoy, 2465, 0);
-	Actor_Says(kActorDektora, 250, 3);
-	Actor_Says_With_Pause(kActorMcCoy, 2470, 1.5f, 17);
-	Actor_Says(kActorDektora, 260, 3);
-	Actor_Says(kActorMcCoy, 2475, 15);
-	Actor_Says(kActorDektora, 270, 3);
-	Actor_Says(kActorMcCoy, 2480, 0);
-	Actor_Says(kActorDektora, 280, 3);
-	Actor_Says(kActorDektora, 290, 3);
-	Actor_Says(kActorMcCoy, 2485, 19);
-	Actor_Says(kActorDektora, 300, 3);
-	Actor_Says(kActorDektora, 310, 3);
-	Actor_Says(kActorMcCoy, 2490, 0);
-	Actor_Says(kActorDektora, 330, 3);
-	Actor_Says(kActorMcCoy, 2495, 0);
-	Actor_Says(kActorDektora, 340, 3);
-	Actor_Says(kActorDektora, 350, 3);
-	if (Game_Flag_Query(kFlagCrazylegsArrested)
-	    || Actor_Query_Goal_Number(kActorCrazylegs) == kGoalCrazyLegsLeavesShowroom
-	) {
-		answer = 1170; // CLOVIS
+	if (_vm->_cutContent) {
+		if (Actor_Clue_Query(kActorMcCoy, kClueCrystalsCigarette)) {
+			Actor_Says(kActorMcCoy, 2465, 0);
+			Actor_Says(kActorDektora, 250, 3); //03-0250.AUD	What's the matter?
+			Actor_Says_With_Pause(kActorMcCoy, 2470, 1.5f, 17);
+			if (!Game_Flag_Query(kFlagDektoraIsReplicant)) {
+				Actor_Says(kActorDektora, 260, 3);
+				if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+					Actor_Says(kActorMcCoy, 2475, 15); //00-2475.AUD	Not it. Her! Maggie.
+				} else {
+					Actor_Says(kActorMcCoy, 2460, 15); //00-2460.AUD	Yeah.
+				}
+			}
+			if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > 50
+			&& !Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+				Actor_Says(kActorDektora, 270, 3); //03-0270.AUD	Clovis didn't do it. I'm sure of that.
+				Actor_Says(kActorMcCoy, 2480, 0); //00-2480.AUD	No kidding.
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 4880, 13); //00-4880.AUD	Is that right?
+		}
 	} else {
-		Dialogue_Menu_Clear_List();
-		DM_Add_To_List_Never_Repeat_Once_Selected(1160, 1, 1, 2); // OK
-		DM_Add_To_List_Never_Repeat_Once_Selected(1170, 2, 1, 1); // CLOVIS
-		Dialogue_Menu_Appear(320, 240);
-		answer = Dialogue_Menu_Query_Input();
-		Dialogue_Menu_Disappear();
+		Actor_Says(kActorMcCoy, 2465, 0);
+		Actor_Says(kActorDektora, 250, 3); //03-0250.AUD	What's the matter?
+		Actor_Says(kActorDektora, 260, 3);
+		Actor_Says_With_Pause(kActorMcCoy, 2470, 1.5f, 17);
+		Actor_Says(kActorMcCoy, 2475, 15); //00-2475.AUD	Not it. Her! Maggie.
+		Actor_Says(kActorDektora, 270, 3); //03-0270.AUD	Clovis didn't do it. I'm sure of that.
+		Actor_Says(kActorMcCoy, 2480, 0); //00-2480.AUD	No kidding.
+	}
+	Actor_Says(kActorDektora, 280, 3); //03-0280.AUD	I also told him about us, Ray. He took it very well.
+	Actor_Says(kActorDektora, 290, 3); //03-0290.AUD	He and I are finished for good this time.
+	if (_vm->_cutContent) {
+		if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+			Actor_Says(kActorMcCoy, 2485, 19); //00-2485.AUD	I've a hard time believing that.
+		} else {
+			Actor_Says(kActorMcCoy, 8320, 18); //00-8320.AUD	Really?
+		}
+	} else {
+		Actor_Says(kActorMcCoy, 2485, 19); //00-2485.AUD	I've a hard time believing that.
+	}
+	Actor_Says(kActorDektora, 300, 3); //03-0300.AUD	He's been very philosophical. He's aware that his time is running out.
+	Actor_Says(kActorDektora, 310, 3); //03-0310.AUD	That's why he wants to help us.
+	Actor_Says(kActorMcCoy, 2490, 0); //00-2490.AUD	No hard feelings, huh?
+	if (_vm->_cutContent) {
+		if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > 50
+		&& !Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+			Actor_Says(kActorDektora, 330, 3);
+			Actor_Says(kActorMcCoy, 2495, 0); //00-2495.AUD	Okay.
+		} else {
+			Delay(2000);
+			Actor_Says(kActorMcCoy, 2750, kAnimationModeTalk); //00-2750.AUD	Okay, I get the picture.
+		}
+	}
+	if (_vm->_cutContent) {
+		if (Actor_Query_Intelligence(kActorDektora) == 90) {
+			Actor_Says(kActorDektora, 340, 3); //03-0340.AUD	But there's another way. Why don't you and I just go away from here?
+			Actor_Says(kActorDektora, 350, 3);
+		}
+	} else {
+		Actor_Says(kActorDektora, 340, 3); //03-0340.AUD	But there's another way. Why don't you and I just go away from here?
+		Actor_Says(kActorDektora, 350, 3);
+	}
+	if (_vm->_cutContent) {
+		if (!Game_Flag_Query(kFlagCrazylegsArrested)
+		&& Actor_Query_Goal_Number(kActorCrazylegs) != kGoalCrazyLegsLeavesShowroom
+		&& Actor_Query_Intelligence(kActorDektora) == 90
+		&& !Actor_Clue_Query(kActorDektora, kClueMcCoyRetiredZuben)
+		&& !Actor_Clue_Query(kActorDektora, kClueMcCoyRetiredLucy)
+		&& !Actor_Clue_Query(kActorDektora, kClueMcCoyRetiredGordo)
+		&& !Game_Flag_Query(kFlagGuzzaSaved)) {
+			answer = 1160; // OK
+		} else {
+			Dialogue_Menu_Clear_List();
+			DM_Add_To_List_Never_Repeat_Once_Selected(1160, 1, 2, 3); // OK
+			DM_Add_To_List_Never_Repeat_Once_Selected(1170, 2, 1, 1); // CLOVIS
+			Dialogue_Menu_Appear(320, 240);
+			answer = Dialogue_Menu_Query_Input();
+			Dialogue_Menu_Disappear();
+		}
+	} else {
+		if (Game_Flag_Query(kFlagCrazylegsArrested)
+		|| Actor_Query_Goal_Number(kActorCrazylegs) == kGoalCrazyLegsLeavesShowroom
+		) {
+			answer = 1170; // CLOVIS
+		} else {
+			Dialogue_Menu_Clear_List();
+			DM_Add_To_List_Never_Repeat_Once_Selected(1160, 1, 1, 2); // OK
+			DM_Add_To_List_Never_Repeat_Once_Selected(1170, 2, 1, 1); // CLOVIS
+			Dialogue_Menu_Appear(320, 240);
+			answer = Dialogue_Menu_Query_Input();
+			Dialogue_Menu_Disappear();
+		}
 	}
 	if (answer == 1160) { // OK
 		Actor_Says(kActorMcCoy, 2500, 19);
 		Actor_Says(kActorDektora, 360, 3);
-		Actor_Says(kActorMcCoy, 2510, 0);
-		Actor_Says(kActorDektora, 370, 3);
-		Actor_Says(kActorDektora, 380, 3);
-		Actor_Says(kActorMcCoy, 2515, 12);
-		Actor_Says(kActorDektora, 390, 3);
-		Actor_Says(kActorMcCoy, 2520, 13);
-		Actor_Says(kActorDektora, 400, 3);
-		Actor_Says(kActorDektora, 410, 3);
-		Actor_Says(kActorMcCoy, 2525, 15);
-		Actor_Says(kActorDektora, 420, 3);
+		Actor_Says(kActorMcCoy, 2510, 0); //00-2510.AUD	I know it.
+		//Made it so the lines where Dektora mentions her and Gordo going to buy a car from Crazylegs only plays if Dektora is a replicant.
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagDektoraIsReplicant)) {
+				Actor_Says(kActorDektora, 370, 3); //03-0370.AUD	Gordo and I went there before looking for a vehicle.
+				Actor_Says(kActorDektora, 380, 3); //03-0380.AUD	The owner was nice to us. He'll probably help us, if we pay him.
+			}
+		} else {
+			Actor_Says(kActorDektora, 370, 3);
+			Actor_Says(kActorDektora, 380, 3);
+		}
+		Actor_Says(kActorMcCoy, 2515, 12); //00-2515.AUD	We'd need a Spinner to be able to get anywhere.
+		Actor_Says(kActorDektora, 390, 3); //03-0390.AUD	He's got a couple for sale.
+		Actor_Says(kActorMcCoy, 2520, 13);  //00-2520.AUD	It's real risky. And illegal.
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagDektoraIsReplicant)) {
+				Actor_Says(kActorDektora, 400, 3); //Well, it's better than sitting out there in the Kipple waiting to die.
+				Actor_Says(kActorDektora, 410, 3); //03-0410.AUD	Watching everybody else die. If you won't do it, I'll go get the car myself.
+				Actor_Says(kActorMcCoy, 2525, 15);  //00-2525.AUD	I didn't say I wasn't gonna do it.
+			} else {
+				Delay(500);
+				Actor_Says(kActorMcCoy, 3170, 13); //00-3170.AUD	I'm there.
+			}
+		} else {
+			Actor_Says(kActorDektora, 400, 3); //Well, it's better than sitting out there in the Kipple waiting to die.
+			Actor_Says(kActorDektora, 410, 3); //03-0410.AUD	Watching everybody else die. If you won't do it, I'll go get the car myself.
+			Actor_Says(kActorMcCoy, 2525, 15);  //00-2525.AUD	I didn't say I wasn't gonna do it.
+		}
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagDektoraIsReplicant)) {
+				Actor_Says(kActorDektora, 490, 3); //03-0490.AUD	And if you can't come, adieu my love.
+			} else {
+				Actor_Says(kActorDektora, 420, 3); //03-0420.AUD	Then meet me there. I'll be there within the hour.
+			}
+		} else {
+			Actor_Says(kActorDektora, 420, 3); //03-0420.AUD	Then meet me there. I'll be there within the hour.
+		}
 		Sound_Play(kSfxSPNBEEP9, 100, 0, 0, 50);
-		Actor_Clue_Acquire(kActorMcCoy, kCluePhoneCallDektora1, true, -1);
+		if (_vm->_cutContent) {
+			Game_Flag_Set(kFlagCarEnding);
+			Actor_Clue_Acquire(kActorMcCoy, kCluePhoneCallDektora1, true, kActorDektora);
+			Actor_Set_Targetable(kActorDektora, false);
+		} else {
+			Actor_Clue_Acquire(kActorMcCoy, kCluePhoneCallDektora1, true, -1);
+		}
 	} else {
 		Actor_Says_With_Pause(kActorMcCoy, 2505, 0.5f, 19);
-		Actor_Says(kActorDektora, 430, 3);
-		Actor_Says(kActorDektora, 440, 3);
-		Actor_Says(kActorMcCoy, 2530, 0);
+		Actor_Says(kActorDektora, 430, 3); //03-0430.AUD	He's been struggling out in the Kipple. Trying to get the moonbus fixed.
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagDektoraIsReplicant)
+			&& Actor_Query_Intelligence(kActorSadik) == 70) {
+				Actor_Says(kActorDektora, 440, 3); //03-0440.AUD	If you could help repair it, maybe we can all leave together.
+			}
+		} else {
+			Actor_Says(kActorDektora, 440, 3); //03-0440.AUD	If you could help repair it, maybe we can all leave together.
+		}
+		Actor_Says(kActorMcCoy, 2530, 0); //00-2530.AUD	How far out are they?
 		Actor_Says(kActorDektora, 450, 3);
-		Actor_Says(kActorMcCoy, 2535, 12);
-		Actor_Says(kActorDektora, 460, 3);
+		Actor_Says(kActorMcCoy, 2535, 12); //00-2535.AUD	There's bound to be tons of radioactive waste between here and there.
+		Actor_Says(kActorDektora, 460, 3); //03-0460.AUD	There's a tunnel in the sewers. That's how Clovis and Sadik go back and forth.
 		Actor_Says_With_Pause(kActorDektora, 470, 1.0f, 3);
-		Actor_Says(kActorDektora, 480, 3);
-		Actor_Says(kActorDektora, 490, 3);
+		Actor_Says(kActorDektora, 480, 3); //03-0480.AUD	I need you, Ray. I can't watch my friends die. Not alone.
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagDektoraIsReplicant)) {
+				Actor_Says(kActorDektora, 490, 3); //03-0490.AUD	And if you can't come, adieu my love.
+			} else {
+				Actor_Says(kActorMcCoy, 1825, 13);	//00-1825.AUD	Okay
+				Actor_Says(kActorDektora, 420, 3); //03-0420.AUD	Then meet me there. I'll be there within the hour.
+			}
+		} else {
+			Actor_Says(kActorDektora, 490, 3); //03-0490.AUD	And if you can't come, adieu my love.
+		}
 		Sound_Play(kSfxSPNBEEP9, 100, 0, 0, 50);
-		Actor_Says(kActorMcCoy, 2540, 15);
-		Actor_Clue_Acquire(kActorMcCoy, kCluePhoneCallDektora2, true, -1);
+		if (_vm->_cutContent) {
+			if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+				Actor_Says(kActorMcCoy, 2540, 15); //00-2540.AUD	Dektora, wait! Damn it.
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 2540, 15); //00-2540.AUD	Dektora, wait! Damn it.
+		}
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > 50
+			&& !Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+				Game_Flag_Set(kFlagMcCoyIsHelpingReplicants);
+				Actor_Set_Goal_Number(kActorClovis, kGoalClovisKP07Wait);
+				Actor_Set_Goal_Number(kActorSadik, 414);
+			} else {
+				if (!Actor_Clue_Query(kActorMcCoy, kClueCrystalsCigarette)) {
+					if (Actor_Query_Goal_Number(kActorSadik) < kGoalSadikGone
+					&& Game_Flag_Query(kFlagSadikIsReplicant)) {
+						Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+						Actor_Set_Goal_Number(kActorSadik, 411);
+					} else {
+						Actor_Set_Goal_Number(kActorMaggie, kGoalMaggieKP05Wait);
+						Actor_Put_In_Set(kActorClovis, kSetKP05_KP06);
+						Actor_Set_At_XYZ(kActorClovis, -961.0f, 0.0f, -778.0f, 150);
+						Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+						if (Actor_Query_Goal_Number(kActorSadik) < kGoalSadikGone) {
+							Actor_Put_In_Set(kActorSadik, kSetKP05_KP06);
+							Actor_Set_At_XYZ(kActorSadik, -1134.0f, 0.0f, 73.45f, 398);
+						}
+					}
+				} else {
+					Game_Flag_Set(kFlagMcCoyIsHelpingReplicants);
+					Actor_Set_Goal_Number(kActorClovis, kGoalClovisKP07Wait);
+					Actor_Set_Goal_Number(kActorSadik, 414);
+				}
+			}
+			Actor_Clue_Acquire(kActorMcCoy, kCluePhoneCallDektora2, true, kActorDektora);
+		} else {
+			Actor_Clue_Acquire(kActorMcCoy, kCluePhoneCallDektora2, true, -1);
+		}
 	}
 }
 
 void SceneScriptMA04::phoneCallWithLucy() {
 	Actor_Says(kActorLucy, 530, 3);
-	Actor_Says(kActorMcCoy, 2545, 19);
-	Actor_Says(kActorLucy, 540, 3);
+	if (_vm->_cutContent) {
+		if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+			Actor_Says(kActorMcCoy, 2545, 19); //00-2545.AUD	Sorry, but I-- I was just... sleeping. What's going on?
+		} else {
+			Actor_Says(kActorMcCoy, 8320, 13); //00-8320.AUD	Really?
+		}
+	} else {
+		Actor_Says(kActorMcCoy, 2545, 19); //00-2545.AUD	Sorry, but I-- I was just... sleeping. What's going on?
+	}
+	Actor_Says(kActorLucy, 540, 3);  //06-0540.AUD	Father wants to meet you. He said he's sorry about everything he did.
 	Actor_Says(kActorLucy, 550, 3);
-	Actor_Says(kActorMcCoy, 2550, 13);
+	Actor_Says(kActorMcCoy, 2550, 13); //00-2550.AUD	Where is he now?
 	Actor_Says(kActorLucy, 560, 3);
-	Actor_Says(kActorMcCoy, 2555, 19);
+	Actor_Says(kActorMcCoy, 2555, 19); //00-2555.AUD	Tell him to stay where he is, until I can find a way for all of us to escape.
 	Actor_Says(kActorLucy, 570, 3);
-	Actor_Says(kActorMcCoy, 2560, 17);
+	Actor_Says(kActorMcCoy, 2560, 17); //00-2560.AUD	Maybe we'll do it after I talk to him.
 	Actor_Says(kActorLucy, 580, 3); // You promise?
-	if (Game_Flag_Query(kFlagCrazylegsArrested)
-	    || Actor_Query_Goal_Number(kActorCrazylegs) == kGoalCrazyLegsLeavesShowroom
+	if (_vm->_cutContent) {
+		if (!Game_Flag_Query(kFlagCrazylegsArrested)
+		&& Actor_Query_Goal_Number(kActorCrazylegs) != kGoalCrazyLegsLeavesShowroom
+		&& Actor_Query_Intelligence(kActorLucy) == 70
+		&& !Actor_Clue_Query(kActorLucy, kClueMcCoyRetiredZuben)
+		&& !Actor_Clue_Query(kActorLucy, kClueMcCoyRetiredDektora)
+		&& !Actor_Clue_Query(kActorLucy, kClueMcCoyRetiredGordo)
+		&& !Game_Flag_Query(kFlagGuzzaSaved)) {
+			Actor_Says(kActorLucy, 590, 3); //06-0590.AUD	We could buy a car. From that place next to the arcade.
+			Actor_Says(kActorMcCoy, 2565, 12);
+			Actor_Says(kActorLucy, 600, 3); //06-0600.AUD	One of those flying cars would though.
+			Actor_Says(kActorLucy, 610, 3);
+			Actor_Says(kActorLucy, 620, 3);
+			Actor_Says(kActorMcCoy, 6805, 13); //00-6805.AUD	I-- I promise you. But for now we gotta be careful. You should stay hidden for a while.
+			Actor_Says_With_Pause(kActorLucy, 630, 0.0f, 3); //06-0630.AUD	I'll meet you there, okay? At the place where he sells the cars.
+			Actor_Says_With_Pause(kActorMcCoy, 2575, 0.0f, 15);
+			Actor_Says(kActorLucy, 640, 3);
+			Sound_Play(kSfxSPNBEEP9, 100, 0, 0, 50);
+			Game_Flag_Set(kFlagCarEnding);
+			Actor_Clue_Acquire(kActorMcCoy, kCluePhoneCallLucy1, true, kActorLucy);
+			Actor_Set_Targetable(kActorLucy, false);
+		} else {
+			Actor_Says(kActorMcCoy, 6805, 13); //00-6805.AUD	I-- I promise you. But for now we gotta be careful. You should stay hidden for a while.
+			Actor_Says(kActorLucy, 640, 3);
+			Actor_Says_With_Pause(kActorMcCoy, 2570, 0.0f, 13); // Lucy, there's a good chance--
+			Sound_Play(kSfxSPNBEEP9, 100, 0, 0, 50); // (Lucy hangs up)
+			Actor_Says(kActorMcCoy, 2575, 15); // Wait, Lucy!
+			if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > 50
+			&& !Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+				Game_Flag_Set(kFlagMcCoyIsHelpingReplicants);
+				Actor_Set_Goal_Number(kActorClovis, kGoalClovisKP07Wait);
+				Actor_Set_Goal_Number(kActorSadik, 414);
+			} else {
+				if (!Actor_Clue_Query(kActorMcCoy, kClueCrystalsCigarette)) {
+					if (Actor_Query_Goal_Number(kActorSadik) < kGoalSadikGone
+					&& Game_Flag_Query(kFlagSadikIsReplicant)) {
+						Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+						Actor_Set_Goal_Number(kActorSadik, 411);
+					} else {
+						Actor_Set_Goal_Number(kActorMaggie, kGoalMaggieKP05Wait);
+						Actor_Put_In_Set(kActorClovis, kSetKP05_KP06);
+						Actor_Set_At_XYZ(kActorClovis, -961.0f, 0.0f, -778.0f, 150);
+						Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+						if (Actor_Query_Goal_Number(kActorSadik) < kGoalSadikGone) {
+							Actor_Put_In_Set(kActorSadik, kSetKP05_KP06);
+							Actor_Set_At_XYZ(kActorSadik, -1134.0f, 0.0f, 73.45f, 398);
+						}
+					}
+				} else {
+					Game_Flag_Set(kFlagMcCoyIsHelpingReplicants);
+					Actor_Set_Goal_Number(kActorClovis, kGoalClovisKP07Wait);
+					Actor_Set_Goal_Number(kActorSadik, 414);
+				}
+			}
+			Actor_Clue_Acquire(kActorMcCoy, kCluePhoneCallLucy2, true, kActorLucy);
+		}
+	} else if (Game_Flag_Query(kFlagCrazylegsArrested)
+	|| Actor_Query_Goal_Number(kActorCrazylegs) == kGoalCrazyLegsLeavesShowroom
 	) {
 #if BLADERUNNER_ORIGINAL_BUGS
 		Actor_Says(kActorLucy, 630, 3); // I'll meet you there, okay? At the place where he sells the cars.
@@ -473,9 +808,9 @@ void SceneScriptMA04::phoneCallWithLucy() {
 #endif // BLADERUNNER_ORIGINAL_BUGS
 		Actor_Clue_Acquire(kActorMcCoy, kCluePhoneCallLucy2, true, -1);
 	} else {
-		Actor_Says(kActorLucy, 590, 3);
+		Actor_Says(kActorLucy, 590, 3); //06-0590.AUD	We could buy a car. From that place next to the arcade.
 		Actor_Says(kActorMcCoy, 2565, 12);
-		Actor_Says(kActorLucy, 600, 3);
+		Actor_Says(kActorLucy, 600, 3); //06-0600.AUD	One of those flying cars would though.
 		Actor_Says(kActorLucy, 610, 3);
 		Actor_Says(kActorLucy, 620, 3);
 #if BLADERUNNER_ORIGINAL_BUGS
@@ -484,7 +819,7 @@ void SceneScriptMA04::phoneCallWithLucy() {
 		// McCoy is interrupted here, so use Actor_Says_With_Pause
 		Actor_Says_With_Pause(kActorMcCoy, 2570, 0.0f, 13);
 #endif // BLADERUNNER_ORIGINAL_BUGS
-		Actor_Says_With_Pause(kActorLucy, 630, 0.0f, 3);
+		Actor_Says_With_Pause(kActorLucy, 630, 0.0f, 3); //06-0630.AUD	I'll meet you there, okay? At the place where he sells the cars.
 		Actor_Says_With_Pause(kActorMcCoy, 2575, 0.0f, 15);
 		if (!Game_Flag_Query(kFlagDirectorsCut)) {
 			Actor_Says(kActorLucy, 640, 3);
@@ -502,63 +837,222 @@ void SceneScriptMA04::phoneCallWithLucy() {
 
 void SceneScriptMA04::phoneCallWithSteele() {
 	Actor_Says(kActorSteele, 680, 3);
-	Actor_Says(kActorMcCoy, 2630, 17);
-	Actor_Says(kActorSteele, 690, 3);
-	Actor_Says(kActorMcCoy, 2635, 18);
-	Actor_Says(kActorSteele, 700, 3);
-	Actor_Says(kActorMcCoy, 2640, 14);
-	Actor_Says(kActorSteele, 710, 3);
-	Actor_Says(kActorSteele, 720, 3);
-	Actor_Says(kActorMcCoy, 2645, 13);
-	Actor_Says(kActorSteele, 740, 3);
-	Actor_Says(kActorSteele, 750, 3);
-	Actor_Says(kActorMcCoy, 2650, 12);
-	Actor_Says(kActorSteele, 760, 3);
-	Actor_Says(kActorMcCoy, 2665, 13);
-	Actor_Says(kActorSteele, 810, 3);
-	Actor_Says(kActorSteele, 820, 3);
+	if (_vm->_cutContent) {
+		if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 58) {
+			Actor_Says(kActorMcCoy, 2630, 17); //00-2630.AUD	My dog is still missing.
+			Actor_Says(kActorSteele, 690, 3);
+			Actor_Says(kActorMcCoy, 2635, 18);
+		} else {
+			Actor_Says(kActorMcCoy, 8514, 14); //00-8514.AUD	Got anything new to tell me?
+		}
+	} else {
+		Actor_Says(kActorMcCoy, 2630, 17); //00-2630.AUD	My dog is still missing.
+		Actor_Says(kActorSteele, 690, 3);
+		Actor_Says(kActorMcCoy, 2635, 18);
+	}
+	Actor_Says(kActorSteele, 700, 3); //01-0700.AUD	I got a line on where the skin-jobs are holing up.
+	Actor_Says(kActorMcCoy, 2640, 14); //00-2640.AUD	Not the Yukon?
+	Actor_Says(kActorSteele, 710, 3); //01-0710.AUD	Yesterdays news. Remember Gaff was talking about that moonbus massacre?
+	Actor_Says(kActorSteele, 720, 3); //01-0720.AUD	I found out where they crash-landed it. And five will get you ten they'll be licking their wounds there.
+	if (_vm->_cutContent) {
+		if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+			Actor_Says(kActorMcCoy, 2645, 13); //00-2645.AUD	Excellent. Where do we go?
+			if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 60) {
+				Actor_Says(kActorSteele, 740, 3); //01-0740.AUD	We? How about moi? Here's a hint, Slim.
+			}
+		}
+	} else {
+		Actor_Says(kActorMcCoy, 2645, 13); //00-2645.AUD	Excellent. Where do we go?
+		Actor_Says(kActorSteele, 740, 3); //01-0740.AUD	We? How about moi? Here's a hint, Slim.
+	}
+	Actor_Says(kActorSteele, 750, 3); //01-0750.AUD	It's way the shit out there in the Kipple. Way, way out.
+	Actor_Says(kActorMcCoy, 2650, 12); //
+	Actor_Says(kActorSteele, 760, 3); //01-0760.AUD	They've been accessing through an old sewer tunnel.
+	// Restored some of the dialogue for the phone conversation with Crystal.
+	if (_vm->_cutContent) {
+		Actor_Says(kActorSteele, 770, 3); //01-0770.AUD	That son of a bitch, Clovis, was climbing in and out of a manhole right next to the police station and nobody ever noticed.
+		if (Game_Flag_Query(kFlagGuzzaArrested)
+		|| !Game_Flag_Query(kFlagGuzzaSaved)) {
+			Actor_Says(kActorMcCoy, 2655, 16); //00-2655.AUD	Figures. With incompetents like Guzza at the helm.
+			// Made it so Crystal only says Guzza is going to be fed to the barracudas if McCoy saved Guzza and arrested him.
+			if (Game_Flag_Query(kFlagGuzzaArrested)) {
+				Actor_Says(kActorSteele, 790, 3); //01-0790.AUD	I think we can forget about Guzza. That guy's gonna be fed to the barracudas.
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+					Actor_Says(kActorMcCoy, 2660, 18); //00-2660.AUD	That breaks my heart.
+					Actor_Says(kActorSteele, 800, 3); //01-0800.AUD	I knew it would.
+				}
+			}
+		}
+	}
+	Actor_Says(kActorMcCoy, 2665, 13); //00-2665.AUD	We're gonna air out the Reps together or what?
+	if (_vm->_cutContent) {
+		if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) > 59) {
+			Actor_Says(kActorSteele, 810, 3); //01-0810.AUD	Mm. I'm liking your style more and more.
+			Actor_Says(kActorMcCoy, 1885, 13); //00-1885.AUD	I'll take that as a yes.
+			Delay(1000);
+			Actor_Says(kActorMcCoy, 3170, 13); //00-3170.AUD	I'm there.
+		} else {
+			Actor_Says(kActorSteele, 820, 3); //01-0820.AUD	But first come, first serve. I share my bonuses with nobody. See you on the other side, Slim.
+		}
+	} else {
+		Actor_Says(kActorSteele, 810, 3); //01-0810.AUD	Mm. I'm liking your style more and more.
+		Actor_Says(kActorSteele, 820, 3); //01-0820.AUD	But first come, first serve. I share my bonuses with nobody. See you on the other side, Slim.
+	}
 	Sound_Play(kSfxSPNBEEP9, 100, 0, 0, 50);
-	Actor_Clue_Acquire(kActorMcCoy, kCluePhoneCallCrystal, true, -1);
+	if (_vm->_cutContent) {
+		if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > 50
+		&& !Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+			Game_Flag_Set(kFlagMcCoyIsHelpingReplicants);
+			Actor_Set_Goal_Number(kActorClovis, kGoalClovisKP07Wait);
+			Actor_Set_Goal_Number(kActorSadik, 414);
+		} else {
+			if (!Actor_Clue_Query(kActorMcCoy, kClueCrystalsCigarette)) {
+				if (Actor_Query_Goal_Number(kActorSadik) < kGoalSadikGone
+				&& Game_Flag_Query(kFlagSadikIsReplicant)) {
+					Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+					Actor_Set_Goal_Number(kActorSadik, 411);
+				} else {
+					Actor_Set_Goal_Number(kActorMaggie, kGoalMaggieKP05Wait);
+					Actor_Put_In_Set(kActorClovis, kSetKP05_KP06);
+					Actor_Set_At_XYZ(kActorClovis, -961.0f, 0.0f, -778.0f, 150);
+					Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+					if (Actor_Query_Goal_Number(kActorSadik) < kGoalSadikGone) {
+						Actor_Put_In_Set(kActorSadik, kSetKP05_KP06);
+						Actor_Set_At_XYZ(kActorSadik, -1134.0f, 0.0f, 73.45f, 398);
+					}
+				}
+			} else {
+				Game_Flag_Set(kFlagMcCoyIsHelpingReplicants);
+				Actor_Set_Goal_Number(kActorClovis, kGoalClovisKP07Wait);
+				Actor_Set_Goal_Number(kActorSadik, 414);
+			}
+		}
+		Actor_Clue_Acquire(kActorMcCoy, kCluePhoneCallCrystal, true, kActorSteele);
+	} else {
+		Actor_Clue_Acquire(kActorMcCoy, kCluePhoneCallCrystal, true, -1);
+	}
 }
 
 void SceneScriptMA04::phoneCallWithClovis() {
-	Actor_Says(kActorClovis, 330, 3);
-	Actor_Says(kActorMcCoy, 2580, 14);
-	Actor_Says(kActorClovis, 340, 3);
-	Actor_Says(kActorMcCoy, 2585, 19);
-	Actor_Says(kActorClovis, 350, 3);
-	Actor_Says(kActorClovis, 360, 3);
-	Actor_Says(kActorMcCoy, 2590, 18);
-	Actor_Says(kActorClovis, 370, 3);
-	Actor_Says(kActorMcCoy, 2595, 15);
-	Actor_Says(kActorClovis, 390, 3);
-	Actor_Says(kActorClovis, 400, 3);
-	Actor_Says(kActorClovis, 410, 3);
-	Actor_Says(kActorMcCoy, 2600, 15);
-	Actor_Says_With_Pause(kActorClovis, 420, 1.5f, 3);
-	Actor_Says(kActorMcCoy, 2605, 17);
-	Actor_Says(kActorClovis, 430, 3);
-	Actor_Says(kActorClovis, 440, 3);
-	Actor_Says(kActorMcCoy, 2610, 3);
-	Actor_Says(kActorClovis, 450, 3);
-	Actor_Says(kActorClovis, 460, 3);
-	Actor_Says(kActorClovis, 470, 3);
-	Actor_Says(kActorClovis, 480, 3);
-	Actor_Says(kActorClovis, 490, 3);
-	Actor_Says(kActorMcCoy, 2615, 17);
-	Actor_Says(kActorClovis, 500, 3);
+	Actor_Says(kActorClovis, 330, 3); //05-0330.AUD	I see you survived.
+	//Altered code so McCoy only gets angry at Clovis for trying to kill him if Clovis actually tried to kill McCoy in the sewers. If that didn't happen we skip straight to the part
+	//Where Clovis apologises to McCoy for the situation with Guzza.
+	// Altered code so Clovis and McCoy will be angry with each other if McCoy retired Dektora Lucy or Zuben or he didn't kill Guzza.
+	// If he didn't do any of that Clovis is nicer to him.
 	if (_vm->_cutContent) {
-		Actor_Says(kActorMcCoy, 2620, 18);
-		Actor_Says(kActorClovis, 510, 3);
-		Actor_Says(kActorClovis, 520, 3);
-		Actor_Says(kActorMcCoy, 2625, 14);
+		if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) < 51
+		|| Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+			Actor_Says(kActorMcCoy, 2580, 14); //00-2580.AUD	No thanks to you.
+			Actor_Says(kActorClovis, 340, 3); //05-0340.AUD	Don't you think you'd already be dead, if that's what I so desired?
+			Actor_Says(kActorMcCoy, 2585, 19); //00-2585.AUD	Talking like a god, Clovis. Isn't that a little over the top? Even for you?
+			Actor_Says(kActorClovis, 350, 3); //05-0350.AUD	Prometheus was chained to a rock and vultures pecked at his liver.
+			Actor_Says(kActorClovis, 360, 3); //05-0360.AUD	I haven't quite had to suffer such ordeals literally speaking of course.
+			if (Player_Query_Agenda() == kPlayerAgendaSurly
+			|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+				Actor_Says(kActorMcCoy, 2590, 18); //00-2590.AUD	Well, there's still time.
+			} else {
+				Delay(2000);
+			}
+			Actor_Says_With_Pause(kActorClovis, 420, 1.5f, 3); //05-0420.AUD	Is something the matter, brother?
+		} else {
+			Actor_Says(kActorMcCoy, 8305, 18); //00-8305.AUD	I think so.
+			Actor_Says(kActorClovis, 370, 3); //05-0370.AUD	(laughs) I'm calling to apologize, brother. I should have never recruited Guzza against you. I just had to make sure that you weren't going to betray us.
+			Actor_Says(kActorMcCoy, 2595, 15); //00-2595.AUD	Guzza probably thought that he recruited you.
+			Actor_Says(kActorClovis, 390, 3); //05-0390.AUD	To be honest we had a sort of eh... business relationship
+			Actor_Says(kActorClovis, 400, 3); //05-0400.AUD	where our different interests converge.
+			Actor_Says(kActorClovis, 410, 3); //05-0410.AUD	But he was never to be trusted. Unlike you.
+			if (Player_Query_Agenda() != kPlayerAgendaSurly
+			&& Player_Query_Agenda() != kPlayerAgendaErratic) {
+				Actor_Says(kActorMcCoy, 2600, 15); //00-2600.AUD	I appreciate that.
+			} else {
+				Delay(2000);
+			}
+			Actor_Says_With_Pause(kActorClovis, 420, 1.5f, 3); //05-0420.AUD	Is something the matter, brother?
+		}
+	} else {
+		Actor_Says(kActorMcCoy, 2580, 14);
+		Actor_Says(kActorClovis, 340, 3);
+		Actor_Says(kActorMcCoy, 2585, 19);
+		Actor_Says(kActorClovis, 350, 3);
+		Actor_Says(kActorClovis, 360, 3);
+		Actor_Says(kActorMcCoy, 2590, 18);
+		Actor_Says(kActorClovis, 370, 3); //05-0370.AUD	(laughs) I'm calling to apologize, brother. I should have never recruited Guzza against you. I just had to make sure that you weren't going to betray us.
+		Actor_Says(kActorMcCoy, 2595, 15); //00-2595.AUD	Guzza probably thought that he recruited you.
+		Actor_Says(kActorClovis, 390, 3);
+		Actor_Says(kActorClovis, 400, 3);
+		Actor_Says(kActorClovis, 410, 3); //05-0410.AUD	But he was never to be trusted. Unlike you.
+		Actor_Says(kActorMcCoy, 2600, 15); //00-2600.AUD	I appreciate that.
+		Actor_Says_With_Pause(kActorClovis, 420, 1.5f, 3); //05-0420.AUD	Is something the matter, brother?
 	}
-	Actor_Says(kActorClovis, 530, 3);
-	Actor_Says(kActorClovis, 540, 3);
+	if (_vm->_cutContent) {
+		if (Actor_Clue_Query(kActorMcCoy, kClueCrystalsCigarette)) {
+			Actor_Says(kActorMcCoy, 2605, 17); //00-2605.AUD	My dog's been murdered.
+			Actor_Says(kActorClovis, 430, 3); //05-0430.AUD	And does that not wet your thirst for vengeance?
+			Actor_Says(kActorClovis, 440, 3); //05-0440.AUD	Come back home to us. We'll demand justice and receive it!
+		}
+	} else {
+		Actor_Says(kActorMcCoy, 2605, 17); //00-2605.AUD	My dog's been murdered.
+		Actor_Says(kActorClovis, 430, 3); //05-0430.AUD	And does that not wet your thirst for vengeance?
+		Actor_Says(kActorClovis, 440, 3); //05-0440.AUD	Come back home to us. We'll demand justice and receive it!
+	}
+	Actor_Says(kActorMcCoy, 2610, 3); //00-2610.AUD	How do I know who I really am?
+	Actor_Says(kActorClovis, 450, 3); //05-0450.AUD	Guzza must have programmed you as an experiment.
+	Actor_Says(kActorClovis, 460, 3); //05-0460.AUD	To see if you could really act as one of them.
+	Actor_Says(kActorClovis, 470, 3); //05-0470.AUD	He wiped out all your memories of our time together.
+	Actor_Says(kActorClovis, 480, 3); //05-0480.AUD	As soldiers during the Phobos wars.
+	Actor_Says(kActorClovis, 490, 3); //05-0490.AUD	The battle of the Gemini. Firefights on the top of the Olympus Mountains!
+	Actor_Says(kActorMcCoy, 2615, 17); //00-2615.AUD	I don't remember.
+	//Restored some dialogue for the phone call.
+	if (_vm->_cutContent) {
+		Actor_Says(kActorClovis, 1230, 3); //05-1230.AUD	That's what I remember.
+		Actor_Says(kActorMcCoy, 8565, 13); //00-8565.AUD	Really?
+	}
+	Actor_Says(kActorClovis, 500, 3); //05-0500.AUD	But if you dig real deep and feel, you'll know what's real.
+	if (_vm->_cutContent) {
+		Actor_Says(kActorMcCoy, 2620, 15); //00-2620.AUD	Okay. What do we do next?
+		Actor_Says(kActorClovis, 510, 3); //05-0510.AUD	In the sewers near the police station is a tunnel that leads out to the Kipple.
+		Actor_Says(kActorClovis, 520, 3); //05-0520.AUD	Do you know it?
+		Actor_Says(kActorMcCoy, 2625, 14); //00-2625.AUD	I can find it.
+		if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > 50
+		&& !Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+			Actor_Says(kActorClovis, 530, 3); //05-0530.AUD	It's a passage to freedom, McCoy. To your destiny.
+			Actor_Says(kActorClovis, 540, 3); //05-0540.AUD	An underground railroad to carry you from bondage. We'll be waiting.
+		}
+		Actor_Clue_Acquire(kActorMcCoy, kCluePhoneCallClovis, true, kActorClovis);
+		if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > 50
+		&& !Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+			Game_Flag_Set(kFlagMcCoyIsHelpingReplicants);
+			Actor_Set_Goal_Number(kActorClovis, kGoalClovisKP07Wait);
+			Actor_Set_Goal_Number(kActorSadik, 414);
+		} else {
+			if (!Actor_Clue_Query(kActorMcCoy, kClueCrystalsCigarette)) {
+				if (Actor_Query_Goal_Number(kActorSadik) < kGoalSadikGone
+				&& Game_Flag_Query(kFlagSadikIsReplicant)) {
+					Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+					Actor_Set_Goal_Number(kActorSadik, 411);
+				} else {
+					Actor_Set_Goal_Number(kActorMaggie, kGoalMaggieKP05Wait);
+					Actor_Put_In_Set(kActorClovis, kSetKP05_KP06);
+					Actor_Set_At_XYZ(kActorClovis, -961.0f, 0.0f, -778.0f, 150);
+					Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+					if (Actor_Query_Goal_Number(kActorSadik) < kGoalSadikGone) {
+						Actor_Put_In_Set(kActorSadik, kSetKP05_KP06);
+						Actor_Set_At_XYZ(kActorSadik, -1134.0f, 0.0f, 73.45f, 398);
+					}
+				}
+			} else {
+				Game_Flag_Set(kFlagMcCoyIsHelpingReplicants);
+				Actor_Set_Goal_Number(kActorClovis, kGoalClovisKP07Wait);
+				Actor_Set_Goal_Number(kActorSadik, 414);
+			}
+		}
+	} else {
+		Actor_Says(kActorClovis, 530, 3); //05-0530.AUD	It's a passage to freedom, McCoy. To your destiny.
+		Actor_Says(kActorClovis, 540, 3); //05-0540.AUD	An underground railroad to carry you from bondage. We'll be waiting.
+	}
 	Sound_Play(kSfxSPNBEEP9, 100, 0, 0, 50);
-	Actor_Clue_Acquire(kActorMcCoy, kCluePhoneCallClovis, true, -1);
 }
-
 void SceneScriptMA04::turnOnTV() {
 	Overlay_Play("MA04OVR2", 0, true, false, 0);
 	switch (Global_Variable_Query(kVariableNextTvNews)) {
@@ -580,6 +1074,9 @@ void SceneScriptMA04::turnOnTV() {
 		ADQ_Add(kActorNewscaster, 80, kAnimationModeTalk);
 		break;
 	case 2:
+		if (_vm->_cutContent) {
+			Game_Flag_Set(kFlagZhoraNewsReport);
+		}
 		if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) <= Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy)) {
 			ADQ_Add(kActorNewscaster, 90, kAnimationModeTalk);
 			ADQ_Add(kActorNewscaster, 100, kAnimationModeTalk);
@@ -688,6 +1185,12 @@ void SceneScriptMA04::sleep() {
 					Global_Variable_Increment(kVariableChinyen, 200);
 				}
 				Game_Flag_Set(kFlagZubenBountyPaid); // not a proper bug, but was missing from original code, so the flag would remain in non-consistent state in this case
+			}
+			if (!Game_Flag_Query(kFlagRunciterBountyPaid) && Actor_Clue_Query(kActorMcCoy, kClueMcCoyKilledRunciter1)) { // get retirement money at end of day 1 only if Zuben was retired.
+				if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+					Global_Variable_Increment(kVariableChinyen, 200);
+				}
+				Game_Flag_Set(kFlagRunciterBountyPaid); // not a proper bug, but was missing from original code, so the flag would remain in non-consistent state in this case
 			}
 #endif // BLADERUNNER_ORIGINAL_BUGS
 		} else {

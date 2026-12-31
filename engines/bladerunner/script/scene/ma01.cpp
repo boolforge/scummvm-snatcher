@@ -92,6 +92,41 @@ bool SceneScriptMA01::ClickedOn3DObject(const char *objectName, bool a2) {
 }
 
 bool SceneScriptMA01::ClickedOnActor(int actorId) {
+	//Added in some code so you can find Zubens photo on his body when you retire him on McCoys roof.
+	if (_vm->_cutContent) {
+		if (actorId == kActorZuben) {
+			if (Actor_Query_Goal_Number(kActorZuben) >= kGoalZubenGone) {
+				Loop_Actor_Walk_To_Actor(kActorMcCoy, kActorZuben, 24, true, false);
+				Actor_Face_Actor(kActorMcCoy, kActorZuben, true);
+				if (!Actor_Clue_Query(kActorMcCoy, kClueZubenSquadPhoto)) {
+					Actor_Clue_Acquire(kActorMcCoy, kClueZubenSquadPhoto, true, kActorZuben);
+					Item_Pickup_Spin_Effect_From_Actor(kModelAnimationPhoto, kActorZuben, 0, 0);
+					Actor_Voice_Over(350, kActorVoiceOver);
+					Actor_Voice_Over(360, kActorVoiceOver);
+					Actor_Voice_Over(370, kActorVoiceOver);
+					if (Player_Query_Agenda() != kPlayerAgendaSurly
+					&& Player_Query_Agenda() != kPlayerAgendaErratic) {
+						Actor_Voice_Over(380, kActorVoiceOver); //99-0380.AUD	The poor guy kind of reminded me of one of those Buffalo Soldiers...
+						Actor_Voice_Over(390, kActorVoiceOver);
+						Actor_Voice_Over(400, kActorVoiceOver);
+						Actor_Voice_Over(410, kActorVoiceOver);
+					}
+					Game_Flag_Set(kFlagCT06ZubenPhoto);
+				} else {
+					if (Player_Query_Agenda() == kPlayerAgendaSurly
+					|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+						Actor_Says(kActorMcCoy, 8590, 18); //00-8590.AUD	Not the talkative type
+					} else if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+						Actor_Says(kActorMcCoy, 8630, 12);  // What a waste
+					} else {
+						Actor_Says(kActorMcCoy, 8665, 13); //00-8665.AUD	Disgusting.
+					}
+				}
+			}
+			return false;
+		}
+		return false;
+	}
 	return false;
 }
 
@@ -105,7 +140,88 @@ bool SceneScriptMA01::ClickedOnExit(int exitId) {
 	}
 
 	if (exitId == kMA01ExitMA06) {
-		if (Actor_Query_Goal_Number(kActorZuben) == kGoalZubenFled) {
+		if (_vm->_cutContent) {
+			if (Actor_Query_Goal_Number(kActorZuben) == kGoalZubenFled) {
+				if (Game_Flag_Query(kFlagZubenIsReplicant)) {
+					if (!Loop_Actor_Walk_To_XYZ(kActorMcCoy, 1446.0f, 0.0f, -725.0f, 72, true, false, false)) {
+						Actor_Set_Goal_Number(kActorZuben, kGoalZubenMA01AttackMcCoy);
+						Scene_Exits_Disable();
+						// Music will play when Zuben confronts McCoy on the roof.
+						Music_Play(kMusicBeating1, 61, 0, 1, -1, kMusicLoopPlayOnce, 0);
+						Actor_Face_Actor(kActorMcCoy, kActorZuben, true);
+						Player_Set_Combat_Mode(true);
+						if (Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)
+						&& !Game_Flag_Query(kFlagMcCoyShotAtZuben)) {
+							Delay(1500);
+							Non_Player_Actor_Combat_Mode_Off(kActorZuben);
+							Game_Flag_Reset(kFlagCT07ZubenAttack);
+							AI_Movement_Track_Flush(kActorZuben);
+							Actor_Modify_Friendliness_To_Other(kActorZuben, kActorMcCoy, 5);
+							Actor_Set_Goal_Number(kActorZuben, kGoalZubenCT07Spared);
+							Game_Flag_Set(kFlagCT01ZubenGone);
+							AI_Movement_Track_Flush(kActorZuben);
+							Actor_Face_Actor(kActorZuben, kActorMcCoy, true);
+							Player_Set_Combat_Mode(false);
+							Actor_Face_Actor(kActorMcCoy, kActorZuben, true);
+							Actor_Face_Actor(kActorZuben, kActorMcCoy, true);
+							Actor_Start_Speech_Sample(kActorMcCoy, 455); //00-0455.AUD	Relax. Nobody's gonna get retired. Okay?
+							Actor_Says(kActorZuben, 100, 19);
+							Actor_Says(kActorMcCoy, 470, 12); //00-0470.AUD	Just talk. That's all.
+							Actor_Says(kActorZuben, 110, 18);
+							Actor_Says(kActorMcCoy, 475, 12);
+							Actor_Says(kActorZuben, 120, 15);
+							Actor_Says(kActorMcCoy, 480, 16);
+							Actor_Says(kActorZuben, 130, 17);
+							Actor_Says(kActorMcCoy, 485, 14);
+							Loop_Actor_Walk_To_XYZ(kActorZuben, 950.09f, 0.93f, 170.97f, 0, false, true, false);
+							if (Player_Query_Agenda() == kPlayerAgendaSurly
+							|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+								Player_Set_Combat_Mode(true);
+								Delay(1500);
+								Actor_Face_Actor(kActorMcCoy, kActorZuben, true);
+								Actor_Start_Speech_Sample(kActorMcCoy, 490); //00-0490.AUD	Suck on this, skin-job!
+								Sound_Play(kSfxGUNH1A, 100, 0, 0, 50);
+								Actor_Change_Animation_Mode(kActorMcCoy, 6);
+								Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 1);
+								Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, 1);
+								Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, -1);
+								Actor_Modify_Friendliness_To_Other(kActorHowieLee, kActorMcCoy, -1);
+								Actor_Clue_Acquire(kActorZuben, kClueMcCoyShotZubenInTheBack, true, -1);
+								Actor_Clue_Lose(kActorZuben, kClueMcCoyLetZubenEscape);
+								Actor_Clue_Acquire(kActorMcCoy, kClueMcCoyShotZubenInTheBack, true, kActorZuben);
+								Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+								Game_Flag_Set(kFlagZubenEncounter);
+							} else {
+								Game_Flag_Set(kFlagZubenSpared);
+								Game_Flag_Set(kFlagZubenEncounter);
+								Actor_Clue_Acquire(kActorZuben, kClueMcCoyLetZubenEscape, true, -1);
+								Actor_Clue_Acquire(kActorLucy, kClueMcCoyLetZubenEscape, true, -1);
+								Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -2);
+								Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, -2);
+								Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, 2);
+								Actor_Modify_Friendliness_To_Other(kActorHowieLee, kActorMcCoy, 2);
+							}
+							if (Random_Query(1, 3) < 3) {
+								Actor_Clue_Acquire(kActorZuben, kClueMcCoysDescription, true, -1);
+							}
+							if (Random_Query(1, 5) < 5) {
+								Actor_Clue_Acquire(kActorZuben, kClueMcCoyIsABladeRunner, true, -1);
+							}
+							Actor_Set_Goal_Number(kActorGaff, kGoalGaffMA01ApproachMcCoy);
+						}
+					}
+				}
+			} else if (Game_Flag_Query(kFlagCT01TalkToHowieAfterZubenMissing)
+			&& !Actor_Clue_Query(kActorMcCoy, kClueGaffsInformation)
+			&& !Loop_Actor_Walk_To_XYZ(kActorMcCoy, 1446.0f, 0.0f, -725.0f, 72, true, false, false)) {
+				Actor_Set_Goal_Number(kActorGaff, kGoalGaffMA01ApproachMcCoy);
+			} else if (!Loop_Actor_Walk_To_XYZ(kActorMcCoy, 1446.0f, 0.0f, -725.0f, 12, true, false, false)) {
+				Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
+				Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+				Game_Flag_Set(kFlagMA01toMA06);
+				Set_Enter(kSetMA06, kSceneMA06);
+			}
+		} else if (Actor_Query_Goal_Number(kActorZuben) == kGoalZubenFled) {
 			if (!Loop_Actor_Walk_To_XYZ(kActorMcCoy, 1446.0f, 0.0f, -725.0f, 72, true, false, false)) {
 				Actor_Set_Goal_Number(kActorZuben, kGoalZubenMA01AttackMcCoy);
 				Scene_Exits_Disable();
@@ -269,29 +385,9 @@ void SceneScriptMA01::ActorChangedGoal(int actorId, int newGoal, int oldGoal, bo
 
 void SceneScriptMA01::PlayerWalkedIn() {
 	if (_vm->_cutContent) {
-		if (!Game_Flag_Query(kFlagCT01Visited) && !Actor_Clue_Query(kActorMcCoy, kClueDispatchHitAndRun)) {
-			Actor_Clue_Acquire(kActorMcCoy, kClueDispatchHitAndRun, false, kActorDispatcher);
-			ADQ_Add(kActorDispatcher, 80, kAnimationModeTalk);
-			if (Game_Flag_Query(kFlagRC01PoliceDone)) {
-				ADQ_Add(kActorOfficerLeary, 340, kAnimationModeTalk);  // sector 3 - go ahead
-			} else {
-				ADQ_Add(kActorOfficerGrayford, 360, kAnimationModeTalk);  // sector 3 - go ahead
-			}
-			ADQ_Add(kActorDispatcher, 90, kAnimationModeTalk);
-			ADQ_Add(kActorDispatcher, 100, kAnimationModeTalk);
-			ADQ_Add(kActorDispatcher, 110, kAnimationModeTalk);
-			if (Game_Flag_Query(kFlagRC01PoliceDone)) {
-				ADQ_Add(kActorOfficerLeary, 350, kAnimationModeTalk);  // sector 3 - responding code 3
-			} else {
-				ADQ_Add(kActorOfficerGrayford, 370, kAnimationModeTalk);  // sector 3 - responding code 3
-			}
-			ADQ_Add_Pause(1000);
-			ADQ_Add(kActorDispatcher, 120, kAnimationModeTalk);
-			ADQ_Add(kActorDispatcher, 130, kAnimationModeTalk);
-			ADQ_Add(kActorDispatcher, 140, kAnimationModeTalk);
-			ADQ_Add(kActorDispatcher, 150, kAnimationModeTalk);
-		}
+		Music_Stop(1u);
 	}
+	//Removed the code that plays the dispatcher hit and run dialogue since it now plays when you arrive in China town.
 }
 
 void SceneScriptMA01::PlayerWalkedOut() {

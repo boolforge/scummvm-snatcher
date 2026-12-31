@@ -41,7 +41,34 @@ void SceneScriptMA02::InitializeScene() {
 	Scene_Exit_Add_2D_Exit(kMA02ExitMA06, 538, 84, 639, 327, 1);
 	Scene_Exit_Add_2D_Exit(kMA02ExitMA04,  56, 98, 150, 260, 0);
 
-	if (Global_Variable_Query(kVariableChapter) == 5
+	// Altered the conditions for which Crystal kills Maggie. It can no longer be based on the flag McCoy is helping replicants because in order to
+	// restore certain content you have to be able to help the reps without Crystal knowing so you can betray her by letting her get blown up.
+	if (_vm->_cutContent) {
+		if (Global_Variable_Query(kVariableChapter) == 5) {
+			if (!Game_Flag_Query(kFlagMcCoyIsInnocent)) {
+				Actor_Set_Goal_Number(kActorMaggie, kGoalMaggieDead);
+				Actor_Change_Animation_Mode(kActorMaggie, 88);
+				Actor_Put_In_Set(kActorMaggie, kSetMA02_MA04);
+				Actor_Set_At_XYZ(kActorMaggie, -35.51f, -144.12f, 428.0f, 0);
+				Actor_Retired_Here(kActorMaggie, 24, 24, true, -1);
+			} else if (Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsDektora
+			|| Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsLucy) {
+				if (Game_Flag_Query(kFlagDektoraIsReplicant)) {
+					Actor_Set_Goal_Number(kActorMaggie, kGoalMaggieDead);
+					Actor_Change_Animation_Mode(kActorMaggie, 88);
+					Actor_Put_In_Set(kActorMaggie, kSetMA02_MA04);
+					Actor_Set_At_XYZ(kActorMaggie, -35.51f, -144.12f, 428.0f, 0);
+					Actor_Retired_Here(kActorMaggie, 24, 24, true, -1);
+				} else if (Game_Flag_Query(kFlagLucyIsReplicant)) {
+					Actor_Set_Goal_Number(kActorMaggie, kGoalMaggieDead);
+					Actor_Change_Animation_Mode(kActorMaggie, 88);
+					Actor_Put_In_Set(kActorMaggie, kSetMA02_MA04);
+					Actor_Set_At_XYZ(kActorMaggie, -35.51f, -144.12f, 428.0f, 0);
+					Actor_Retired_Here(kActorMaggie, 24, 24, true, -1);
+				}
+			}
+		}
+	} else if (Global_Variable_Query(kVariableChapter) == 5
 	 && Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)
 	) {
 		Actor_Set_Goal_Number(kActorMaggie, kGoalMaggieDead);
@@ -65,7 +92,22 @@ void SceneScriptMA02::InitializeScene() {
 		Ambient_Sounds_Add_Sound(kSfxVIDFONE1, 3, 3, 27, 27, -100, -100, -100, -100, 99, 0);
 	}
 
-	if ( Global_Variable_Query(kVariableChapter) == 5
+	// Changed conditions for which the cigarette smoke will be placed.
+	if (_vm->_cutContent) {
+		if (Global_Variable_Query(kVariableChapter) == 5
+		&& !Actor_Clue_Query(kActorMcCoy, kClueCrystalsCigarette)) {
+			if (!Game_Flag_Query(kFlagMcCoyIsInnocent)) {
+				Overlay_Play("MA02OVER", 0, true, false, 0);
+			} else if (Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsDektora
+			|| Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsLucy) {
+				if (Game_Flag_Query(kFlagDektoraIsReplicant)) {
+					Overlay_Play("MA02OVER", 0, true, false, 0);
+				} else if (Game_Flag_Query(kFlagLucyIsReplicant)) {
+					Overlay_Play("MA02OVER", 0, true, false, 0);
+				}
+			}
+		}
+	} else if ( Global_Variable_Query(kVariableChapter) == 5
 	 &&  Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)
 	 && !Actor_Clue_Query(kActorMcCoy, kClueCrystalsCigarette)
 	) {
@@ -88,7 +130,21 @@ bool SceneScriptMA02::ClickedOn3DObject(const char *objectName, bool a2) {
 	if (Object_Query_Click("E-ESPER", objectName)) {
 		Actor_Face_Object(kActorMcCoy, "E-ESPER", true);
 		Delay(1000);
-		ESPER_Flag_To_Activate();
+		if (_vm->_cutContent) {
+			if (Global_Variable_Query(kVariableChapter) == 1) {
+				Actor_Says(kActorMcCoy, 5620, kAnimationModeTalk); //00-5620.AUD	Maybe later.
+			} else if (Global_Variable_Query(kVariableChapter) == 5) {
+				Actor_Says(kActorMcCoy, 7815, 13); //00-7815.AUD	No.
+			} else {
+				Loop_Actor_Walk_To_XYZ(kActorMcCoy, -128.29f, -143.71f, 466.25f, 0, true, false, false);
+				Actor_Face_Object(kActorMcCoy, "E-ESPER", true);
+				Actor_Change_Animation_Mode(kActorMcCoy, 23);
+				Delay(800);
+				ESPER_Flag_To_Activate();
+			}
+		} else {
+			ESPER_Flag_To_Activate();
+		}
 		return true;
 	}
 
@@ -97,10 +153,10 @@ bool SceneScriptMA02::ClickedOn3DObject(const char *objectName, bool a2) {
 			Actor_Face_Object(kActorMcCoy, "BAR-MAIN", true);
 			if (Global_Variable_Query(kVariableChapter) < 4) {
 				Actor_Set_Goal_Number(kActorMaggie, kGoalMaggieMA02GetFed);
-			} else if ( Global_Variable_Query(kVariableChapter) == 5
-			        &&  Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)
-			        && !Actor_Clue_Query(kActorMcCoy, kClueCrystalsCigarette)
-			) {
+			} else if (!_vm->_cutContent
+			&& !Actor_Clue_Query(kActorMcCoy, kClueCrystalsCigarette)
+			&&  Global_Variable_Query(kVariableChapter) == 5
+			&&  Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
 				Overlay_Remove("MA02OVER");
 				Item_Pickup_Spin_Effect(kModelAnimationCrystalsCigarette, 480, 240);
 				Actor_Voice_Over(1150, kActorVoiceOver);
@@ -190,15 +246,106 @@ void SceneScriptMA02::PlayerWalkedIn() {
 	if ( Global_Variable_Query(kVariableChapter) == 5
 	 && !Game_Flag_Query(kFlagMA02Chapter5Started)
 	) {
-		if (Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
-			Actor_Says(kActorMcCoy, 2390, kAnimationModeIdle);
-			if (_vm->_cutContent) {
-				Music_Play(kMusicBRBlues, 25, 0, 3, -1, kMusicLoopPlayOnceRandomStart, 0);
+		if (_vm->_cutContent) {
+			if (!Game_Flag_Query(kFlagMcCoyIsInnocent)) {
+				Actor_Face_Actor(kActorMcCoy, kActorMaggie, true);
+				Delay(1000);
+				Music_Play(kMusicCrysDie1, 25, 0, 1, -1, kMusicLoopPlayOnce, 1);
+				Delay(1000);
+				Actor_Says(kActorMcCoy, 2390, kAnimationModeIdle); //00-2390.AUD	Oh, God. No.
+				Actor_Set_Goal_Number(kActorMaggie, kGoalMaggieDead);
+				Delay(2000);
+				Actor_Says(kActorMcCoy, 2305, 19); //00-2305.AUD	I'm sorry.
+				Delay(2000);
+				Actor_Face_Object(kActorMcCoy, "BAR-MAIN", true);
+				Delay(1000);
+				Player_Loses_Control();
+				Loop_Actor_Walk_To_XYZ(kActorMcCoy, -29.0f, -140.4f, 298.0f, 36, true, false, false);
+				Actor_Change_Animation_Mode(kActorMcCoy, 23);
+				Delay(800);
+				Overlay_Remove("MA02OVER");
+				Item_Pickup_Spin_Effect(kModelAnimationCrystalsCigarette, 480, 240);
+				Actor_Clue_Acquire(kActorMcCoy, kClueCrystalsCigarette, true, kActorSteele);
+				Delay(800);
+				Player_Gains_Control();
+				Actor_Voice_Over(1770, kActorVoiceOver);
+				Actor_Voice_Over(1150, kActorVoiceOver); //99-1150.AUD	It wasn't any mystery.
+				Actor_Voice_Over(1160, kActorVoiceOver); //99-1160.AUD	And if I'd gotten home a few minutes earlier...
+				Actor_Voice_Over(1170, kActorVoiceOver); //99-1170.AUD	it would have been me down there on the killing floor.
+			} else if (Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsDektora
+			|| Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsLucy) {
+				if (Game_Flag_Query(kFlagDektoraIsReplicant)) {
+					Actor_Face_Actor(kActorMcCoy, kActorMaggie, true);
+					Delay(1000);
+					Music_Play(kMusicCrysDie1, 25, 0, 1, -1, kMusicLoopPlayOnce, 1);
+					Delay(1000);
+					Actor_Says(kActorMcCoy, 2390, kAnimationModeIdle); //00-2390.AUD	Oh, God. No.
+					Actor_Set_Goal_Number(kActorMaggie, kGoalMaggieDead);
+					Delay(2000);
+					Actor_Says(kActorMcCoy, 2305, 19); //00-2305.AUD	I'm sorry.
+					Delay(2000);
+					Actor_Face_Object(kActorMcCoy, "BAR-MAIN", true);
+					Delay(1000);
+					Player_Loses_Control();
+					Loop_Actor_Walk_To_XYZ(kActorMcCoy, -29.0f, -140.4f, 298.0f, 36, true, false, false);
+					Delay(800);
+					Overlay_Remove("MA02OVER");
+					Item_Pickup_Spin_Effect(kModelAnimationCrystalsCigarette, 480, 240);
+					Actor_Clue_Acquire(kActorMcCoy, kClueCrystalsCigarette, true, kActorSteele);
+					Delay(800);
+					Player_Gains_Control();
+					Actor_Voice_Over(1770, kActorVoiceOver);
+					Actor_Voice_Over(1150, kActorVoiceOver); //99-1150.AUD	It wasn't any mystery.
+					Actor_Voice_Over(1180, kActorVoiceOver); //99-1180.AUD	No, it was a message. Plain and simple.
+					Actor_Voice_Over(1190, kActorVoiceOver); //99-1190.AUD	Crystal was giving me one last chance to disappear.
+					if (Player_Query_Agenda() == kPlayerAgendaSurly
+					|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+						Actor_Voice_Over(1200, kActorVoiceOver); //99-1200.AUD	But now I had a little message of my own to deliver.
+					}
+				} else if (Game_Flag_Query(kFlagLucyIsReplicant)) {
+					Actor_Face_Actor(kActorMcCoy, kActorMaggie, true);
+					Delay(1000);
+					Music_Play(kMusicCrysDie1, 25, 0, 1, -1, kMusicLoopPlayOnce, 1);
+					Delay(1000);
+					Actor_Says(kActorMcCoy, 2390, kAnimationModeIdle); //00-2390.AUD	Oh, God. No.
+					Actor_Set_Goal_Number(kActorMaggie, kGoalMaggieDead);
+					Delay(2000);
+					Actor_Says(kActorMcCoy, 2305, 19); //00-2305.AUD	I'm sorry.
+					Delay(2000);
+					Actor_Face_Object(kActorMcCoy, "BAR-MAIN", true);
+					Delay(1000);
+					Player_Loses_Control();
+					Loop_Actor_Walk_To_XYZ(kActorMcCoy, -29.0f, -140.4f, 298.0f, 36, true, false, false);
+					Delay(800);
+					Overlay_Remove("MA02OVER");
+					Item_Pickup_Spin_Effect(kModelAnimationCrystalsCigarette, 480, 240);
+					Actor_Clue_Acquire(kActorMcCoy, kClueCrystalsCigarette, true, kActorSteele);
+					Delay(800);
+					Player_Gains_Control();
+					Actor_Voice_Over(1770, kActorVoiceOver);
+					Actor_Voice_Over(1150, kActorVoiceOver); //99-1150.AUD	It wasn't any mystery.
+					Actor_Voice_Over(1180, kActorVoiceOver); //99-1180.AUD	No, it was a message. Plain and simple.
+					Actor_Voice_Over(1190, kActorVoiceOver); //99-1190.AUD	Crystal was giving me one last chance to disappear.
+					if (Player_Query_Agenda() == kPlayerAgendaSurly
+					|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+						Actor_Voice_Over(1200, kActorVoiceOver); //99-1200.AUD	But now I had a little message of my own to deliver.
+					}
+				} else {
+					Actor_Says(kActorMcCoy, 2385,  kAnimationModeTalk); //00-2385.AUD	Maggie! Come here girl.
+					Music_Play(kMusicBRBlues, 25, 0, 3, -1, kMusicLoopPlayOnce, 0);
+				}
 			} else {
+				Actor_Says(kActorMcCoy, 2385,  kAnimationModeTalk); //00-2385.AUD	Maggie! Come here girl.
 				Music_Play(kMusicBRBlues, 25, 0, 3, -1, kMusicLoopPlayOnce, 0);
 			}
+			Scene_Exits_Enable();
+			Game_Flag_Set(kFlagMA02Chapter5Started);
+			Autosave_Game(3);
+		} else if (Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+			Actor_Says(kActorMcCoy, 2385,  kAnimationModeTalk); //00-2385.AUD	Maggie! Come here girl.
+			Music_Play(kMusicBRBlues, 25, 0, 3, -1, kMusicLoopPlayOnce, 0);
 		} else {
-			Actor_Says(kActorMcCoy, 2385,  kAnimationModeTalk);
+			Actor_Says(kActorMcCoy, 2390, kAnimationModeIdle);
 		}
 		Game_Flag_Set(kFlagMA02Chapter5Started);
 		Autosave_Game(3);
@@ -241,6 +388,10 @@ void SceneScriptMA02::DialogueQueueFlushed(int a1) {
 }
 
 void SceneScriptMA02::talkWithRajif() {
+	if (_vm->_cutContent) {
+		Actor_Face_Actor(kActorMcCoy, kActorRajif, true);
+		Actor_Face_Actor(kActorRajif, kActorMcCoy, true);
+	}
 	Actor_Says(kActorMcCoy, 2365, 13);
 	Actor_Says(kActorRajif, 0, 13);
 	Actor_Says(kActorMcCoy, 2370, 13);
@@ -248,14 +399,37 @@ void SceneScriptMA02::talkWithRajif() {
 	Actor_Says(kActorMcCoy, 2375, 13);
 	if (_vm->_cutContent) {
 		Actor_Says_With_Pause(kActorRajif, 20, 0.0f, 13);
-		Actor_Says(kActorRajif, 30, 13);
 	} else {
 		Actor_Says(kActorRajif, 20, 13);
 	}
-	Actor_Says(kActorMcCoy, 2380, 13);
-	Sound_Play(kSfxSHOTCOK1, 100, 0, 100, 50);
-	Actor_Says(kActorRajif, 40, 13);
-	Delay(3000);
+	if (_vm->_cutContent) {
+		if (Player_Query_Agenda() == kPlayerAgendaSurly
+		|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+			Actor_Says(kActorMcCoy, 4320, 14); //00-4320.AUD	Save the pitch for someone who gives a shit.
+			Sound_Play(kSfxSHOTCOK1, 100, 0, 100, 50);
+			Player_Set_Combat_Mode(true);
+			Delay(2000);
+			Actor_Says(kActorRajif, 30, 13); //40-0030.AUD	Now, you got two seconds to mosey along.
+			Delay(2000);
+			Player_Set_Combat_Mode(false);
+			Delay(1000);
+			Actor_Says(kActorMcCoy, 5150, 14); //00-5150.AUD	One more thing.
+			Delay(1000);
+			Actor_Says(kActorMcCoy, 6180, 18); //00-6180.AUD	Your breath smells like you wiped your ass with your teeth..
+			Actor_Says(kActorRajif, 40, 13);
+			Delay(3000);
+		} else {
+			Actor_Says(kActorMcCoy, 2380, 14);
+			Sound_Play(kSfxSHOTCOK1, 100, 0, 100, 50);
+			Actor_Says(kActorRajif, 40, 13);
+			Delay(3000);
+		}
+	} else {
+		Actor_Says(kActorMcCoy, 2380, 13);
+		Sound_Play(kSfxSHOTCOK1, 100, 0, 100, 50);
+		Actor_Says(kActorRajif, 40, 13);
+		Delay(3000);
+	}
 }
 
 bool SceneScriptMA02::isPhoneRinging() {
