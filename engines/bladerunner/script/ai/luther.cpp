@@ -48,9 +48,15 @@ bool AIScriptLuther::Update() {
 	 && !Game_Flag_Query(kFlagUG16PulledGun)
 	 &&  Global_Variable_Query(kVariableChapter) == 4
 	) {
+		if (_vm->_cutContent) {
+			Actor_Face_Actor(kActorMcCoy, kActorLuther, true);
+		}
 		Actor_Says(kActorMcCoy, 5720, 12); // Just a moment of your time, please.
-		Actor_Says(kActorLuther, 80, 13); // I am sick and tired of people waving those things around.
-		Actor_Says(kActorLance, 40, 12); // Just give it up. You got no jurisdiction down here.
+		Actor_Says(kActorLuther, 80, 13);  // I am sick and tired of people waving those things around.
+		Actor_Says(kActorLance, 40, 12);   // Just give it up. You got no jurisdiction down here.
+		if (_vm->_cutContent) {
+			Actor_Modify_Friendliness_To_Other(kActorLuther, kActorMcCoy, -2);
+		}
 		Game_Flag_Set(kFlagUG16PulledGun);
 		return false;
 	}
@@ -91,6 +97,46 @@ bool AIScriptLuther::Update() {
 		Scene_Loop_Start_Special(kSceneLoopModeOnce, 4, true); // UG16SparkLoop
 		Ambient_Sounds_Play_Sound(kSfxCOMPDWN4, 50, 0, 0, 99);
 		Ambient_Sounds_Remove_Looping_Sound(kSfxELECLAB1, 1u);
+		// Made it so if you retire the twins and they are replicantt you receive the McCoy retired Luther and Lance clue and McCoy will
+		// say no retirement swag since he is not working for the department at this point in time. If he retires the twins when they are human
+		// McCoy scolds himself saying that he has crossed the line. This will also set the McCoy retired human flag.
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagLutherLanceIsReplicant)) {
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+					Actor_Voice_Over(920, kActorVoiceOver); //99-0920.AUD	Easy money.
+				}
+				Delay(1000);
+				Actor_Says(kActorMcCoy, 8508, 12); //00-8508.AUD	No retirement swag.
+				Game_Flag_Set(kFlagMcCoyRetiredReplicant);
+				Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+				Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, -4);
+				Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 4);
+				Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, 4);
+				Actor_Modify_Friendliness_To_Other(kActorGaff, kActorMcCoy, 4);
+				Actor_Clue_Acquire(kActorMcCoy, kClueMcCoyRetiredLutherLance, true, -1);
+			} else {
+				Actor_Voice_Over(2100, kActorVoiceOver); //99-2100.AUD	I'd crossed the line.
+				Player_Set_Combat_Mode(false);
+				Delay(2000);
+				Actor_Voice_Over(300, kActorVoiceOver); //99-0300.AUD	I'd screwed up. Plain and simple.
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+					Actor_Voice_Over(2120, kActorVoiceOver); //99-2120.AUD	I didn't have a lot of time and my options were pretty lousy.
+					Actor_Voice_Over(2130, kActorVoiceOver); //99-2130.AUD	Stay and face the music or take off and hope I didn't get caught.
+					Game_Flag_Set(kFlagMcCoyRetiredHuman);
+					Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+					Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, -4);
+					Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -4);
+					Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, -4);
+				} else {
+					Actor_Says(kActorMcCoy, 2305, 13); //00-2305.AUD	I'm sorry.
+					Delay(2000);
+					Outtake_Play(kOuttakeAway1, true, -1);
+					Actor_Set_Goal_Number(kActorMcCoy, kGoalMcCoyArrested);
+				}
+			}
+		}
 		return false;
 	}
 
@@ -136,7 +182,29 @@ void AIScriptLuther::ReceivedClue(int clueId, int fromActorId) {
 }
 
 void AIScriptLuther::ClickedByPlayer() {
-	//return false;
+	if (_vm->_cutContent) {
+		if (Actor_Query_In_Set(kActorLuther, kSetKP07)) {
+			if (Actor_Query_Goal_Number(kActorLuther) < kGoalLutherGone) {
+				Actor_Face_Actor(kActorMcCoy, kActorLuther, true);
+				Actor_Says(kActorMcCoy, 3970, 14);
+				Actor_Says(kActorLance, 0, 17); //13-0000.AUD	Hey, it's about time you showed up.
+				Actor_Says(kActorLuther, 320, 6); //10-0320.AUD	No question.
+				if (Player_Query_Agenda() != kPlayerAgendaSurly
+				&& Player_Query_Agenda() != kPlayerAgendaErratic) {
+					if (Actor_Clue_Query(kActorMcCoy, kClueEnvelope)) {
+						Actor_Says(kActorMcCoy, 5150, 18); //00-5150.AUD	One more thing.
+						Actor_Change_Animation_Mode(kActorMcCoy, 23);
+						Delay(800);
+						Actor_Clue_Lose(kActorMcCoy, kClueEnvelope);
+						Actor_Clue_Acquire(kActorLance, kClueEnvelope, true, -1);
+						Item_Pickup_Spin_Effect_From_Actor(kModelAnimationEnvelope, kActorLuther, 0, 0);
+						Delay(1500);
+						Actor_Says(kActorMcCoy, 8170, 13); //00-8170.AUD	There you go.
+					}
+				}
+			}
+		}
+	}
 }
 
 void AIScriptLuther::EnteredSet(int setId) {
@@ -178,9 +246,6 @@ bool AIScriptLuther::ShotAtAndHit() {
 	Music_Stop(2u);
 
 	if (Global_Variable_Query(kVariableLutherLanceShot) > 0) {
-		if (!Game_Flag_Query(kFlagLutherLanceIsReplicant)) {
-			Game_Flag_Set(kFlagNotUsed557);
-		}
 		Actor_Set_Goal_Number(kActorLuther, kGoalLutherShot);
 		return true;
 	}
@@ -195,17 +260,73 @@ void AIScriptLuther::Retired(int byActorId) {
 	if (Actor_Query_In_Set(kActorLuther, kSetKP07)) {
 		Global_Variable_Decrement(kVariableReplicantsSurvivorsAtMoonbus, 1);
 		Actor_Set_Goal_Number(kActorLuther, kGoalLutherGone);
-
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagLutherLanceIsReplicant)) {
+				Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 4);
+				Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+				if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+					Global_Variable_Increment (kVariableChinyen, 400);
+				}
+				Actor_Modify_Friendliness_To_Other(kActorGaff, kActorMcCoy, 4);
+			} else {
+				Game_Flag_Set(kFlagMcCoyRetiredHuman);
+			}
+		}
 		if (Global_Variable_Query(kVariableReplicantsSurvivorsAtMoonbus) == 0) {
 			Player_Loses_Control();
-			Delay(2000);
-			Player_Set_Combat_Mode(false);
-			Loop_Actor_Walk_To_XYZ(kActorMcCoy, -12.0f, -41.58f, 72.0f, 0, true, false, false);
-			Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
-			Ambient_Sounds_Remove_All_Looping_Sounds(1u);
-			Game_Flag_Set(kFlagKP07toKP06);
-			Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
-			Set_Enter(kSetKP05_KP06, kSceneKP06);
+			if (_vm->_cutContent) {
+				if (Actor_Query_In_Set(kActorRunciter, kSetKP07)) {
+					Loop_Actor_Walk_To_XYZ(kActorRunciter, -12.0f, -41.58f, 72.0f, 0, true, false, false);
+					Actor_Put_In_Set(kActorRunciter, kSetKP05_KP06);
+				}
+				if (Actor_Query_In_Set(kActorCrazylegs, kSetKP07)) {
+					Loop_Actor_Walk_To_XYZ(kActorCrazylegs, -12.0f, -41.58f, 72.0f, 0, true, false, false);
+					Actor_Put_In_Set(kActorCrazylegs, kSetKP05_KP06);
+				}
+				if (Actor_Query_In_Set(kActorGrigorian, kSetKP07)) {
+					Actor_Face_Heading(kActorGrigorian, 900, false);
+					Delay(1000);
+					Actor_Put_In_Set(kActorGrigorian, kSetKP05_KP06);
+				}
+				if (Game_Flag_Query(kFlagRunciterIsReplicant)) {
+					if (Actor_Query_Goal_Number(kActorRunciter) < kGoalRunciterDead) {
+						Delay(1000);
+						Sound_Play(kSfxSMCAL3, 100, 0, 0, 50);
+						Actor_Set_Goal_Number(kActorRunciter, kGoalRunciterDead);
+					}
+				}
+				if (Game_Flag_Query(kFlagCrazylegsIsReplicant)) {
+					if (!Game_Flag_Query(kFlagCrazylegsDead)) {
+						Delay(1000);
+						Sound_Play(kSfxSMCAL3, 100, 0, 0, 50);
+						Game_Flag_Set(kFlagCrazylegsDead);
+					}
+				}
+				if (Game_Flag_Query(kFlagGrigorianIsReplicant)) {
+					if (!Game_Flag_Query(kFlagGrigorianDead)) {
+						Delay(1000);
+						Sound_Play(kSfxSMCAL3, 100, 0, 0, 50);
+						Game_Flag_Set(kFlagGrigorianDead);
+					}
+				}
+				Delay(2000);
+				Player_Set_Combat_Mode(false);
+				Delay(2000);
+				Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
+				Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+				Game_Flag_Set(kFlagKP07toKP06);
+				Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+				Set_Enter(kSetKP05_KP06, kSceneKP06);
+			} else {
+				Delay(2000);
+				Player_Set_Combat_Mode(false);
+				Loop_Actor_Walk_To_XYZ(kActorMcCoy, -12.0f, -41.58f, 72.0f, 0, true, false, false);
+				Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
+				Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+				Game_Flag_Set(kFlagKP07toKP06);
+				Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+				Set_Enter(kSetKP05_KP06, kSceneKP06);
+			}
 			return; //true;
 		}
 	}

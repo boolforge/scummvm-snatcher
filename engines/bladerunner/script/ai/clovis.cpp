@@ -76,9 +76,7 @@ bool AIScriptClovis::Update() {
 		Actor_Set_Goal_Number(kActorClovis, kGoalClovisStartChapter5);
 	}
 
-	if (Actor_Query_Goal_Number(kActorClovis) == kGoalClovisKP06Wait
-	 && Game_Flag_Query(kFlagNotUsed657)
-	) {
+	if (Actor_Query_Goal_Number(kActorClovis) == kGoalClovisKP06Wait) {
 		Actor_Set_Goal_Number(kActorClovis, kGoalClovisKP06TalkToMcCoy);
 	}
 
@@ -88,6 +86,7 @@ bool AIScriptClovis::Update() {
 	) {
 		Actor_Set_Goal_Number(kActorClovis, kGoalClovisKP07ReplicantsAttackMcCoy);
 		Game_Flag_Set(kFlagKP07ReplicantsAttackMcCoy);
+		Music_Play(kMusicMoraji, 71, 0, 0, -1, kMusicLoopPlayOnce, 2);
 		return true;
 	}
 	return false;
@@ -132,7 +131,20 @@ void AIScriptClovis::ReceivedClue(int clueId, int fromActorId) {
 void AIScriptClovis::ClickedByPlayer() {
 	if (Actor_Query_Goal_Number(kActorClovis) == kGoalClovisGone) {
 		Actor_Face_Actor(kActorMcCoy, kActorClovis, true);
-		Actor_Says(kActorMcCoy, 8630, 16);
+		// Made it so McCoys comment is different based on his agenda. It will be dismissive with McCoy saying what disgusting if he is surly or erratic
+		// or it will be sympathetic with him saying what a waste if any other agenda is selected. This will be done for all other replicants.
+		if (_vm->_cutContent) {
+			if (Player_Query_Agenda() == kPlayerAgendaSurly
+			|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+				Actor_Says(kActorMcCoy, 8590, 18); //00-8590.AUD	Not the talkative type
+			} else if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+				Actor_Says(kActorMcCoy, 8630, 12);  // What a waste
+			} else {
+				Actor_Says(kActorMcCoy, 8665, 13); //00-8665.AUD	Disgusting.
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 8630, 16);
+		}
 	}
 }
 
@@ -170,8 +182,29 @@ bool AIScriptClovis::ShotAtAndHit() {
 			Actor_Set_Goal_Number(kActorClovis, kGoalClovisGone);
 			shotAnim();
 			Actor_Set_Targetable(kActorClovis, false);
-			ADQ_Add(kActorMcCoy, 2340, -1);
+			// McCoy will now only say I never did like poetry if he is surly or erratic.
+			if (_vm->_cutContent) {
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| (Player_Query_Agenda() == kPlayerAgendaErratic)) {
+					ADQ_Add(kActorMcCoy, 2340, -1); //00-2340.AUD	I never did like poetry.
+				}
+			} else {
+				ADQ_Add(kActorMcCoy, 2340, -1); //00-2340.AUD	I never did like poetry.
+			}
+			if (_vm->_cutContent) {
+				Game_Flag_Set(kFlagMcCoyRetiredClovis);
+			}
 			Music_Stop(3u);
+			// Made it so McCoy receives 200 chinyen when he retires Clovis.
+			if (_vm->_cutContent) {
+				if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+					Global_Variable_Increment(kVariableChinyen, 200);
+				}
+				Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 2);
+				Actor_Modify_Friendliness_To_Other(kActorGaff, kActorMcCoy, 2);
+			}
+			// Made it so the scene exits enable aftter Clovis dies.
+			Scene_Exits_Enable();
 		} else if (Actor_Query_Goal_Number(kActorClovis) == kGoalClovisKP07Wait
 		        || Actor_Query_Goal_Number(kActorClovis) == kGoalClovisKP07LayDown
 		) {
@@ -179,9 +212,26 @@ bool AIScriptClovis::ShotAtAndHit() {
 			Actor_Set_Goal_Number(kActorClovis, kGoalClovisGone);
 			shotAnim();
 			Actor_Set_Targetable(kActorClovis, false);
+			if (_vm->_cutContent) {
+				Game_Flag_Set(kFlagMcCoyRetiredClovis);
+			}
 			Music_Stop(3u);
+			if (_vm->_cutContent) {
+				if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+					Global_Variable_Increment(kVariableChinyen, 200);
+				}
+				Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 2);
+				Actor_Modify_Friendliness_To_Other(kActorGaff, kActorMcCoy, 2);
+			}
+			// Made it so the scene exits enable aftter Clovis dies.
+			Scene_Exits_Enable();
 		}
-}
+	}
+	if (Actor_Query_Goal_Number(kActorClovis) == kGoalClovisUG18Wait) {
+		Game_Flag_Set(kFlagGuzzaSaved);
+		ADQ_Flush();
+		Actor_Set_Goal_Number(kActorClovis, kGoalClovisUG18HitByMcCoy);
+	}
 	return false;
 }
 
@@ -190,17 +240,72 @@ void AIScriptClovis::Retired(int byActorId) {
 		if (Actor_Query_In_Set(kActorClovis, kSetKP07)) {
 			Global_Variable_Decrement(kVariableReplicantsSurvivorsAtMoonbus, 1);
 			Actor_Set_Goal_Number(kActorClovis, kGoalClovisGone);
+			// Made it so McCoy receives 200 chinyen and friendliness with Gaff when he retires Clovis.
+			if (_vm->_cutContent) {
+				Game_Flag_Set(kFlagMcCoyRetiredClovis);
+				Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 2);
+				Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+				if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+					Global_Variable_Increment (kVariableChinyen, 200);
+				}
+				Actor_Modify_Friendliness_To_Other(kActorGaff, kActorMcCoy, 2);
+			}
 
 			if (Global_Variable_Query(kVariableReplicantsSurvivorsAtMoonbus) == 0) {
 				Player_Loses_Control();
-				Delay(2000);
-				Player_Set_Combat_Mode(false);
-				Loop_Actor_Walk_To_XYZ(kActorMcCoy, -12.0f, -41.58f, 72.0f, 0, true, false, false);
-				Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
-				Ambient_Sounds_Remove_All_Looping_Sounds(1u);
-				Game_Flag_Set(kFlagKP07toKP06);
-				Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
-				Set_Enter(kSetKP05_KP06, kSceneKP06);
+				if (_vm->_cutContent) {
+					if (Actor_Query_In_Set(kActorRunciter, kSetKP07)) {
+						Loop_Actor_Walk_To_XYZ(kActorRunciter, -12.0f, -41.58f, 72.0f, 0, true, false, false);
+						Actor_Put_In_Set(kActorRunciter, kSetKP05_KP06);
+					}
+					if (Actor_Query_In_Set(kActorCrazylegs, kSetKP07)) {
+						Loop_Actor_Walk_To_XYZ(kActorCrazylegs, -12.0f, -41.58f, 72.0f, 0, true, false, false);
+						Actor_Put_In_Set(kActorCrazylegs, kSetKP05_KP06);
+					}
+					if (Actor_Query_In_Set(kActorGrigorian, kSetKP07)) {
+						Actor_Face_Heading(kActorGrigorian, 900, false);
+						Delay(1000);
+						Actor_Put_In_Set(kActorGrigorian, kSetKP05_KP06);
+					}
+					if (Game_Flag_Query(kFlagRunciterIsReplicant)) {
+						if (Actor_Query_Goal_Number(kActorRunciter) < kGoalRunciterDead) {
+							Delay(1000);
+							Sound_Play(kSfxSMCAL3, 100, 0, 0, 50);
+							Actor_Set_Goal_Number(kActorRunciter, kGoalRunciterDead);
+						}
+					}
+					if (Game_Flag_Query(kFlagCrazylegsIsReplicant)) {
+						if (!Game_Flag_Query(kFlagCrazylegsDead)) {
+							Delay(1000);
+							Sound_Play(kSfxSMCAL3, 100, 0, 0, 50);
+							Game_Flag_Set(kFlagCrazylegsDead);
+						}
+					}
+					if (Game_Flag_Query(kFlagGrigorianIsReplicant)) {
+						if (!Game_Flag_Query(kFlagGrigorianDead)) {
+							Delay(1000);
+							Sound_Play(kSfxSMCAL3, 100, 0, 0, 50);
+							Game_Flag_Set(kFlagGrigorianDead);
+						}
+					}
+					Delay(2000);
+					Player_Set_Combat_Mode(false);
+					Delay(2000);
+					Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
+					Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+					Game_Flag_Set(kFlagKP07toKP06);
+					Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+					Set_Enter(kSetKP05_KP06, kSceneKP06);
+				} else {
+					Delay(2000);
+					Player_Set_Combat_Mode(false);
+					Loop_Actor_Walk_To_XYZ(kActorMcCoy, -12.0f, -41.58f, 72.0f, 0, true, false, false);
+					Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
+					Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+					Game_Flag_Set(kFlagKP07toKP06);
+					Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+					Set_Enter(kSetKP05_KP06, kSceneKP06);
+				}
 				return; //true;
 			}
 		}
@@ -291,37 +396,107 @@ bool AIScriptClovis::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 
 	case kGoalClovisBB11TalkWithSadik:
 		Actor_Set_Goal_Number(kActorSadik, kGoalSadikBB11TalkWithClovis);
-		Actor_Says(kActorClovis, 10, 15);
+		// Made it so Clovis only gets annoyed at Sadik for continually beating up McCoy if Clovis has high friendliness with McCoy.
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > 50
+			&& !Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+				Actor_Says(kActorClovis, 10, 15); //05-0010.AUD	Enough!
+			} else {
+				Delay(1000);
+			}
+		} else {
+			Actor_Says(kActorClovis, 10, 15);
+		}
 		Actor_Says(kActorSadik, 0, kAnimationModeTalk);
 		Actor_Face_Actor(kActorClovis, kActorSadik, true);
 		Actor_Says(kActorClovis, 20, 13);
 		Actor_Says(kActorClovis, 30, 12);
-		Actor_Face_Actor(kActorSadik, kActorClovis, true);
-		Actor_Says(kActorSadik, 10, kAnimationModeTalk);
-		Actor_Says(kActorClovis, 40, 17);
-		Actor_Says(kActorSadik, 20, kAnimationModeTalk);
-		Actor_Face_Actor(kActorClovis, kActorMcCoy, true);
-		Actor_Face_Actor(kActorSadik, kActorMcCoy, true);
-		Actor_Says(kActorClovis, 50, 14);
+		if (_vm->_cutContent) {
+			if (Actor_Query_Intelligence(kActorSadik) == 70) {
+				Actor_Face_Actor(kActorSadik, kActorClovis, true);
+				Actor_Says(kActorSadik, 10, kAnimationModeTalk);
+				Actor_Says(kActorClovis, 40, 17);
+				Actor_Says(kActorSadik, 20, kAnimationModeTalk); //08-0020.AUD	We got problem now, mon.
+				Actor_Face_Actor(kActorClovis, kActorMcCoy, true);
+				Actor_Face_Actor(kActorSadik, kActorMcCoy, true);
+				if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > 50
+				&& !Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+					Actor_Says(kActorClovis, 50, 14); //05-0050.AUD	This one? He's not a problem. He's an opportunity.
+				}
+			} else {
+				Actor_Face_Actor(kActorClovis, kActorMcCoy, true);
+				Actor_Face_Actor(kActorSadik, kActorMcCoy, true);
+				Delay(500);
+			}
+		} else {
+			Actor_Face_Actor(kActorSadik, kActorClovis, true);
+			Actor_Says(kActorSadik, 10, kAnimationModeTalk);
+			Actor_Says(kActorClovis, 40, 17);
+			Actor_Says(kActorSadik, 20, kAnimationModeTalk); //08-0020.AUD	We got problem now, mon.
+			Actor_Face_Actor(kActorClovis, kActorMcCoy, true);
+			Actor_Face_Actor(kActorSadik, kActorMcCoy, true);
+			Actor_Says(kActorClovis, 50, 14); //05-0050.AUD	This one? He's not a problem. He's an opportunity.
+		}
 		Actor_Change_Animation_Mode(kActorClovis, kAnimationModeSit);
 		return true;
 
 	case kGoalClovisBB11TalkToMcCoy:
-		Actor_Says(kActorClovis, 60, 30);
-		Actor_Says(kActorSadik, 30, kAnimationModeTalk);
-		Actor_Says(kActorClovis, 70, 30);
-		Actor_Says(kActorClovis, 80, 30);
+		// Clovis' comment towards McCoy will be different depending on whether or not he has been helping or hunting replicants.
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > 50
+			&& !Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+				Actor_Says(kActorClovis, 60, 30); //05-0060.AUD	You're weak my friend. I expected so much more from you.
+				Delay(1000);
+			} else {
+				Actor_Says(kActorClovis, 550, 30); //05-0550.AUD	You're making me very unhappy, old friend.
+				Delay(1000);
+			}
+		} else {
+			Actor_Says(kActorClovis, 60, 30); //05-0060.AUD	You're weak my friend. I expected so much more from you.
+		}
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagSadikIsReplicant)
+			&& Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > 50
+			&& !Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+				Actor_Says(kActorSadik, 30, kAnimationModeTalk); //08-0030.AUD	I'm thinkin' our brother not hearin' too good.
+				Actor_Says(kActorClovis, 70, 30);
+				Actor_Says(kActorClovis, 80, 30);
+			}
+		} else {
+			Actor_Says(kActorSadik, 30, kAnimationModeTalk); //08-0030.AUD	I'm thinkin' our brother not hearin' too good.
+			Actor_Says(kActorClovis, 70, 30);
+			Actor_Says(kActorClovis, 80, 30);
+		}
 		Actor_Change_Animation_Mode(kActorClovis, 29);
-		Actor_Says(kActorSadik, 40, kAnimationModeTalk);
-		Actor_Says(kActorSadik, 50, kAnimationModeTalk);
-		Actor_Says(kActorClovis, 90, 13);
-		Actor_Face_Current_Camera(5, true);
-		Actor_Says(kActorClovis, 100, 17);
-		Delay(1000);
+		// Made it so Sadik has a line where he mentions Clovis' name. In the origianl game McCoy somehow knows Clovis' name even though he never hears it mentioned.
+		// Adding in this line here recifies that.
+		if (_vm->_cutContent) {
+			Actor_Says(kActorSadik, 220, kAnimationModeTalk);//08-0220.AUD	Clovis wants to see you. Bring you back into family.
+		}
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > 50
+			&& !Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+				Actor_Says(kActorSadik, 40, kAnimationModeTalk); //08-0040.AUD	You ready to give up fruitless nightmare, mon?
+				Actor_Says(kActorSadik, 50, kAnimationModeTalk); //08-0050.AUD	Come back to family?
+				Actor_Says(kActorClovis, 90, 13);
+				Actor_Face_Current_Camera(5, true);
+				Actor_Says(kActorClovis, 100, 17);
+			}
+		} else {
+			Actor_Says(kActorSadik, 40, kAnimationModeTalk); //08-0040.AUD	You ready to give up fruitless nightmare, mon?
+			Actor_Says(kActorSadik, 50, kAnimationModeTalk); //08-0050.AUD	Come back to family?
+			Actor_Says(kActorClovis, 90, 13);
+			Actor_Face_Current_Camera(5, true);
+			Actor_Says(kActorClovis, 100, 17);
+		}
+		Delay(2000);
 		if (!Game_Flag_Query(kFlagSadikIsReplicant)) {
 			Actor_Clue_Acquire(kActorMcCoy, kClueStaggeredbyPunches, true, kActorSadik);
 		}
-		Game_Flag_Set(kFlagNotUsed383);
+		// Added in the clue sighting Sadik at Bradbury which is bassically the conversation that Sadik and Clovis have on the roof of the Bradbury.
+		if (_vm->_cutContent) {
+			Actor_Clue_Acquire(kActorMcCoy, kClueSightingSadikBradbury, true, kActorSadik);
+		}
 		Game_Flag_Reset(kFlagBB11SadikFight);
 		Global_Variable_Set(kVariableChapter, 3);
 		Actor_Set_Goal_Number(kActorClovis, 200);
@@ -388,7 +563,9 @@ bool AIScriptClovis::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		return true;
 
 	case kGoalClovisStartChapter5:
-		Actor_Set_Goal_Number(kActorClovis, kGoalClovisDecide);
+		if (!_vm->_cutContent) {
+			Actor_Set_Goal_Number(kActorClovis, kGoalClovisDecide);
+		}
 		return true;
 
 	case kGoalClovisDecide:
@@ -402,18 +579,35 @@ bool AIScriptClovis::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 
 	case kGoalClovisKP06Wait:
 		Actor_Put_In_Set(kActorClovis, kSetKP05_KP06);
-		Actor_Set_At_XYZ(kActorClovis, -1072.0f, 8.26f, -708.0f, 530);
+		Actor_Set_At_XYZ(kActorClovis, 50.69f, -41.28f, 62.09f, 530);
 		return true;
 
 	case kGoalClovisKP06TalkToMcCoy:
-		Actor_Says(kActorClovis, 110, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 2255, kAnimationModeTalk);
-		Actor_Says(kActorClovis, 120, kAnimationModeTalk);
-		Actor_Says(kActorClovis, 130, kAnimationModeTalk);
-		Actor_Says(kActorClovis, 140, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 2260, kAnimationModeTalk);
-		Actor_Says(kActorClovis, 150, kAnimationModeTalk);
-		Actor_Set_Goal_Number(kActorClovis, kGoalClovisKP07Wait);
+		if (Player_Query_Current_Set() == kSetKP05_KP06) {
+			Actor_Says(kActorClovis, 110, kAnimationModeTalk);
+			if (_vm->_cutContent) {
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| (Player_Query_Agenda() == kPlayerAgendaErratic)) {
+					Actor_Says(kActorMcCoy, 2255, kAnimationModeTalk); //00-2255.AUD	She was innocent, you bastard!
+				} else {
+					Actor_Says(kActorMcCoy, 2240, kAnimationModeTalk); //00-2240.AUD	You bastard! She was an innocent!
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 2255, kAnimationModeTalk); //00-2255.AUD	She was innocent, you bastard!
+			}
+			Actor_Says(kActorClovis, 120, kAnimationModeTalk); //05-0120.AUD	Can't see it yet? You came down to Terra with us, McCoy.
+			Actor_Says(kActorClovis, 130, kAnimationModeTalk); //05-0130.AUD	The police got a hold of you and Tyrell created your past.
+			Actor_Says(kActorClovis, 140, kAnimationModeTalk); //05-0140.AUD	They made you the experiment.
+			if (_vm->_cutContent) {
+				if (Actor_Clue_Query(kActorMcCoy, kCluePhoneCallClovis)) {
+					Actor_Says(kActorMcCoy, 2260, kAnimationModeTalk); //00-2260.AUD	That line almost worked before, Clovis.
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 2260, kAnimationModeTalk); //00-2260.AUD	That line almost worked before, Clovis.
+			}
+			Actor_Says(kActorClovis, 150, kAnimationModeTalk); //05-0150.AUD	Come join me. Our final party before returning to the heavens.
+			Actor_Set_Goal_Number(kActorClovis, kGoalClovisKP07Wait);
+		}
 		return true;
 
 	case kGoalClovisKP07Wait:
@@ -439,53 +633,412 @@ bool AIScriptClovis::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		return true;
 
 	case kGoalClovisKP07TalkToMcCoy:
-		Actor_Says(kActorMcCoy, 2345, 16);
+		// Made it so McCoy only says that all the reps are dead besides Clovis if that is the case.
+		if (_vm->_cutContent) {
+			Actor_Face_Actor(kActorMcCoy, kActorClovis, true);
+			if (Game_Flag_Query(kFlagGrigorianIsReplicant)) {
+				Global_Variable_Increment(kVariableReplicantsSurvivorsAtMoonbus, 1);
+			}
+			if (Game_Flag_Query(kFlagBulletBobIsReplicant)) {
+				Global_Variable_Increment(kVariableReplicantsSurvivorsAtMoonbus, 1);
+			}
+			if (Game_Flag_Query(kFlagCrazylegsIsReplicant)) {
+				Global_Variable_Increment(kVariableReplicantsSurvivorsAtMoonbus, 1);
+			}
+			if (Game_Flag_Query(kFlagDektoraIsReplicant)) {
+				Global_Variable_Increment(kVariableReplicantsSurvivorsAtMoonbus, 1);
+			}
+			if (Game_Flag_Query(kFlagEarlyQIsReplicant)) {
+				Global_Variable_Increment(kVariableReplicantsSurvivorsAtMoonbus, 1);
+			}
+			if (Game_Flag_Query(kFlagGordoIsReplicant)) {
+				Global_Variable_Increment(kVariableReplicantsSurvivorsAtMoonbus, 1);
+			}
+			if (Game_Flag_Query(kFlagHanoiIsReplicant)) {
+				Global_Variable_Increment(kVariableReplicantsSurvivorsAtMoonbus, 1);
+			}
+			if (Game_Flag_Query(kFlagIzoIsReplicant)) {
+				Global_Variable_Increment(kVariableReplicantsSurvivorsAtMoonbus, 1);
+			}
+			if (Game_Flag_Query(kFlagLucyIsReplicant)) {
+				Global_Variable_Increment(kVariableReplicantsSurvivorsAtMoonbus, 1);
+			}
+			if (Game_Flag_Query(kFlagLutherLanceIsReplicant)) {
+				Global_Variable_Increment(kVariableReplicantsSurvivorsAtMoonbus, 1);
+			}
+			if (Game_Flag_Query(kFlagZubenIsReplicant)) {
+				Global_Variable_Increment(kVariableReplicantsSurvivorsAtMoonbus, 1);
+			}
+			if (Game_Flag_Query(kFlagRunciterIsReplicant)) {
+				Global_Variable_Increment(kVariableReplicantsSurvivorsAtMoonbus, 1);
+			}
+			if (Game_Flag_Query(kFlagGrigorianDead)) {
+				Global_Variable_Decrement(kVariableReplicantsSurvivorsAtMoonbus, 1);
+			}
+			if (Actor_Query_Goal_Number(kActorBulletBob) >= kGoalBulletBobGone) {
+				Global_Variable_Decrement(kVariableReplicantsSurvivorsAtMoonbus, 1);
+			}
+			if (Game_Flag_Query(kFlagCrazylegsDead)) {
+				Global_Variable_Decrement(kVariableReplicantsSurvivorsAtMoonbus, 1);
+			}
+			if (Actor_Query_Goal_Number(kActorDektora) >= kGoalDektoraGone) {
+				Global_Variable_Decrement(kVariableReplicantsSurvivorsAtMoonbus, 1);
+			}
+			if (Game_Flag_Query(kFlagEarlyQDead)) {
+				Global_Variable_Decrement(kVariableReplicantsSurvivorsAtMoonbus, 1);
+			}
+			if (Actor_Query_Goal_Number(kActorGordo) >= kGoalGordoGone) {
+				Global_Variable_Decrement(kVariableReplicantsSurvivorsAtMoonbus, 1);
+			}
+			if (Game_Flag_Query(kFlagHanoiDead)) {
+				Global_Variable_Decrement(kVariableReplicantsSurvivorsAtMoonbus, 1);
+			}
+			if (Actor_Query_Goal_Number(kActorIzo) < 599) {
+				Global_Variable_Decrement(kVariableReplicantsSurvivorsAtMoonbus, 1);
+			}
+			if (Actor_Query_Goal_Number(kActorLucy) >= kGoalLucyGone) {
+				Global_Variable_Decrement(kVariableReplicantsSurvivorsAtMoonbus, 1);
+			}
+			if (Actor_Query_Goal_Number(kActorLuther) >= kGoalLutherGone) {
+				Global_Variable_Decrement(kVariableReplicantsSurvivorsAtMoonbus, 1);
+			}
+			if (Actor_Query_Goal_Number(kActorZuben) >= kGoalZubenGone) {
+				Global_Variable_Decrement(kVariableReplicantsSurvivorsAtMoonbus, 1);
+			}
+			if (Actor_Query_Goal_Number(kActorRunciter) >= kGoalRunciterDead) {
+				Global_Variable_Decrement(kVariableReplicantsSurvivorsAtMoonbus, 1);
+			}
+			if (Global_Variable_Query(kVariableReplicantsSurvivorsAtMoonbus) == 0) {
+				Actor_Says(kActorMcCoy, 2345, 16); //00-2345.AUD	They're all dead. You're the last one.
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 2345, 16);
+		}
 		Actor_Says(kActorClovis, 170, -1);
 		Actor_Says(kActorClovis, 180, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 2350, 17);
-		if (!Game_Flag_Query(kFlagMcCoyAttackedReplicants)) {
-			Actor_Says(kActorMcCoy, 2355, 11);
+		Actor_Says(kActorMcCoy, 2350, 17); //00-2350.AUD	You want me to feel sorry for you.
+		// Altered the dialogue between McCoy and dying Clovis. It will play out differently depending on McCoys agenda.
+		if (_vm->_cutContent) {
+			if (Player_Query_Agenda() == kPlayerAgendaSurly
+			|| (Player_Query_Agenda() == kPlayerAgendaErratic)) {
+				if (!Game_Flag_Query(kFlagSadikIsReplicant)) {
+					Actor_Says(kActorMcCoy, 2355, 11); //00-2355.AUD	But after what you did to Maggie? No way.
+				}
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 2355, 11); //00-2355.AUD	But after what you did to Maggie? No way.
 		}
-		Actor_Says(kActorClovis, 190, -1);
-		Actor_Says(kActorClovis, 200, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 2360, 18);
-		Actor_Says(kActorClovis, 210, kAnimationModeTalk);
-		Actor_Says(kActorClovis, 220, -1);
+		Actor_Says(kActorClovis, 190, -1); //05-0190.AUD	And what about you, Ray McCoy?(coughs) After what you did to my family.
+		Actor_Says(kActorClovis, 200, kAnimationModeTalk); //05-0200.AUD	To my friends. Do you not also seek forgiveness?
+		if (_vm->_cutContent) {
+			Player_Loses_Control();
+			Loop_Actor_Walk_To_XYZ(kActorMcCoy, 54.09, -42.70, -148.65, 0, false, false, false);
+			Actor_Face_Actor(kActorMcCoy, kActorClovis, true);
+			if (Player_Query_Agenda() == kPlayerAgendaSurly
+			|| (Player_Query_Agenda() == kPlayerAgendaErratic)) {
+				Actor_Says(kActorMcCoy, 2360, 18); //00-2360.AUD	I don't need to.
+				// This flag will lead to Clovis shooting McCoy if McCoy does not shoot him first.
+				Game_Flag_Set(kFlagClovisTalkUnsympathetic);
+			} else {
+				Delay (2000);
+				Actor_Says(kActorMcCoy, 2305, 17); //00-2305.AUD	I'm sorry.
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 2360, 18); //00-2360.AUD	I don't need to.
+		}
+		Actor_Says(kActorClovis, 210, kAnimationModeTalk); //05-0210.AUD	(coughs) I thought I could cheat my destiny.
+		if (_vm->_cutContent) {
+			if (!Game_Flag_Query(kFlagClovisTalkUnsympathetic)) {
+				Actor_Says(kActorClovis, 220, -1); //05-0220.AUD	I should have cherished what little time I had instead of wasting it in one precious minute... on revenge. (coughs)
+			} else {
+				Delay(1000);
+			}
+		} else {
+			Actor_Says(kActorClovis, 220, -1); //05-0220.AUD	I should have cherished what little time I had instead of wasting it in one precious minute... on revenge. (coughs)
+		}
 		Actor_Set_Goal_Number(kActorClovis, kGoalClovisKP07SayFinalWords);
 		return true;
 
 	case kGoalClovisKP07SayFinalWords:
-		ADQ_Add(kActorClovis, 240, -1);
-		ADQ_Add(kActorClovis, 250, -1);
-		ADQ_Add(kActorClovis, 260, -1);
-		ADQ_Add(kActorClovis, 270, -1);
-		ADQ_Add_Pause(1000);
-		ADQ_Add(kActorClovis, 280, -1);
-		ADQ_Add(kActorClovis, 290, -1);
-		ADQ_Add(kActorClovis, 300, -1);
+	// Made it so Clovis will shoot McCoy if he was not sympathetic towards him. Also made it so McCoy
+	// walks to the foot of Clovis' bed as he reads the poetry. This is so Clovis will be able to shoot McCoy and since I couldn't get the shooting animation to work
+	// for Clovis he is partially obscured by McCoy making it look like Clovis shot him dead with his final breath during his dying animation.
+		if (_vm->_cutContent) {
+			Actor_Change_Animation_Mode(kActorClovis, 54);
+			Actor_Face_Actor(kActorMcCoy, kActorClovis, true);
+			Actor_Says(kActorClovis, 240, -1);
+			Actor_Says(kActorClovis, 250, -1);
+			Actor_Says(kActorClovis, 260, -1);
+			Actor_Says(kActorClovis, 270, -1);
+			Delay (1000);
+			Actor_Says(kActorClovis, 280, -1);
+			Actor_Says(kActorClovis, 290, -1);
+			Actor_Says(kActorClovis, 300, -1);
+			Music_Stop(1u);
+			if (Game_Flag_Query(kFlagClovisTalkUnsympathetic)) {
+				Actor_Change_Animation_Mode(kActorClovis, 54);
+				Delay (1000);
+				Actor_Says(kActorMcCoy, 8990, 13); //00-8990.AUD	What have you got there?
+				Delay (1000);
+				Actor_Says(kActorMcCoy, 1800, 14); //00-1800.AUD	No, wait!
+				Sound_Play(kSfxLGCAL1, 100, 0, 0, 50);
+				Actor_Force_Stop_Walking(kActorMcCoy);
+				Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeDie);
+				Actor_Change_Animation_Mode(kActorClovis, 21);
+				Player_Loses_Control();
+				Delay(500);
+				Actor_Change_Animation_Mode(kActorClovis, 54);
+				Delay(2000);
+				Actor_Put_In_Set(kActorGaff, kSetKP07);
+				Actor_Set_At_XYZ(kActorGaff, -8.83f, -41.28f, 64.63f, 0);
+				Delay(2000);
+				Loop_Actor_Walk_To_XYZ(kActorGaff, 25.50f, -42.94f, -138.72f, 0, false, false, false);
+				Actor_Face_Actor(kActorGaff, kActorMcCoy, true);
+				Delay (2000);
+				Actor_Face_Actor(kActorGaff, kActorClovis, true);
+				Delay (2000);
+				Sound_Play(kSfxLGCAL3, 100, 0, 0, 50);
+				Actor_Change_Animation_Mode(kActorClovis, 21);
+				Actor_Set_Goal_Number(kActorClovis, kGoalClovisGone);
+				Delay (2000);
+				Outtake_Play(kOuttakeEnd2, false, -1);
+
+				Game_Over();
+			} else {
+				Actor_Set_Targetable(kActorClovis, false);
+				Actor_Change_Animation_Mode(kActorClovis, kAnimationModeHit);
+				Actor_Retired_Here(kActorClovis, 12, 48, true, -1);
+				Actor_Set_Goal_Number(kActorClovis, kGoalClovisGone);
+				Music_Stop(1u);
+				Scene_Exits_Enable();
+				Player_Gains_Control();
+			}
+		} else {
+			ADQ_Add(kActorClovis, 240, -1);
+			ADQ_Add(kActorClovis, 250, -1);
+			ADQ_Add(kActorClovis, 260, -1);
+			ADQ_Add(kActorClovis, 270, -1);
+			ADQ_Add_Pause(1000);
+			ADQ_Add(kActorClovis, 280, -1);
+			ADQ_Add(kActorClovis, 290, -1);
+			ADQ_Add(kActorClovis, 300, -1);
+		}
 		return true;
 
 	case kGoalClovisKP07FlyAway:
+		if (_vm->_cutContent) {
+			Loop_Actor_Walk_To_Actor(kActorMcCoy, kActorClovis, 24, true, false);
+			Actor_Face_Actor(kActorMcCoy, kActorClovis, true);
+			Actor_Face_Actor(kActorClovis, kActorMcCoy, true);
+		}
 		Actor_Says(kActorMcCoy, 8501, kAnimationModeTalk);
 #if BLADERUNNER_ORIGINAL_BUGS
 #else
 		Actor_Face_Actor(kActorClovis, kActorMcCoy, true);
 #endif // BLADERUNNER_ORIGINAL_BUGS
 		Actor_Says(kActorClovis, 1260, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 8502, kAnimationModeTalk);
-		Actor_Says(kActorClovis, 1270, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 8504, kAnimationModeTalk);
-		Actor_Says(kActorClovis, 1290, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 8505, kAnimationModeTalk);
-		Actor_Says(kActorClovis, 1300, kAnimationModeTalk);
+		// If you have some DNA data McCoy the dialogue will be different with McCoy hesitating to to hand over the data. If he doesn't have any he just
+		// says that he hopes that the data that Clovis already has is enough.
+		if (_vm->_cutContent) {
+			Delay (1000);
+			if (Actor_Clue_Query(kActorMcCoy, kClueDNATyrell)
+			|| Actor_Clue_Query(kActorMcCoy, kClueDNASebastian)
+			|| Actor_Clue_Query(kActorMcCoy, kClueDNAChew)
+			|| Actor_Clue_Query(kActorMcCoy, kClueDNAMoraji)
+			|| Actor_Clue_Query(kActorMcCoy, kClueDNALutherLance)
+			|| Actor_Clue_Query(kActorMcCoy, kClueDNAMarcus)) {
+				if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) < 51) {
+					Actor_Says(kActorMcCoy, 8503, kAnimationModeTalk); //00-8503.AUD	I think I'll hold on to it for the moment.now. Perhaps trust will come later.
+					Delay(1000);
+				} else {
+					Actor_Change_Animation_Mode(kActorMcCoy, 23);
+					Actor_Change_Animation_Mode(kActorClovis, 23);
+					Delay(800);
+					if (Actor_Clue_Query(kActorMcCoy, kClueDNATyrell)) {
+						Item_Pickup_Spin_Effect_From_Actor(kModelAnimationDNADataDisc, kActorClovis, 0, 0);
+						Delay(1500);
+					}
+					if (Actor_Clue_Query(kActorMcCoy, kClueDNASebastian)) {
+						Item_Pickup_Spin_Effect_From_Actor(kModelAnimationDNADataDisc, kActorClovis, 0, 0);
+						Delay(1500);
+					}
+					if (Actor_Clue_Query(kActorMcCoy, kClueDNAChew)) {
+						Item_Pickup_Spin_Effect_From_Actor(kModelAnimationDNADataDisc, kActorClovis, 0, 0);
+						Delay(1500);
+					}
+					if (Actor_Clue_Query(kActorMcCoy, kClueDNAMoraji)) {
+						Item_Pickup_Spin_Effect_From_Actor(kModelAnimationDNADataDisc, kActorClovis, 0, 0);
+						Delay(1500);
+					}
+					if (Actor_Clue_Query(kActorMcCoy, kClueDNALutherLance)) {
+						Item_Pickup_Spin_Effect_From_Actor(kModelAnimationDNADataDisc, kActorClovis, 0, 0);
+						Delay(1500);
+					}
+					if (Actor_Clue_Query(kActorMcCoy, kClueDNAMarcus)) {
+						Item_Pickup_Spin_Effect_From_Actor(kModelAnimationDNADataDisc, kActorClovis, 0, 0);
+						Delay(1500);
+						if (Actor_Query_Is_In_Current_Set(kActorSadik)
+						&& Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > 50
+						&& Actor_Query_Intelligence(kActorSadik) == 90
+						&& !Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+							Actor_Face_Actor(kActorSadik, kActorMcCoy, true);
+							Actor_Face_Actor(kActorMcCoy, kActorSadik, true);
+							Actor_Face_Actor(kActorClovis, kActorSadik, true);
+							Actor_Says(kActorSadik, 280, kAnimationModeTalk); //08-0280.AUD	You for real I'm thinking.
+							Actor_Says(kActorMcCoy, 2215, 14); //00-2215.AUD	That's right.
+							Delay(1000);
+							Actor_Face_Actor(kActorMcCoy, kActorClovis, true);
+							Actor_Face_Actor(kActorClovis, kActorMcCoy, true);
+						}
+					}
+					Actor_Says(kActorMcCoy, 8170, kAnimationModeTalk); //00-8170.AUD	There you go.
+					Delay(1000);
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 8502, kAnimationModeTalk); //00-8502.AUD	I hope it's enough.
+				if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > 50
+				&& !Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+					Actor_Says(kActorClovis, 1270, kAnimationModeTalk); //05-1270.AUD	It will have to be.
+				} else {
+					Delay(1500);
+				}
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 8502, kAnimationModeTalk); //00-8502.AUD	I hope it's enough.
+			Actor_Says(kActorClovis, 1270, kAnimationModeTalk); //05-1270.AUD	It will have to be.
+		}
+		Actor_Says(kActorMcCoy, 8504, kAnimationModeTalk); //00-8504.AUD	I've got questions of my own.
+		Actor_Says(kActorClovis, 1290, kAnimationModeTalk); //05-1290.AUD	No doubt. But answers will take time. And time is precious. To all of us.
+		Actor_Says(kActorMcCoy, 8505, kAnimationModeTalk); //00-8505.AUD	It's true then. You've-- We've only got four years.
+		// Made it so Clovis will only say the DNA information will be enough to make a difference if McCoy has found ALL of the DNA information.
+		if (_vm->_cutContent) {
+			if (Actor_Query_Intelligence(kActorClovis) == 100
+			&& Actor_Query_Intelligence(kActorSadik) == 90) {
+				if (Actor_Clue_Query(kActorMcCoy, kClueDNATyrell)) {
+					if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > 50
+					&& !Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+						Actor_Says(kActorClovis, 1300, kAnimationModeTalk); //05-1300.AUD	Yes. Of course, I could be hit by lightning tomorrow but with the information
+					} else {
+						Delay(2000);
+						Actor_Says(kActorMcCoy, 1885, kAnimationModeTalk); //00-1885.AUD	I'll take that as a yes.
+						Delay(1000);
+					}
+				} else {
+					Delay(2000);
+					Actor_Says(kActorMcCoy, 1885, kAnimationModeTalk); //00-1885.AUD	I'll take that as a yes.
+					Delay(1000);
+				}
+			} else if (Actor_Query_Intelligence(kActorClovis) == 80
+			&& Actor_Query_Intelligence(kActorSadik) == 90) {
+				if (Actor_Clue_Query(kActorMcCoy, kClueDNATyrell)
+				&& Actor_Clue_Query(kActorMcCoy, kClueDNAChew)
+				&& Actor_Clue_Query(kActorMcCoy, kClueDNAMoraji)) {
+					if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > 50
+					&& !Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+						Actor_Says(kActorClovis, 1300, kAnimationModeTalk); //05-1300.AUD	Yes. Of course, I could be hit by lightning tomorrow but with the information
+					} else {
+						Delay(2000);
+						Actor_Says(kActorMcCoy, 1885, kAnimationModeTalk); //00-1885.AUD	I'll take that as a yes.
+						Delay(1000);
+					}
+				} else {
+					Delay(2000);
+					Actor_Says(kActorMcCoy, 1885, kAnimationModeTalk); //00-1885.AUD	I'll take that as a yes.
+					Delay(1000);
+				}
+			} else if (Actor_Query_Intelligence(kActorClovis) == 100
+			&& Actor_Query_Intelligence(kActorSadik) == 70) {
+				if (Actor_Clue_Query(kActorMcCoy, kClueDNATyrell)
+				&& Actor_Clue_Query(kActorMcCoy, kClueDNASebastian)
+				&& Actor_Clue_Query(kActorMcCoy, kClueDNAMarcus)) {
+					if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > 50
+					&& !Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+						Actor_Says(kActorClovis, 1300, kAnimationModeTalk); //05-1300.AUD	Yes. Of course, I could be hit by lightning tomorrow but with the information
+					} else {
+						Delay(2000);
+						Actor_Says(kActorMcCoy, 1885, kAnimationModeTalk); //00-1885.AUD	I'll take that as a yes.
+						Delay(1000);
+					}
+				} else {
+					Delay(2000);
+					Actor_Says(kActorMcCoy, 1885, kAnimationModeTalk); //00-1885.AUD	I'll take that as a yes.
+					Delay(1000);
+				}
+			} else if (Actor_Query_Intelligence(kActorClovis) == 80
+			&& Actor_Query_Intelligence(kActorSadik) == 70) {
+				if (Actor_Clue_Query(kActorMcCoy, kClueDNATyrell)
+				&& Actor_Clue_Query(kActorMcCoy, kClueDNASebastian)
+				&& Actor_Clue_Query(kActorMcCoy, kClueDNAChew)
+				&& Actor_Clue_Query(kActorMcCoy, kClueDNAMarcus)
+				&& Actor_Clue_Query(kActorMcCoy, kClueDNAMoraji)) {
+					if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > 50
+					&& !Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+						Actor_Says(kActorClovis, 1300, kAnimationModeTalk); //05-1300.AUD	Yes. Of course, I could be hit by lightning tomorrow but with the information
+					} else {
+						Delay(2000);
+						Actor_Says(kActorMcCoy, 1885, kAnimationModeTalk); //00-1885.AUD	I'll take that as a yes.
+						Delay(1000);
+					}
+				} else {
+					Delay(2000);
+					Actor_Says(kActorMcCoy, 1885, kAnimationModeTalk); //00-1885.AUD	I'll take that as a yes.
+					Delay(1000);
+				}
+			}
+		} else {
+			Actor_Says(kActorClovis, 1300, kAnimationModeTalk);
+		}
 #if BLADERUNNER_ORIGINAL_BUGS
 #else
+	if (!_vm->_cutContent) {
 		Actor_Face_Heading(kActorClovis, 780, true);
+	}
 #endif // BLADERUNNER_ORIGINAL_BUGS
-		Actor_Says(kActorClovis, 1310, kAnimationModeTalk);
+		// Made it so Clovis will only call Ray a friend if he didn't retire Dektora or Lucy and has high friendliness with Clovis.
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > 50
+			&& !Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+				Actor_Face_Heading(kActorClovis, 780, true);
+				Actor_Says(kActorClovis, 1310, kAnimationModeTalk); //05-1310.AUD	He's a hunter no more. He has come home. It's time to go, my friend.
+			}
+		} else {
+			Actor_Says(kActorClovis, 1310, kAnimationModeTalk); //05-1310.AUD	He's a hunter no more. He has come home. It's time to go, my friend.
+		}
+		// Added in a line.
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > 50
+			&& !Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+				Actor_Says(kActorMcCoy, 8506, kAnimationModeTalk); //00-8506.AUD	Where are we headed?
+			} else {
+				if (Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsLucy
+				&& Game_Flag_Query(kFlagLucyIsReplicant)) {
+					Actor_Face_Actor(kActorMcCoy, kActorLucy, true);
+					Actor_Face_Actor(kActorLucy, kActorMcCoy, true);
+					Actor_Says(kActorMcCoy, 6860, 13); //00-6860.AUD	Are you ready?
+					Actor_Says(kActorLucy, 670, 17);
+			   } else if (Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsDektora
+		       && Game_Flag_Query(kFlagDektoraIsReplicant)) {
+				   Actor_Face_Actor(kActorMcCoy, kActorDektora, true);
+				   Actor_Face_Actor(kActorDektora, kActorMcCoy, true);
+				   Actor_Says(kActorMcCoy, 6860, 13); //00-6860.AUD	Are you ready?
+				   Actor_Says(kActorDektora, 1110, 15);
+			   } else {
+				   Actor_Says(kActorMcCoy, 2115, kAnimationModeTalk); //00-2115.AUD	Let's go. There's nothing here for us anymore.
+			   }
+			}
+			Music_Stop(1u);
+			Delay(1000);
+		}
 		Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
 		Ambient_Sounds_Remove_All_Looping_Sounds(1u);
-		Outtake_Play(kOuttakeEnd4A, false, -1);
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > 50
+			&& !Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+				Outtake_Play(kOuttakeEnd4A, false, -1);
+			}
+		} else {
+			Outtake_Play(kOuttakeEnd4A, false, -1);
+		}
 		if (Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsLucy
 		 && Game_Flag_Query(kFlagLucyIsReplicant)
 		) {
@@ -560,6 +1113,13 @@ bool AIScriptClovis::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		 && Actor_Query_In_Set(kActorClovis, kSetKP07)
 		) {
 			Non_Player_Actor_Combat_Mode_On(kActorClovis, kActorCombatStateIdle, false, kActorMcCoy, 19, kAnimationModeCombatIdle, kAnimationModeCombatWalk, kAnimationModeCombatRun, 0, 0, 100, 10, 300, false);
+		}
+		if (_vm->_cutContent) {
+			if (Global_Variable_Query(kVariableChapter) == 5
+			&& Actor_Query_In_Set(kActorEarlyQ, kSetKP07)
+			) {
+				Non_Player_Actor_Combat_Mode_On(kActorEarlyQ, kActorCombatStateIdle, false, kActorMcCoy, 19, kAnimationModeCombatIdle, kAnimationModeCombatWalk, kAnimationModeCombatRun, 0, 0, 100, 10, 300, false);
+			}
 		}
 		return true;
 

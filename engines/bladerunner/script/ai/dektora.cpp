@@ -160,9 +160,24 @@ void AIScriptDektora::CompletedMovementTrack() {
 		break;
 
 	case kGoalDektoraWalkAroundAsReplicant:
-		if (Random_Query(1, 7) == 1
-		 && Actor_Query_Goal_Number(kActorEarlyQ) != 1
-		 && Actor_Query_Goal_Number(kActorEarlyQ) != 101
+	// Made it so Dektora will only buy the scorpions to kill Early Q with if Early Q is a human. This is because he can now be a replicant in cut content and if
+	// this is the case he is actually helping the replicants and he never harms Lucy. Also I made it so only replicant Dektora is willing to murder Early Q since I wanted
+	// to create further differences between the replicant and human versions of each character.
+	if (_vm->_cutContent) {
+		if (Random_Query(1, 2) == 1
+		&& !Game_Flag_Query(kFlagEarlyQIsReplicant)
+		&& Game_Flag_Query(kFlagDektoraIsReplicant)
+		&& !Game_Flag_Query(kFlagInsectDealerArrested)
+		&& !Game_Flag_Query(kFlagAR02DektoraWillBuyScorpions)
+		) {
+			Game_Flag_Set(kFlagAR02DektoraWillBuyScorpions);
+			Actor_Set_Goal_Number(kActorDektora, kGoalDektoraStartWalkingAround);
+		} else {
+			Actor_Set_Goal_Number(kActorDektora, kGoalDektoraStartWalkingAround);
+		}
+	} else if (Random_Query(1, 7) == 1
+		&& Actor_Query_Goal_Number(kActorEarlyQ) != 1
+		&& Actor_Query_Goal_Number(kActorEarlyQ) != 101
 		) {
 			Game_Flag_Set(kFlagAR02DektoraWillBuyScorpions);
 			Actor_Set_Goal_Number(kActorDektora, kGoalDektoraStartWalkingAround);
@@ -172,16 +187,18 @@ void AIScriptDektora::CompletedMovementTrack() {
 		break;
 
 	case kGoalDektoraWalkAroundAsHuman:
-		if (Random_Query(1, 5) == 1
-		 && Actor_Query_Goal_Number(kActorEarlyQ) != 1
-		 && Actor_Query_Goal_Number(kActorEarlyQ) != 101
-		) {
+	if (Random_Query(1, 5) == 1
+		&& Actor_Query_Goal_Number(kActorEarlyQ) != 1
+		&& Actor_Query_Goal_Number(kActorEarlyQ) != 101
+	) {
+		if (!_vm->_cutContent) {
 			Game_Flag_Set(kFlagAR02DektoraWillBuyScorpions);
 			Actor_Set_Goal_Number(kActorDektora, kGoalDektoraStartWalkingAround);
-		} else {
-			Actor_Set_Goal_Number(kActorDektora, kGoalDektoraStartWalkingAround);
 		}
-		break;
+	} else {
+		Actor_Set_Goal_Number(kActorDektora, kGoalDektoraStartWalkingAround);
+	}
+	break;
 
 	case kGoalDektoraNR11WalkAway:
 		Actor_Set_Goal_Number(kActorDektora, kGoalDektoraNR11RanAway);
@@ -215,9 +232,36 @@ void AIScriptDektora::ReceivedClue(int clueId, int fromActorId) {
 }
 
 void AIScriptDektora::ClickedByPlayer() {
+	if (_vm->_cutContent) {
+		if (Actor_Query_In_Set(kActorDektora, kSetKP07)) {
+			if (Actor_Query_Goal_Number(kActorDektora) < kGoalDektoraGone) {
+				Loop_Actor_Walk_To_Actor(kActorMcCoy, kActorDektora, 24, false, false);
+				Actor_Face_Actor(kActorMcCoy, kActorDektora, true);
+				Actor_Face_Actor(kActorDektora, kActorMcCoy, true);
+				Actor_Says(kActorMcCoy, 7960, 13); //00-7960.AUD	Dektora?
+				Actor_Says(kActorDektora, 2620, kAnimationModeTalk); //03-2620.AUD	Hmm?
+				Actor_Says(kActorMcCoy, 2755, 4);                  // AreYouAlrightALittlePale
+				Actor_Says(kActorDektora, 2090, kAnimationModeTalk); //03-2090.AUD	Oh.
+				Delay(1000);
+				Actor_Says(kActorMcCoy, 8225, 13); //00-8225.AUD	Just relax.
+				Delay(1000);
+			}
+		}
+	}
 	if (Actor_Query_Goal_Number(kActorDektora) == kGoalDektoraGone) {
 		Actor_Face_Actor(0, kActorDektora, true);
-		Actor_Says(kActorMcCoy, 8630, 12);  // What a waste
+		if (_vm->_cutContent) {
+			if (Player_Query_Agenda() == kPlayerAgendaSurly
+			|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+				Actor_Says(kActorMcCoy, 8590, 18); //00-8590.AUD	Not the talkative type
+			} else if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+				Actor_Says(kActorMcCoy, 8630, 12);  // What a waste
+			} else {
+				Actor_Says(kActorMcCoy, 8665, 13); //00-8665.AUD	Disgusting.
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 8665, 14);
+		}
 		return; //true;
 	}
 
@@ -227,14 +271,18 @@ void AIScriptDektora::ClickedByPlayer() {
 	}
 
 	if (Actor_Query_Goal_Number(kActorDektora) == kGoalDektoraNR08Dance) {
-		Game_Flag_Set(kFlagNR08TouchedDektora);
-		AI_Movement_Track_Flush(kActorHanoi);
-		Actor_Force_Stop_Walking(kActorMcCoy);
+		// Made it so this option is only available in vanilla mode. It makes no sense for McCoy to be able to touch Dektora when she is 30 feet in the air.
+		// Not to mention the fact that there is no dialogue that references this act of assault that McCoy commited.
+		if (!_vm->_cutContent) {
+			Game_Flag_Set(kFlagNR08TouchedDektora);
+			AI_Movement_Track_Flush(kActorHanoi);
+			Actor_Force_Stop_Walking(kActorMcCoy);
 #if BLADERUNNER_ORIGINAL_BUGS
 		// this is a redundant call
 		Player_Loses_Control();
 #endif
-		Actor_Set_Goal_Number(kActorHanoi, kGoalHanoiThrowOutMcCoy);
+			Actor_Set_Goal_Number(kActorHanoi, kGoalHanoiThrowOutMcCoy);
+		}
 		return; //true;
 	}
 
@@ -277,7 +325,7 @@ bool AIScriptDektora::ShotAtAndHit() {
 		Actor_Set_Health(kActorDektora, 100, 100);
 		if (_vm->_cutContent) {
 		// add hit sounds with small probability
-			switch (Random_Query(1, 10)) {
+			switch (Random_Query(1, 2)) {
 			case 1:
 				Sound_Play_Speech_Line(kActorDektora, 9000, 65, 0, 99);
 				break;
@@ -325,7 +373,9 @@ bool AIScriptDektora::ShotAtAndHit() {
 
 void AIScriptDektora::Retired(int byActorId) {
 	if (byActorId == kActorMcCoy) {
-		Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, -5);
+		if (!_vm->_cutContent) {
+			Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, -5);
+		}
 	}
 
 	if (byActorId == kActorSteele
@@ -338,17 +388,70 @@ void AIScriptDektora::Retired(int byActorId) {
 	if (Actor_Query_In_Set(kActorDektora, kSetKP07)) {
 		Global_Variable_Decrement(kVariableReplicantsSurvivorsAtMoonbus, 1);
 		Actor_Set_Goal_Number(kActorDektora, kGoalDektoraGone);
+		if (_vm->_cutContent) {
+			Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 2);
+			Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+			if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+				Global_Variable_Increment (kVariableChinyen, 200);
+			}
+			Actor_Modify_Friendliness_To_Other(kActorGaff, kActorMcCoy, 2);
+		}
 
 		if (Global_Variable_Query(kVariableReplicantsSurvivorsAtMoonbus) == 0) {
 			Player_Loses_Control();
-			Delay(2000);
-			Player_Set_Combat_Mode(false);
-			Loop_Actor_Walk_To_XYZ(kActorMcCoy, -12.0f, -41.58f, 72.0f, 0, true, false, false);
-			Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
-			Ambient_Sounds_Remove_All_Looping_Sounds(1u);
-			Game_Flag_Set(kFlagKP07toKP06);
-			Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
-			Set_Enter(kSetKP05_KP06, kSceneKP06);
+			if (_vm->_cutContent) {
+				if (Actor_Query_In_Set(kActorRunciter, kSetKP07)) {
+					Loop_Actor_Walk_To_XYZ(kActorRunciter, -12.0f, -41.58f, 72.0f, 0, true, false, false);
+					Actor_Put_In_Set(kActorRunciter, kSetKP05_KP06);
+				}
+				if (Actor_Query_In_Set(kActorCrazylegs, kSetKP07)) {
+					Loop_Actor_Walk_To_XYZ(kActorCrazylegs, -12.0f, -41.58f, 72.0f, 0, true, false, false);
+					Actor_Put_In_Set(kActorCrazylegs, kSetKP05_KP06);
+				}
+				if (Actor_Query_In_Set(kActorGrigorian, kSetKP07)) {
+					Actor_Face_Heading(kActorGrigorian, 900, false);
+					Delay(1000);
+					Actor_Put_In_Set(kActorGrigorian, kSetKP05_KP06);
+				}
+				if (Game_Flag_Query(kFlagRunciterIsReplicant)) {
+					if (Actor_Query_Goal_Number(kActorRunciter) < kGoalRunciterDead) {
+						Delay(1000);
+						Sound_Play(kSfxSMCAL3, 100, 0, 0, 50);
+						Actor_Set_Goal_Number(kActorRunciter, kGoalRunciterDead);
+					}
+				}
+				if (Game_Flag_Query(kFlagCrazylegsIsReplicant)) {
+					if (!Game_Flag_Query(kFlagCrazylegsDead)) {
+						Delay(1000);
+						Sound_Play(kSfxSMCAL3, 100, 0, 0, 50);
+						Game_Flag_Set(kFlagCrazylegsDead);
+					}
+				}
+				if (Game_Flag_Query(kFlagGrigorianIsReplicant)) {
+					if (!Game_Flag_Query(kFlagGrigorianDead)) {
+						Delay(1000);
+						Sound_Play(kSfxSMCAL3, 100, 0, 0, 50);
+						Game_Flag_Set(kFlagGrigorianDead);
+					}
+				}
+				Delay(2000);
+				Player_Set_Combat_Mode(false);
+				Delay(2000);
+				Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
+				Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+				Game_Flag_Set(kFlagKP07toKP06);
+				Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+				Set_Enter(kSetKP05_KP06, kSceneKP06);
+			} else {
+				Delay(2000);
+				Player_Set_Combat_Mode(false);
+				Loop_Actor_Walk_To_XYZ(kActorMcCoy, -12.0f, -41.58f, 72.0f, 0, true, false, false);
+				Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
+				Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+				Game_Flag_Set(kFlagKP07toKP06);
+				Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+				Set_Enter(kSetKP05_KP06, kSceneKP06);
+			}
 			return; //true;
 		}
 	}
@@ -386,8 +489,24 @@ bool AIScriptDektora::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		}
 
 		AI_Movement_Track_Append_With_Facing(kActorDektora, 288, 35, 528);
-
-		if (Random_Query(1, 2) == 1
+		// If Early Q is a replicant he actually cares about the other replicants and is helping them out. Because of this he never assaults Lucy
+		// therefore Dektora never buys the scorpions since she has no reason to kill Early Q.
+		if (_vm->_cutContent) {
+			if (Random_Query(1, 2) == 1) {
+				if (!Game_Flag_Query(kFlagEarlyQIsReplicant)
+				&& Game_Flag_Query(kFlagDektoraIsReplicant)
+				&& !Game_Flag_Query(kFlagInsectDealerArrested)) {
+					if (Game_Flag_Query(kFlagAR02DektoraWillBuyScorpions)) {
+						AI_Movement_Track_Append(kActorDektora, 289, 0);
+						AI_Movement_Track_Append_With_Facing(kActorDektora, 290, 2, 979);
+						AI_Movement_Track_Append(kActorDektora, 289, 0);
+						AI_Movement_Track_Append(kActorDektora, 39, 120);
+					} else {
+						AI_Movement_Track_Append(kActorDektora, 39, 180);
+					}
+				}
+			}
+		} else if (Random_Query(1, 2) == 1
 		 && Game_Flag_Query(kFlagAR02DektoraWillBuyScorpions)
 		) {
 			AI_Movement_Track_Append(kActorDektora, 289, 0);
@@ -475,7 +594,9 @@ bool AIScriptDektora::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		}
 
 		if (Player_Query_Current_Scene() == kSceneNR08) {
-			Actor_Set_Goal_Number(kActorHanoi, kGoalHanoiNR08Leave);
+			if (!_vm->_cutContent) {
+				Actor_Set_Goal_Number(kActorHanoi, kGoalHanoiNR08Leave);
+			}
 		} else {
 			Game_Flag_Reset(kFlagNR08McCoyWatchingShow);
 		}
@@ -501,8 +622,44 @@ bool AIScriptDektora::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 	case kGoalDektoraNR10AttackMcCoy:
 		Actor_Set_At_XYZ(kActorDektora, -99.0f, 2.88f, -202.0f, 911);
 		Actor_Set_Invisible(kActorDektora, false);
-		Actor_Change_Animation_Mode(kActorDektora, 70);
-		Actor_Retired_Here(kActorMcCoy, 12, 12, true, -1);
+		// This is code for a fight scene between McCoy and Dektora in the projection room.
+		if (_vm->_cutContent) {
+			Music_Play(kMusicBeating1, 71, 0, 0, -1, kMusicLoopPlayOnce, 2);
+			Actor_Change_Animation_Mode(kActorDektora, 4);
+			Delay(1000);
+			Actor_Change_Animation_Mode(kActorDektora, 70);
+			Delay(200);
+			Actor_Change_Animation_Mode(kActorMcCoy, 22);
+			Delay(1000);
+			Loop_Actor_Walk_To_XYZ(kActorMcCoy, -89.16, -0.25, -55.81, 0, false, true, false);
+			Actor_Face_Actor(kActorDektora, kActorMcCoy, true);
+			Actor_Face_Actor(kActorMcCoy, kActorDektora, true);
+			Sound_Play(kSfxGUNH1A, 100, 0, 0, 50);
+			Actor_Change_Animation_Mode(kActorMcCoy, 6);
+			Delay(200);
+			Loop_Actor_Walk_To_XYZ(kActorDektora, -96.45, -0.23, -101.03, 0, false, true, false);
+			Actor_Change_Animation_Mode(kActorDektora, 71);
+			Delay(500);
+			Ambient_Sounds_Play_Sound(kSfxKICK1, 90, 99, 0, 0);
+			Actor_Change_Animation_Mode(kActorMcCoy, 22);
+			Delay(1000);
+			Loop_Actor_Walk_To_XYZ(kActorMcCoy, 17.94, -0.25, -81.05, 0, false, true, false);
+			Actor_Face_Actor(kActorDektora, kActorMcCoy, true);
+			Actor_Face_Actor(kActorMcCoy, kActorDektora, true);
+			Sound_Play(kSfxGUNH1A, 100, 0, 0, 50);
+			Actor_Change_Animation_Mode(kActorMcCoy, 6);
+			Delay(200);
+			Loop_Actor_Walk_To_XYZ(kActorDektora, -18.87, -0.25, -64.81, 0, false, true, false);
+			Actor_Change_Animation_Mode(kActorDektora, 70);
+			Delay(500);
+			Ambient_Sounds_Play_Sound(kSfxKICK1, 90, 99, 0, 0);
+			Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeDie);
+			Actor_Retired_Here(kActorMcCoy, 12, 12, true, -1);
+			Delay(2000);
+		} else {
+			Actor_Change_Animation_Mode(kActorDektora, 70);
+			Actor_Retired_Here(kActorMcCoy, 12, 12, true, -1);
+		}
 		break;
 
 	case kGoalDektoraNR11Hiding:
@@ -796,7 +953,9 @@ bool AIScriptDektora::UpdateAnimation(int *animation, int *frame) {
 		if (_animationFrame == 6
 		 && Actor_Query_Goal_Number(kActorDektora) == kGoalDektoraNR10AttackMcCoy
 		) {
-			Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeDie);
+			if (!_vm->_cutContent) {
+				Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeDie);
+			}
 		}
 
 		if (_animationFrame == 3) {

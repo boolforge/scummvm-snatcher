@@ -93,12 +93,30 @@ void AIScriptLeon::ReceivedClue(int clueId, int fromActorId) {}
 
 void AIScriptLeon::ClickedByPlayer() {
 	if (Actor_Query_Goal_Number(kActorLeon) == kGoalLeonHoldingDeskClerk) {
-		Game_Flag_Set(kFlagCT09LeonInterrupted);
-		Player_Loses_Control();
-		Actor_Face_Actor(kActorMcCoy, kActorLeon, true);
-		ADQ_Flush();
-		Actor_Says(kActorMcCoy, 495, kAnimationModeTalk);
-		Actor_Set_Goal_Number(kActorLeon, kGoalLeonReleaseDeskClerk);
+		if (_vm->_cutContent) {
+			if (Player_Query_Agenda() == kPlayerAgendaSurly
+			|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+				Player_Loses_Control();
+				Actor_Face_Actor(kActorMcCoy, kActorLeon, true);
+				ADQ_Flush();
+				Actor_Says(kActorMcCoy, 495, kAnimationModeTalk); //00-0495.AUD	Excuse me, fellas.
+				Actor_Set_Goal_Number(kActorLeon, kGoalLeonReleaseDeskClerk);
+			} else {
+				Game_Flag_Set(kFlagCT09LeonInterrupted);
+				Player_Loses_Control();
+				Actor_Face_Actor(kActorMcCoy, kActorLeon, true);
+				ADQ_Flush();
+				Actor_Says(kActorMcCoy, 500, 14);
+				Actor_Set_Goal_Number(kActorLeon, kGoalLeonReleaseDeskClerk);
+			}
+		} else {
+			Game_Flag_Set(kFlagCT09LeonInterrupted);
+			Player_Loses_Control();
+			Actor_Face_Actor(kActorMcCoy, kActorLeon, true);
+			ADQ_Flush();
+			Actor_Says(kActorMcCoy, 495, kAnimationModeTalk); //00-0495.AUD	Excuse me, fellas.
+			Actor_Set_Goal_Number(kActorLeon, kGoalLeonReleaseDeskClerk);
+		}
 		//return true;
 	}
 	//return false;
@@ -190,6 +208,9 @@ bool AIScriptLeon::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 	case kGoalLeonTalkToMcCoy:
 		Actor_Face_Actor(kActorLeon, kActorMcCoy, true);
 		Player_Set_Combat_Mode(false);
+		if (_vm->_cutContent) {
+			Player_Gains_Control();
+		}
 		Actor_Says(kActorLeon, 30, 12);
 		Actor_Face_Actor(kActorMcCoy, kActorLeon, true);
 		if (Player_Query_Combat_Mode()) {
@@ -208,27 +229,62 @@ bool AIScriptLeon::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		Loop_Actor_Walk_To_XYZ(kActorLeon, 198.0f, 349.0f, 865.0f, 0, false, false, false);
 		Actor_Face_Actor(kActorLeon, kActorMcCoy, true);
 		Actor_Face_Actor(kActorMcCoy, kActorLeon, true);
-		if (Actor_Clue_Query(kActorMcCoy, kClueWantedPoster)) { // there is no way how to obtain this poster
+		if (Actor_Clue_Query(kActorMcCoy, kClueWantedPoster) // there is no way how to obtain this poster
+		&& !Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)
+		&& Player_Query_Agenda() != kPlayerAgendaPolite) {
 			Actor_Says_With_Pause(kActorMcCoy, 525, 0.2f, 14);
 			Actor_Says(kActorLeon, 90, 13);
 			Actor_Says(kActorMcCoy, 530, 16);
 			Actor_Set_Goal_Number(kActorLeon, kGoalLeonApproachMcCoy);
 		} else {
-			Actor_Says_With_Pause(kActorMcCoy, 535, 0.8f, 17);
-			Actor_Says(kActorLeon, 100, 13);
-			Actor_Says_With_Pause(kActorMcCoy, 540, 0.0f, 19);
-			Actor_Says(kActorLeon, 110, kAnimationModeTalk);
-			Actor_Says(kActorMcCoy, 550, 17);
-			Actor_Says(kActorMcCoy, 555, 18);
-			Actor_Says(kActorLeon, 120, 13);
-			Actor_Says(kActorMcCoy, 560, kAnimationModeTalk);
-			Actor_Says_With_Pause(kActorLeon, 130, 0.8f, kAnimationModeTalk);
-			Actor_Face_Current_Camera(kActorMcCoy, true);
-			Actor_Says(kActorMcCoy, 565, 18);
-			Actor_Face_Actor(kActorMcCoy, kActorLeon, true);
+			// Made it McCoys conversation with Leon will be different based upon whether or not McCoy helped the desk clerk.
+			// If McCoy helped the clerk he will be concerned about him and if he didn't he couldn't care less.
+			Actor_Says_With_Pause(kActorMcCoy, 535, 0.8f, 17); //00-0535.AUD	What about him?
+			Actor_Says(kActorLeon, 100, 13); //62-0100.AUD	Nothing, I just thought you were gonna arrest me. That's all.
+			if (_vm->_cutContent) {
+				if (!Game_Flag_Query(kFlagCT09LeonInterrupted)) {
+					Actor_Says_With_Pause(kActorMcCoy, 540, 0.0f, 19); //00-0540.AUD	I don't care about your little run-in with the manager, okay? I'm looking for a couple of Replicants.
+					Actor_Says(kActorLeon, 110, kAnimationModeTalk); //62-0110.AUD	Can't help you there, friend.
+				}
+			} else {
+				Actor_Says_With_Pause(kActorMcCoy, 540, 0.0f, 19); //00-0540.AUD	I don't care about your little run-in with the manager, okay? I'm looking for a couple of Replicants.
+				Actor_Says(kActorLeon, 110, kAnimationModeTalk); //62-0110.AUD	Can't help you there, friend.
+			}
+			Actor_Says(kActorMcCoy, 550, 17); //00-0550.AUD	Maybe the clerk can tell me who was renting that room back there.
+			if (_vm->_cutContent) {
+				if (Game_Flag_Query(kFlagCT09LeonInterrupted)) {
+					Actor_Says(kActorMcCoy, 555, 18); //00-0555.AUD	Why were you hassling him?
+					Actor_Says(kActorLeon, 120, 13); //62-0120.AUD	He let these creeps in my room. I'm a very private person.
+					Actor_Says(kActorMcCoy, 560, kAnimationModeTalk);
+					Actor_Says_With_Pause(kActorLeon, 130, 0.8f, kAnimationModeTalk); //62-0130.AUD	Nothing, friend. I ain't done nothing.
+					Actor_Face_Current_Camera(kActorMcCoy, true);
+					if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+						Actor_Says(kActorMcCoy, 565, 18); //00-0565.AUD	We're all innocents, aren't we?
+					} else {
+						Actor_Says(kActorMcCoy, 4880, 13); //00-4880.AUD	Is that right?
+					}
+					Actor_Face_Actor(kActorMcCoy, kActorLeon, true);
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 555, 18); //00-0555.AUD	Why were you hassling him?
+				Actor_Says(kActorLeon, 120, 13); //62-0120.AUD	He let these creeps in my room. I'm a very private person.
+				Actor_Says(kActorMcCoy, 560, kAnimationModeTalk);
+				Actor_Says_With_Pause(kActorLeon, 130, 0.8f, kAnimationModeTalk); //62-0130.AUD	Nothing, friend. I ain't done nothing.
+				Actor_Face_Current_Camera(kActorMcCoy, true);
+				Actor_Says(kActorMcCoy, 565, 18);
+				Actor_Face_Actor(kActorMcCoy, kActorLeon, true);
+			}
 			Actor_Says(kActorLeon, 140, 12);
-			Actor_Says_With_Pause(kActorMcCoy, 570, 0.0f, 17);
-			Actor_Says_With_Pause(kActorMcCoy, 575, 1.2f, 13);
+			Actor_Says_With_Pause(kActorMcCoy, 570, 0.0f, 17); //00-0570.AUD	Just help me out here a little more. You seen a big Rasta guy around here?
+			// Made it so McCoy only mentions Clovis' description if he has a clue which gave him that information.
+			if (_vm->_cutContent) {
+				if (Actor_Clue_Query(kActorMcCoy, kClueAnimalMurderSuspect)
+				|| Actor_Clue_Query(kActorMcCoy, kClueMorajiInterview)) {
+					Actor_Says_With_Pause(kActorMcCoy, 575, 1.2f, 13); //00-0575.AUD	Or a guy with a beard and dark eyes?
+				}
+			} else {
+				Actor_Says_With_Pause(kActorMcCoy, 575, 1.2f, 13); //00-0575.AUD	Or a guy with a beard and dark eyes?
+			}
 			Actor_Says(kActorLeon, 150, kAnimationModeTalk);
 			Actor_Says(kActorMcCoy, 580, kAnimationModeTalk);
 			Actor_Says(kActorLeon, 160, 13);
@@ -241,11 +297,27 @@ bool AIScriptLeon::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		return true;
 
 	case kGoalLeonPunchMcCoy:
+	// Made it so Leon now punches McCoy twice. McCoy seems to struggle a bit when he says 'I'm thinking of changing jobs' so it makes sense for
+	// him to be hit here. Also made other improvements to this encounter.
 		Player_Loses_Control();
-		Actor_Says(kActorLeon, 40, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 510, kAnimationModeTalk);
-		Actor_Says(kActorLeon, 50, kAnimationModeTalk);
+		Actor_Face_Actor(kActorMcCoy, kActorLeon, true);
+		Actor_Face_Actor(kActorLeon, kActorMcCoy, true);
+		Actor_Says(kActorLeon, 40, kAnimationModeTalk); //62-0040.AUD	LPD, huh? You wouldn't be a Blade Runner would ya?
+		Actor_Says(kActorMcCoy, 7895, kAnimationModeTalk); //00-7895.AUD	No. I--
 		Actor_Change_Animation_Mode(kActorLeon, kAnimationModeCombatAttack);
+		Music_Play(kMusicBeating1, 71, 0, 0, -1, kMusicLoopPlayOnce, 2);
+		Delay (500);
+		Ambient_Sounds_Play_Sound(kSfxKICK2, 90, 99, 0, 0);
+		Actor_Says(kActorMcCoy, 8670, 21); //00-8670.AUD	(grunts)
+		Delay (500);
+		Actor_Says(kActorMcCoy, 510, kAnimationModeTalk); //00-0510.AUD	I'm thinking of changing jobs.
+		Actor_Says(kActorLeon, 50, kAnimationModeTalk); //62-0050.AUD	You should have done it long ago. Now you're out of time, LPD. Good night!
+		Actor_Start_Speech_Sample(kActorMcCoy, 8509); //00-8509.AUD	Wait a minute.
+		Actor_Change_Animation_Mode(kActorLeon, kAnimationModeCombatAttack);
+		Delay (500);
+		Ambient_Sounds_Play_Sound(kSfxKICK2, 90, 99, 0, 0);
+		Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeDie);
+		Actor_Retired_Here(kActorMcCoy, 12, 12, true, -1);
 		return false;
 
 	case kGoalLeonLeave:
@@ -376,11 +448,6 @@ bool AIScriptLeon::UpdateAnimation(int *animation, int *frame) {
 	case 10:
 		*animation = kModelLeonPunchAttack;
 		++_animationFrame;
-		if (_animationFrame == 6) {
-			Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeDie);
-			Actor_Retired_Here(kActorMcCoy, 12, 12, true, -1);
-		}
-
 		if (_animationFrame >= Slice_Animation_Query_Number_Of_Frames(*animation)) {
 			*animation = kModelLeonIdle;
 			_animationFrame = 0;

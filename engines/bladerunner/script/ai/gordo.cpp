@@ -49,14 +49,14 @@ void AIScriptGordo::Initialize() {
 bool AIScriptGordo::Update() {
 	if (Global_Variable_Query(kVariableChapter) == 1) {
 		if (Actor_Query_Goal_Number(kActorGordo) == kGoalGordoDefault
-		 && Actor_Query_Friendliness_To_Other(kActorGordo, kActorMcCoy) < 48
-		 && Actor_Query_Is_In_Current_Set(kActorGordo)
+		&& Actor_Query_Friendliness_To_Other(kActorGordo, kActorMcCoy) < 48
+		&& Actor_Query_Is_In_Current_Set(kActorGordo)
 		) {
 			Actor_Set_Goal_Number(kActorGordo, kGoalGordoCT01StandUp);
 			return true;
 		}
 		if (Actor_Query_Which_Set_In(kActorMcCoy) == kSetCT03_CT04
-		 && Actor_Query_Which_Set_In(kActorGordo) == kSetCT01_CT12
+		&& Actor_Query_Which_Set_In(kActorGordo) == kSetCT01_CT12
 		) {
 			Actor_Set_Goal_Number(kActorGordo, kGoalGordoCT01WalkAway);
 			return true;
@@ -128,36 +128,77 @@ void AIScriptGordo::CompletedMovementTrack() {
 		) {
 			Actor_Force_Stop_Walking(kActorMcCoy);
 			Player_Loses_Control();
-			Player_Set_Combat_Mode(true);
-			// we need to set McCoy to Combat Aim via callChangeAnimationMode() (which is forced)
-			// Changing the animation to "combat aim" via Actor_Change_Animation_Mode() won't work here
-			// (probably because we just switched to combat mode and animation was just set to combat idle)
-			// Also note that changing the animation via Actor_Says does not work when in combat mode (at all)!
-			// callChangeAnimationMode() does not actually set the _animationMode member for the actor's AI
-			// it just changes the animation, so to return back to idle (while player has not control)
-			// we will call the callChangeAnimationMode() again.
-			// Note the calling the Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeCombatAim) won't work
-			//		and McCoy will still use the Combat Idle animation in that case
-			// see also: kGoalEarlyQNR04McCoyPulledGun for Early Q AI script
-			Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeCombatIdle);
-			_vm->_aiScripts->callChangeAnimationMode(kActorMcCoy, kAnimationModeCombatAim);
-			Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
-			Actor_Face_Actor(kActorGordo, kActorMcCoy, true);
 			if (_vm->_cutContent) {
-				Actor_Says(kActorMcCoy, 460, kAnimationModeCombatAim);
-			}
-			Actor_Says(kActorGordo, 50, 13);
-			if (_vm->_cutContent) {
-				_vm->_aiScripts->callChangeAnimationMode(kActorMcCoy, kAnimationModeCombatIdle);
-				Actor_Says(kActorMcCoy, 465, kAnimationModeCombatIdle);
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| (Player_Query_Agenda() == kPlayerAgendaErratic)) {
+					Player_Set_Combat_Mode(true);
+					Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeCombatIdle);
+					_vm->_aiScripts->callChangeAnimationMode(kActorMcCoy, kAnimationModeCombatAim);
+					Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
+					Actor_Face_Actor(kActorGordo, kActorMcCoy, true);
+					Actor_Says(kActorMcCoy, 460, kAnimationModeCombatAim);
+					Actor_Says(kActorGordo, 50, 13);
+					Actor_Says(kActorMcCoy, 465, kAnimationModeCombatAim);
+					Actor_Says(kActorGordo, 60, 14);
+					Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, -2);
+					Player_Set_Combat_Mode(false);
+					Scene_Exits_Enable();
+				} else {
+					Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
+					Actor_Face_Actor(kActorGordo, kActorMcCoy, true);
+					Actor_Says(kActorMcCoy, 4825, 18); //00-4825.AUD	What are you doing here?
+					Delay(1000);
+					Actor_Says(kActorGordo, 620, 16); //02-0620.AUD		Look I'd love to stay and jawbone but the show must go on, you dig?
+					Scene_Exits_Enable();
+				}
 			} else {
-				Actor_Says(kActorMcCoy, 465, kAnimationModeCombatAim);
+				Player_Set_Combat_Mode(true);
+				// we need to set McCoy to Combat Aim via callChangeAnimationMode() (which is forced)
+				// Changing the animation to "combat aim" via Actor_Change_Animation_Mode() won't work here
+				// (probably because we just switched to combat mode and animation was just set to combat idle)
+				// Also note that changing the animation via Actor_Says does not work when in combat mode (at all)!
+				// callChangeAnimationMode() does not actually set the _animationMode member for the actor's AI
+				// it just changes the animation, so to return back to idle (while player has not control)
+				// we will call the callChangeAnimationMode() again.
+				// Note the calling the Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeCombatAim) won't work
+				//		and McCoy will still use the Combat Idle animation in that case
+				// see also: kGoalEarlyQNR04McCoyPulledGun for Early Q AI script
+				Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeCombatIdle);
+				_vm->_aiScripts->callChangeAnimationMode(kActorMcCoy, kAnimationModeCombatAim);
+				Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
+				Actor_Face_Actor(kActorGordo, kActorMcCoy, true);
+				Actor_Says(kActorMcCoy, 460, kAnimationModeCombatAim);
+				Actor_Says(kActorGordo, 50, 13);
+				if (_vm->_cutContent) {
+					_vm->_aiScripts->callChangeAnimationMode(kActorMcCoy, kAnimationModeCombatIdle);
+					Actor_Says(kActorMcCoy, 465, kAnimationModeCombatIdle);
+				} else {
+					Actor_Says(kActorMcCoy, 465, kAnimationModeCombatAim);
+				}
+				Actor_Says(kActorGordo, 60, 14);
+				Player_Set_Combat_Mode(false);
+
 			}
-			Actor_Says(kActorGordo, 60, 14);
-			Player_Set_Combat_Mode(false);
+			if (_vm->_cutContent) {
+				Actor_Set_Goal_Number(kActorGordo, kGoalGordoCT05Leave);
+				Delay(2000);
+				Player_Loses_Control();
+				Loop_Actor_Walk_To_XYZ(kActorMcCoy, -128.42f, -109.91f, 112.83f, 0, true, false, false);
+				Player_Gains_Control();
+				Scene_Exits_Enable();
+				Overlay_Remove("CT05OVER");
+				Game_Flag_Set(kFlagCT05toCT12);
+				Set_Enter(kSetCT01_CT12, kSceneCT12);
+			}
 			Player_Gains_Control();
 		}
-		Actor_Clue_Acquire(kActorGordo, kClueMcCoyRetiredZuben, true, -1);
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagZubenRetired)) {
+				Actor_Clue_Acquire(kActorGordo, kClueMcCoyRetiredZuben, true, -1);
+			}
+		} else {
+			Actor_Clue_Acquire(kActorGordo, kClueMcCoyRetiredZuben, true, -1);
+		}
 		Actor_Set_Goal_Number(kActorGordo, kGoalGordoCT05Leave);
 		return;// true;
 	}
@@ -200,7 +241,25 @@ void AIScriptGordo::CompletedMovementTrack() {
 	}
 
 	if (Actor_Query_Goal_Number(kActorGordo) == kGoalGordoNR02RunAway3) {
-		if (Game_Flag_Query(kFlagGordoIsReplicant)) {
+		// Altered the code here slightly so if McCoy doesn't have enough clues to conclude that Gordo is guilty Gordo will not attack McCoy since McCoy has nothing on him.
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagGordoIsReplicant)) {
+				if (Global_Variable_Query(kVariableHollowayArrest) == 2) {
+					Actor_Set_Goal_Number(kActorGordo, kGoalGordoNR01WaitAndTakeHostage);
+				} else {
+					if (!Actor_Clue_Query(kActorMcCoy, kClueStolenCheese)
+					&& !Actor_Clue_Query(kActorMcCoy, kClueGordoInterview3)
+					&& !Actor_Clue_Query(kActorMcCoy, kClueGordosLighterReplicant)) {
+						Actor_Set_Goal_Number(kActorGordo, kGoalGordoNR01WaitAndGiveUp);
+					} else {
+						Actor_Set_Goal_Number(kActorGordo, kGoalGordoNR01WaitAndAttack);
+					}
+				}
+			} else {
+				Actor_Set_Goal_Number(kActorGordo, kGoalGordoNR01WaitAndGiveUp);
+			}
+			Scene_Exits_Enable();
+		} else if (Game_Flag_Query(kFlagGordoIsReplicant)) {
 			if (Global_Variable_Query(kVariableHollowayArrest) == 2) {
 				Actor_Set_Goal_Number(kActorGordo, kGoalGordoNR01WaitAndTakeHostage);
 			} else {
@@ -240,7 +299,66 @@ void AIScriptGordo::ClickedByPlayer() {
 		Actor_Says(kActorGordo, 1390, 16);
 	} else if (goal == kGoalGordoGone) {
 		Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
-		Actor_Says(kActorMcCoy, 8665, 14);
+		// Made it so Gordo will have the Crazys involvement clue on him, but only if Dektora is also a replicant and they both went to Crazylegs place.
+		 if (_vm->_cutContent) {
+			if (Player_Query_Agenda() == kPlayerAgendaSurly
+			|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+				Actor_Says(kActorMcCoy, 8590, 18); //00-8590.AUD	Not the talkative type
+			} else if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+				Actor_Says(kActorMcCoy, 8630, 12);  // What a waste
+			} else {
+				Actor_Says(kActorMcCoy, 8665, 13); //00-8665.AUD	Disgusting.
+			}
+			Delay(1000);
+			if (Game_Flag_Query(kFlagGordoIsReplicant)
+			&& !Actor_Clue_Query(kActorMcCoy, kClueGordoIncept)) {
+				Actor_Clue_Acquire(kActorMcCoy, kClueGordoIncept, false, kActorGordo);
+				Item_Pickup_Spin_Effect_From_Actor(kModelAnimationPhoto, kActorGordo, 0, 0);
+				Delay(1500);
+			}
+			if (!Actor_Clue_Query(kActorMcCoy, kClueCrazysInvolvement)
+			&& Game_Flag_Query(kFlagDektoraIsReplicant)
+			&& Game_Flag_Query(kFlagGordoIsReplicant)) {
+				Actor_Clue_Acquire(kActorMcCoy, kClueCrazysInvolvement, false, kActorGordo);
+				Item_Pickup_Spin_Effect_From_Actor(kModelAnimationTyrellSalesPamphlet, kActorGordo, 0, 0);
+				Delay(1500);
+				Actor_Says(kActorMcCoy, 6975, 12); // Interesting
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 8665, 14);
+		}
+	}
+	if (_vm->_cutContent) {
+		if (Actor_Query_In_Set(kActorGordo, kSetKP07)) {
+			if (Actor_Query_Goal_Number(kActorGordo) < kGoalGordoGone) {
+				Loop_Actor_Walk_To_Actor(kActorMcCoy, kActorGordo, 24, false, false);
+				Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
+				Actor_Face_Actor(kActorGordo, kActorMcCoy, true);
+				Actor_Says(kActorMcCoy, 6515, 15); //00-6515.AUD	Gordo. I was wondering when you'd show your face again. -
+				Actor_Says(kActorGordo, 1110, 12); //02-1110.AUD	I'm everywhere the spotlight is, baby. You tend to yours and I'll take care of mine.
+				if (Player_Query_Agenda() != kPlayerAgendaSurly
+				&& Player_Query_Agenda() != kPlayerAgendaErratic) {
+					if (Actor_Clue_Query(kActorMcCoy, kClueGordosLighterReplicant)
+					|| Game_Flag_Query(kFlagHF01MurrayMiaTalk)) {
+						Actor_Says(kActorMcCoy, 5150, 18); //00-5150.AUD	One more thing.
+						Actor_Change_Animation_Mode(kActorMcCoy, 23);
+						Actor_Change_Animation_Mode(kActorGordo, 23);
+						Delay(800);
+						if (Actor_Clue_Query(kActorMcCoy, kClueGordosLighterReplicant)) {
+							Actor_Clue_Lose(kActorMcCoy, kClueGordosLighterReplicant);
+							Actor_Clue_Acquire(kActorGordo, kClueGordosLighterReplicant, true, -1);
+							Item_Pickup_Spin_Effect_From_Actor(kModelAnimationGordosLighterReplicant, kActorGordo, 0, 0);
+							Delay(1500);
+						}
+						if (Game_Flag_Query(kFlagHF01MurrayMiaTalk)) {
+							Item_Pickup_Spin_Effect_From_Actor(kModelAnimationLichenDogWrapper, kActorGordo, 0, 0);
+							Delay(1500);
+						}
+						Actor_Says(kActorMcCoy, 8170, 13); //00-8170.AUD	There you go.
+					}
+				}
+			}
+		}
 	}
 	//return false;
 }
@@ -280,10 +398,26 @@ bool AIScriptGordo::ShotAtAndHit() {
 	) {
 		Actor_Set_Goal_Number(kActorGordo, kGoalGordoNR01Die);
 		Delay(1500);
-		Actor_Voice_Over(2410, kActorVoiceOver);
-		Actor_Voice_Over(2420, kActorVoiceOver);
-		Game_Flag_Set(kFlagNR01toNR02);
-		Actor_Set_Goal_Number(kActorMcCoy, kGoalMcCoyArrested);
+		Actor_Voice_Over(2410, kActorVoiceOver); //99-2410.AUD	He went down too easy. Just one shot.
+		// Made it so McCoy does the right thing and turns himself in depending on his agenda.
+		if (_vm->_cutContent) {
+			if (Player_Query_Agenda() != kPlayerAgendaSurly
+			&& Player_Query_Agenda() != kPlayerAgendaErratic) {
+				Actor_Voice_Over(2420, kActorVoiceOver); //99-2420.AUD	I got the cold cut boys down here and they performed a bone-marrow on him.
+				Game_Flag_Set(kFlagNR01toNR02);
+				Delay(1000);
+				Actor_Set_Goal_Number(kActorMcCoy, kGoalMcCoyArrested);
+			} else {
+				Delay(1000);
+				Actor_Voice_Over(2100, kActorVoiceOver); //99-2100.AUD	I'd crossed the line.
+				Actor_Voice_Over(2120, kActorVoiceOver); //99-2120.AUD	I didn't have a lot of time and my options were pretty lousy.
+				Actor_Voice_Over(2130, kActorVoiceOver); //99-2130.AUD	Stay and face the music or take off and hope I didn't get caught.
+			}
+		} else {
+			Actor_Voice_Over(2420, kActorVoiceOver);
+			Game_Flag_Set(kFlagNR01toNR02);
+			Actor_Set_Goal_Number(kActorMcCoy, kGoalMcCoyArrested);
+		}
 	}
 
 	if (Actor_Query_Goal_Number(kActorGordo) == kGoalGordoNR01WaitAndTakeHostage) {
@@ -294,17 +428,47 @@ bool AIScriptGordo::ShotAtAndHit() {
 }
 
 void AIScriptGordo::Retired(int byActorId) {
-	if (Actor_Query_Goal_Number(kActorGordo) == kGoalGordoNR01Attack) {
+	if (Actor_Query_Goal_Number(kActorGordo) == kGoalGordoNR01Attack
+	&& Actor_Query_In_Set(kActorGordo, kSetNR01)) {
 		Player_Loses_Control();
 		Game_Flag_Set(kFlagGordoRanAway);
 		Actor_Set_Goal_Number(kActorGordo, kGoalGordoGone);
 		Delay(2000);
 		Player_Set_Combat_Mode(false);
-		Actor_Voice_Over(1410, kActorVoiceOver);
-		Actor_Voice_Over(1430, kActorVoiceOver);
-		Actor_Voice_Over(1440, kActorVoiceOver);
+		if (_vm->_cutContent) {
+			if (Player_Query_Agenda() != kPlayerAgendaSurly
+			&& Player_Query_Agenda() != kPlayerAgendaErratic) {
+				Actor_Voice_Over(1410, kActorVoiceOver);
+				Actor_Voice_Over(1430, kActorVoiceOver);
+				Actor_Voice_Over(1440, kActorVoiceOver);
+				Actor_Clue_Acquire(kActorMcCoy, kClueMcCoyRetiredGordo, true, -1);
+			} else {
+				Actor_Voice_Over(1440, kActorVoiceOver);
+				Delay(500);
+				Actor_Voice_Over(920, kActorVoiceOver); //99-0920.AUD	Easy money.
+				Actor_Clue_Acquire(kActorMcCoy, kClueMcCoyRetiredGordo, true, -1);
+			}
+		} else {
+			Actor_Voice_Over(1410, kActorVoiceOver);
+			Actor_Voice_Over(1430, kActorVoiceOver);
+			Actor_Voice_Over(1440, kActorVoiceOver);
+		}
+		if (!_vm->_cutContent) {
+			Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 3);
+		}
 		if (Query_Difficulty_Level() > kGameDifficultyEasy) {
 			Global_Variable_Increment(kVariableChinyen, 200);
+		}
+		if (_vm->_cutContent) {
+			// Reset this flag and added friendliness with Crystal if you retired Gordo.
+			Game_Flag_Set(kFlagMcCoyRetiredReplicant);
+			Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+			Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 2);
+			Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, -2);
+			Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, 2);
+			Actor_Modify_Friendliness_To_Other(kActorGaff, kActorMcCoy, 2);
+			Actor_Clue_Acquire(kActorLucy, kClueMcCoyRetiredGordo, true, -1);
+			Actor_Clue_Acquire(kActorDektora, kClueMcCoyRetiredGordo, true, -1);
 		}
 		Player_Gains_Control();
 		Scene_Exits_Enable();
@@ -313,19 +477,68 @@ void AIScriptGordo::Retired(int byActorId) {
 	if (Actor_Query_In_Set(kActorGordo, kSetKP07)) {
 		Global_Variable_Decrement(kVariableReplicantsSurvivorsAtMoonbus, 1);
 		Actor_Set_Goal_Number(kActorGordo, kGoalGordoGone);
+		if (_vm->_cutContent) {
+			Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 2);
+			if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+				Global_Variable_Increment (kVariableChinyen, 200);
+			}
+			Actor_Modify_Friendliness_To_Other(kActorGaff, kActorMcCoy, 2);
+		}
 		if (Global_Variable_Query(kVariableReplicantsSurvivorsAtMoonbus) == 0) {
 			Player_Loses_Control();
-			Delay(2000);
-			Player_Set_Combat_Mode(false);
-#if BLADERUNNER_ORIGINAL_BUGS
-			Player_Gains_Control();
-#endif // BLADERUNNER_ORIGINAL_BUGS
-			Loop_Actor_Walk_To_XYZ(kActorMcCoy, -12.0f, -41.58f, 72.0f, 0, true, false, false);
-			Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
-			Ambient_Sounds_Remove_All_Looping_Sounds(1u);
-			Game_Flag_Set(kFlagKP07toKP06);
-			Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
-			Set_Enter(kSetKP05_KP06, kSceneKP06);
+			if (_vm->_cutContent) {
+				if (Actor_Query_In_Set(kActorRunciter, kSetKP07)) {
+					Loop_Actor_Walk_To_XYZ(kActorRunciter, -12.0f, -41.58f, 72.0f, 0, true, false, false);
+					Actor_Put_In_Set(kActorRunciter, kSetKP05_KP06);
+				}
+				if (Actor_Query_In_Set(kActorCrazylegs, kSetKP07)) {
+					Loop_Actor_Walk_To_XYZ(kActorCrazylegs, -12.0f, -41.58f, 72.0f, 0, true, false, false);
+					Actor_Put_In_Set(kActorCrazylegs, kSetKP05_KP06);
+				}
+				if (Actor_Query_In_Set(kActorGrigorian, kSetKP07)) {
+					Actor_Face_Heading(kActorGrigorian, 900, false);
+					Delay(1000);
+					Actor_Put_In_Set(kActorGrigorian, kSetKP05_KP06);
+				}
+				if (Game_Flag_Query(kFlagRunciterIsReplicant)) {
+					if (Actor_Query_Goal_Number(kActorRunciter) < kGoalRunciterDead) {
+						Delay(1000);
+						Sound_Play(kSfxSMCAL3, 100, 0, 0, 50);
+						Actor_Set_Goal_Number(kActorRunciter, kGoalRunciterDead);
+					}
+				}
+				if (Game_Flag_Query(kFlagCrazylegsIsReplicant)) {
+					if (!Game_Flag_Query(kFlagCrazylegsDead)) {
+						Delay(1000);
+						Sound_Play(kSfxSMCAL3, 100, 0, 0, 50);
+						Game_Flag_Set(kFlagCrazylegsDead);
+					}
+				}
+				if (Game_Flag_Query(kFlagGrigorianIsReplicant)) {
+					if (!Game_Flag_Query(kFlagGrigorianDead)) {
+						Delay(1000);
+						Sound_Play(kSfxSMCAL3, 100, 0, 0, 50);
+						Game_Flag_Set(kFlagGrigorianDead);
+					}
+				}
+				Delay(2000);
+				Player_Set_Combat_Mode(false);
+				Delay(2000);
+				Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
+				Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+				Game_Flag_Set(kFlagKP07toKP06);
+				Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+				Set_Enter(kSetKP05_KP06, kSceneKP06);
+			} else {
+				Delay(2000);
+				Player_Set_Combat_Mode(false);
+				Loop_Actor_Walk_To_XYZ(kActorMcCoy, -12.0f, -41.58f, 72.0f, 0, true, false, false);
+				Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
+				Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+				Game_Flag_Set(kFlagKP07toKP06);
+				Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+				Set_Enter(kSetKP05_KP06, kSceneKP06);
+			}
 			return; //true;
 		}
 	}
@@ -383,6 +596,12 @@ bool AIScriptGordo::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		Actor_Says(kActorGordo, 0, 13);
 		Actor_Says(kActorGordo, 10, 16);
 		Actor_Set_Goal_Number(kActorGordo, kGoalGordoCT01WalkAway);
+		if (_vm->_cutContent) {
+			Actor_Set_Friendliness_To_Other(kActorGordo, kActorMcCoy, 50);
+			if (Game_Flag_Query(kFlagGordoReceivedAutograph)) {
+				Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, 2);
+			}
+		}
 		Player_Gains_Control();
 		break;
 
@@ -548,8 +767,15 @@ bool AIScriptGordo::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		ADQ_Add_Pause(5000);
 		ADQ_Add(kActorGordo, 630, 15);
 		ADQ_Add(kActorGordo, 640, 16);
-		ADQ_Add_Pause(1000);
-		ADQ_Add(kActorGordo, 650, 14);
+		if (_vm->_cutContent) {
+			if (Actor_Query_Intelligence(kActorGordo) == 60) {
+				ADQ_Add_Pause(1000);
+				ADQ_Add(kActorGordo, 650, 14);
+			}
+		} else {
+			ADQ_Add_Pause(1000);
+			ADQ_Add(kActorGordo, 650, 14);
+		}
 		break;
 
 	case kGoalGordoNR02TellJoke2:
@@ -562,29 +788,183 @@ bool AIScriptGordo::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 
 	case kGoalGordoNR02TellJoke3:
 		ADQ_Add_Pause(1000);
-		ADQ_Add(kActorGordo, 700, 15);
-		ADQ_Add(kActorGordo, 710, 13);
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagGordoIsReplicant)) {
+				ADQ_Add(kActorGordo, 700, 15);
+				ADQ_Add(kActorGordo, 710, 13);
+			} else if (!Game_Flag_Query(kFlagGordoIsReplicant)
+			&& Game_Flag_Query(kFlagSadikIsReplicant)) {
+				ADQ_Add(kActorGordo, 700, 15);
+				ADQ_Add(kActorGordo, 710, 13);
+			}
+		} else {
+			ADQ_Add(kActorGordo, 700, 15);
+			ADQ_Add(kActorGordo, 710, 13);
+		}
 		break;
 
 	case kGoalGordoNR02TalkAboutMcCoy:
 		Actor_Force_Stop_Walking(kActorMcCoy);
 		Actor_Face_Actor(kActorGordo, kActorMcCoy, true);
-		Actor_Says(kActorGordo, 720, 16);
-		Actor_Says(kActorGordo, 730, 18);
+		if (_vm->_cutContent) {
+			Loop_Actor_Walk_To_XYZ(kActorMcCoy, 61.05, -23.75, 343.72, 0, false, false, false);
+			Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
+			Actor_Face_Actor(kActorGordo, kActorMcCoy, true);
+		}
+		Actor_Says(kActorGordo, 720, 16); //02-0720.AUD	I see we got a celebrity in the audience! Can I get a spot, please?
+		Actor_Says(kActorGordo, 730, 18); //02-0730.AUD	That's right. It's one of the boys from the local Blade Runner unit!
 		Music_Stop(1u);
 		Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
-		Actor_Says(kActorGordo, 740, 17);
-		Sound_Play(kSfxRIMSHOT1, 50, 0, 0, 50);
-		Sound_Play(kSfxAUDLAFF1, 50, 0, 0, 50);
-		Actor_Says(kActorGordo, 750, 16);
-		Actor_Says(kActorGordo, 760, 15);
-		Actor_Says(kActorGordo, 770, 14);
-		Actor_Says(kActorGordo, 780, 13);
-		Actor_Says(kActorMcCoy, 3885, 16);
+		if (_vm->_cutContent) {
+			if (!Game_Flag_Query(kFlagGordoIsReplicant)
+			&& !Game_Flag_Query(kFlagSadikIsReplicant)) {
+				if (Actor_Query_Friendliness_To_Other(kActorGordo, kActorMcCoy) > 50) {
+					Actor_Says(kActorGordo, 740, 17); //02-0740.AUD	One of the LPD's finest. Ray McCoy!
+					Actor_Says(kActorGordo, 750, 16); //02-0750.AUD	Let's give a big hand for Rep detect McCoy.
+					Ambient_Sounds_Play_Sound(kSfxDEKCLAP1, 27, 0, 99, 0);
+					Delay(3000);
+					Actor_Says_With_Pause(kActorMcCoy, 995, 0.3f, 14); //00-0995.AUD	Appreciate it.
+					Delay(1000);
+				} else {
+					Actor_Says(kActorGordo, 760, 15); //02-0760.AUD	He's protecting us poor slobs, ladies and gentlemen.
+					Sound_Play(kSfxAUDLAFF1, 50, 0, 0, 50);
+					Actor_Says(kActorGordo, 780, 13); //02-0780.AUD	Nice job, eh detective?
+				}
+			} else if (!Game_Flag_Query(kFlagGordoIsReplicant)
+			&& Game_Flag_Query(kFlagSadikIsReplicant)) {
+				if (Actor_Query_Friendliness_To_Other(kActorGordo, kActorMcCoy) > 50) {
+					Actor_Says(kActorGordo, 770, 14); //02-0770.AUD	He even thinks you're a Replicant, he can waste you right where you stand.
+					Actor_Says(kActorMcCoy, 3885, 16); //00-3885.AUD	It doesn't quite work that way.
+				} else {
+					Actor_Says(kActorGordo, 760, 15); //02-0760.AUD	He's protecting us poor slobs, ladies and gentlemen.
+					Sound_Play(kSfxAUDLAFF1, 50, 0, 0, 50);
+					Actor_Says(kActorGordo, 770, 14); //02-0770.AUD	He even thinks you're a Replicant, he can waste you right where you stand.
+					Actor_Says(kActorGordo, 780, 13); //02-0780.AUD	Nice job, eh detective?
+					Actor_Says(kActorMcCoy, 3885, 16); //00-3885.AUD	It doesn't quite work that way.
+				}
+			} else if (Game_Flag_Query(kFlagGordoIsReplicant)) {
+				Actor_Says(kActorGordo, 760, 15); //02-0760.AUD	He's protecting us poor slobs, ladies and gentlemen.
+				Sound_Play(kSfxAUDLAFF1, 50, 0, 0, 50);
+				Actor_Says(kActorGordo, 770, 14); //02-0770.AUD	He even thinks you're a Replicant, he can waste you right where you stand.
+				Actor_Says(kActorGordo, 780, 13); //02-0780.AUD	Nice job, eh detective?
+				Actor_Says(kActorMcCoy, 3885, 16); //00-3885.AUD	It doesn't quite work that way.
+			}
+		} else {
+			Actor_Says(kActorGordo, 740, 17); //02-0740.AUD	One of the LPD's finest. Ray McCoy!
+			Sound_Play(kSfxRIMSHOT1, 50, 0, 0, 50);
+			Sound_Play(kSfxAUDLAFF1, 50, 0, 0, 50);
+			Actor_Says(kActorGordo, 750, 16); //02-0750.AUD	Let's give a big hand for Rep detect McCoy.
+			Actor_Says(kActorGordo, 760, 15); //02-0760.AUD	He's protecting us poor slobs, ladies and gentlemen.
+			Actor_Says(kActorGordo, 770, 14); //02-0770.AUD	He even thinks you're a Replicant, he can waste you right where you stand.
+			Actor_Says(kActorGordo, 780, 13); //02-0780.AUD	Nice job, eh detective?
+			Actor_Says(kActorMcCoy, 3885, 16); //00-3885.AUD	It doesn't quite work that way.
+		}
 		if (Game_Flag_Query(kFlagGordoIsReplicant)) {
-			Actor_Says(kActorGordo, 850, 12);
-			Actor_Says(kActorGordo, 860, 15);
-			Actor_Says(kActorMcCoy, 3910, 16);
+			// Made it so if McCoy doesn't have any clues that indicate Gordos guilt his dialogue will be different.
+			// Firstly Gordo won't mentions that he has some friends that know who McCoy is because that would reveal Gordos guilt
+			// and if McCoy has nothing on him Gordo has no reason to reveal this because it would give the game away.
+			// Also if McCoy has clues that indicate Gordos guilt Gordo won't mention pretending to be a replicant because he will
+			// actually want McCoy to gun him down in the street and he will be less likely trick him if mentions this here.
+			if (_vm->_cutContent) {
+				if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)
+				&& Global_Variable_Query(kVariableHollowayArrest) != 2) {
+					if (Actor_Clue_Query(kActorMcCoy, kClueStolenCheese)
+					|| Actor_Clue_Query(kActorMcCoy, kClueGordoInterview3)
+					|| Actor_Clue_Query(kActorMcCoy, kClueGordosLighterReplicant)
+					|| Actor_Clue_Query(kActorMcCoy, kClueCrazylegsInterview1)
+					|| Actor_Clue_Query(kActorMcCoy, kClueLichenDogWrapper)) {
+						Actor_Says(kActorGordo, 850, 12); //02-0850.AUD	How about yourself? You're sure about yourself?
+						Actor_Says(kActorGordo, 860, 15); //02-0860.AUD	'Cause I've got some friends they say they know you.
+						if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+							Actor_Says(kActorMcCoy, 3910, 16); //00-3910.AUD	You're lying.
+						}
+						Delay(2000);
+						Actor_Says(kActorMcCoy, 6865, 14); //00-6865.AUD	You're a Replicant.
+						// Added in some code for an action scene between McCoy and Gordo.
+						Music_Stop(1u);
+						Player_Loses_Control();
+						Delay(1000);
+						Actor_Change_Animation_Mode(kActorGordo, 4);
+						Delay(1000);
+						Actor_Face_Actor(kActorGordo, kActorMcCoy, true);
+						Music_Play(kMusicBeating1, 71, 0, 0, -1, kMusicLoopPlayOnce, 2);
+						Actor_Change_Animation_Mode(kActorGordo, kAnimationModeCombatAttack);
+						Actor_Change_Animation_Mode(kActorMcCoy, 21);
+						Delay(1000);
+						Player_Set_Combat_Mode(true);
+						Delay(1000);
+						Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
+						Sound_Play(kSfxGUNH1A, 100, 0, 0, 50);
+						Actor_Change_Animation_Mode(kActorMcCoy, 6);
+						Actor_Change_Animation_Mode(kActorGordo, 21);
+						Delay(1000);
+						Actor_Change_Animation_Mode(kActorGordo, kAnimationModeCombatAttack);
+						Loop_Actor_Walk_To_XYZ(kActorMcCoy, 5.93, -23.68, 258.28, 0, false, true, false);
+						Actor_Face_Actor(kActorGordo, kActorMcCoy, true);
+						Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
+						Sound_Play(kSfxGUNH1A, 100, 0, 0, 50);
+						Actor_Change_Animation_Mode(kActorMcCoy, 6);
+						Actor_Change_Animation_Mode(kActorGordo, 21);
+						Delay(1000);
+						Actor_Face_Actor(kActorGordo, kActorMcCoy, true);
+						Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
+						Actor_Change_Animation_Mode(kActorGordo, kAnimationModeCombatAttack);
+						Actor_Change_Animation_Mode(kActorMcCoy, 22);
+						Delay(1000);
+						Actor_Face_Actor(kActorGordo, kActorMcCoy, true);
+						Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
+						Sound_Play(kSfxGUNH1A, 100, 0, 0, 50);
+						Actor_Change_Animation_Mode(kActorMcCoy, 6);
+						Actor_Change_Animation_Mode(kActorGordo, 21);
+						Loop_Actor_Walk_To_XYZ(kActorGordo, -57.71, 12.61, -181.41, 0, true, true, false);
+						Actor_Face_Actor(kActorGordo, kActorMcCoy, true);
+						Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
+						Actor_Change_Animation_Mode(kActorGordo, kAnimationModeCombatAttack);
+						Loop_Actor_Walk_To_XYZ(kActorMcCoy, -73.01, -23.55, 103.67, 0, true, true, false);
+						Actor_Face_Actor(kActorGordo, kActorMcCoy, true);
+						Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
+						Sound_Play(kSfxGUNH1A, 100, 0, 0, 50);
+						Actor_Change_Animation_Mode(kActorMcCoy, 6);
+						Actor_Change_Animation_Mode(kActorGordo, 21);
+						Delay(1000);
+						Actor_Change_Animation_Mode(kActorGordo, kAnimationModeCombatAttack);
+						Actor_Change_Animation_Mode(kActorMcCoy, 22);
+						Loop_Actor_Walk_To_XYZ(kActorMcCoy, 63.98, -23.62, 116.07, 0, true, true, false);
+						Actor_Face_Actor(kActorGordo, kActorMcCoy, true);
+						Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
+						Sound_Play(kSfxGUNH1A, 100, 0, 0, 50);
+						Actor_Change_Animation_Mode(kActorMcCoy, 6);
+						Actor_Change_Animation_Mode(kActorGordo, 21);
+						Delay(1000);
+						Loop_Actor_Walk_To_XYZ(kActorGordo, -67.04, 12.55, -60.20, 0, true, true, false);
+						Actor_Face_Actor(kActorGordo, kActorMcCoy, true);
+						Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
+						Actor_Change_Animation_Mode(kActorGordo, kAnimationModeCombatAttack);
+						Loop_Actor_Walk_To_XYZ(kActorMcCoy, 22.64, 9.99, -19.16, 0, false, true, false);
+						Actor_Set_Goal_Number(kActorGordo, kGoalGordoNR02RunAway1);
+						Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
+						Sound_Play(kSfxGUNH1A, 100, 0, 0, 50);
+						Actor_Change_Animation_Mode(kActorMcCoy, 6);
+						Player_Gains_Control();
+						Delay(300);
+					} else {
+						Actor_Says(kActorGordo, 850, 12); //02-0850.AUD	How about yourself? You're sure about yourself?
+						Actor_Says(kActorGordo, 860, 15); //02-0860.AUD	'Cause I've got some friends they say they know you.
+						if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+							Actor_Says(kActorMcCoy, 3910, 16); //00-3910.AUD	You're lying.
+						} else {
+							Actor_Says(kActorMcCoy, 4880, 13); //00-4880.AUD	Is that right?
+						}
+					}
+				} else {
+					Actor_Says(kActorGordo, 850, 12); //02-0850.AUD	How about yourself? You're sure about yourself?
+					Actor_Says(kActorMcCoy, 1025, 13); //00-1025.AUD	Absolutely.
+				}
+			} else {
+				Actor_Says(kActorGordo, 850, 12);
+				Actor_Says(kActorGordo, 860, 15);
+				Actor_Says(kActorMcCoy, 3910, 16);
+			}
 			if (Global_Variable_Query(kVariableHollowayArrest) == 2) {
 				Actor_Says(kActorGordo, 870, 16);
 				Sound_Play(kSfxRIMSHOT2, 50, 0, 0, 50);
@@ -597,21 +977,65 @@ bool AIScriptGordo::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 				Actor_Set_Goal_Number(kActorGordo, kGoalGordoNR02RunAway1);
 			}
 		} else {
-			Actor_Says(kActorGordo, 790, 12);
-			Actor_Says(kActorMcCoy, 3890, 15);
-			Sound_Play(kSfxRIMSHOT3, 50, 0, 0, 50);
-			Sound_Play(kSfxAUDLAFF3, 50, 0, 0, 50);
-			Actor_Says(kActorGordo, 800, 15);
-			Actor_Says(kActorGordo, 810, 17);
-			Actor_Says(kActorMcCoy, 3895, 16);
-			Actor_Says(kActorGordo, 820, 14);
-			Actor_Says(kActorMcCoy, 3900, 14);
-			Actor_Says(kActorGordo, 830, 15);
-			Actor_Says(kActorMcCoy, 3905, 13);
-			Actor_Says(kActorGordo, 840, 13);
-			Sound_Play(kSfxRIMSHOT4, 50, 0, 0, 50);
-			Sound_Play(kSfxAUDLAFF3, 50, 0, 0, 50);
-			Actor_Set_Goal_Number(kActorGordo, kGoalGordoNR02RunAway1);
+			if (_vm->_cutContent) {
+				if (!Game_Flag_Query(kFlagGordoIsReplicant)
+				&& Game_Flag_Query(kFlagSadikIsReplicant)) {
+					if (Actor_Query_Intelligence(kActorGordo) == 60) {
+						Actor_Says(kActorGordo, 790, 12); //02-0790.AUD	Doesn't, eh? What if I pretended to be a Replicant?
+						if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+							Actor_Says(kActorMcCoy, 3890, 15); //00-3890.AUD	That just an excuse for your lousy act, Gordo?
+							Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, -2);
+							Sound_Play(kSfxRIMSHOT3, 50, 0, 0, 50);
+							Sound_Play(kSfxAUDLAFF3, 50, 0, 0, 50);
+							Actor_Says(kActorGordo, 800, 15); //02-0800.AUD	(laughs) That snake dancer that worked here. Zhora? She was a Rep.
+							Actor_Says(kActorGordo, 810, 17);
+							if (Game_Flag_Query(kFlagZhoraNewsReport)) {
+								if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+									Actor_Says(kActorMcCoy, 3895, 16); //00-3895.AUD	Too bad she'll never read it.
+								}
+							}
+						} else {
+							Actor_Says(kActorMcCoy, 8095, 13); //00-8095.AUD	That's not--
+						}
+					}
+					Actor_Says(kActorGordo, 820, 14); //
+					Actor_Says(kActorMcCoy, 3900, 14);
+					Actor_Says(kActorGordo, 830, 15);
+					Actor_Says(kActorMcCoy, 3905, 13);
+					if (_vm->_cutContent) {
+						if (Game_Flag_Query(kFlagGordoIsReplicant)
+						|| Actor_Query_Friendliness_To_Other(kActorGordo, kActorMcCoy) < 51) {
+							Actor_Says(kActorGordo, 840, 13);
+							Sound_Play(kSfxRIMSHOT4, 50, 0, 0, 50);
+							Sound_Play(kSfxAUDLAFF3, 50, 0, 0, 50);
+						}
+					} else {
+						Actor_Says(kActorGordo, 840, 13);
+						Sound_Play(kSfxRIMSHOT4, 50, 0, 0, 50);
+						Sound_Play(kSfxAUDLAFF3, 50, 0, 0, 50);
+					}
+					Actor_Set_Goal_Number(kActorGordo, kGoalGordoNR02RunAway1);
+				} else if (!Game_Flag_Query(kFlagGordoIsReplicant)
+				&& !Game_Flag_Query(kFlagSadikIsReplicant)) {
+					Actor_Set_Goal_Number(kActorGordo, kGoalGordoNR02RunAway1);
+				}
+			} else {
+				Actor_Says(kActorGordo, 790, 12); //02-0790.AUD	Doesn't, eh? What if I pretended to be a Replicant?
+				Actor_Says(kActorMcCoy, 3890, 15);
+				Sound_Play(kSfxRIMSHOT3, 50, 0, 0, 50);
+				Sound_Play(kSfxAUDLAFF3, 50, 0, 0, 50);
+				Actor_Says(kActorGordo, 800, 15);
+				Actor_Says(kActorGordo, 810, 17);
+				Actor_Says(kActorMcCoy, 3895, 16);
+				Actor_Says(kActorGordo, 820, 14);
+				Actor_Says(kActorMcCoy, 3900, 14);
+				Actor_Says(kActorGordo, 830, 15);
+				Actor_Says(kActorMcCoy, 3905, 13);
+				Actor_Says(kActorGordo, 840, 13);
+				Sound_Play(kSfxRIMSHOT4, 50, 0, 0, 50);
+				Sound_Play(kSfxAUDLAFF3, 50, 0, 0, 50);
+				Actor_Set_Goal_Number(kActorGordo, kGoalGordoNR02RunAway1);
+			}
 		}
 		break;
 
@@ -658,8 +1082,63 @@ bool AIScriptGordo::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		break;
 
 	case kGoalGordoNR01GiveUp:
-		ADQ_Add(kActorGordo, 170, 18);
-		AI_Countdown_Timer_Start(kActorGordo, kActorTimerAIScriptCustomTask0, 10);
+		// This is code for a scene that happens if McCoy has no clues that indicate Gordos guilt. If that is the case Gordo will play it cool
+		// and McCoy will try to further question him. This will lead to Gordo running away since McCoy has nothing on him.
+		if (_vm->_cutContent) {
+			if (Actor_Clue_Query(kActorMcCoy, kClueStolenCheese)
+			|| Actor_Clue_Query(kActorMcCoy, kClueGordoInterview3)
+			|| Actor_Clue_Query(kActorMcCoy, kClueGordosLighterReplicant)
+			|| Actor_Clue_Query(kActorMcCoy, kClueCrazylegsInterview1)
+			|| Actor_Clue_Query(kActorMcCoy, kClueLichenDogWrapper)) {
+				if (!Game_Flag_Query(kFlagGordoIsReplicant)) {
+					ADQ_Add(kActorGordo, 170, 18);
+					AI_Countdown_Timer_Start(kActorGordo, kActorTimerAIScriptCustomTask0, 10);
+				} else {
+					Music_Stop(1u);
+					Music_Play(kMusicMoraji, 71, 0, 0, -1, kMusicLoopPlayOnce, 2);
+					Player_Set_Combat_Mode(true);
+					Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
+					Actor_Says(kActorMcCoy, 8945, -1); //00-8945.AUD	Freeze!
+					Actor_Change_Animation_Mode(kActorGordo, 4);
+					Delay(1000);
+					Actor_Set_Goal_Number(kActorGordo, kGoalGordoNR01Attack);
+					Non_Player_Actor_Combat_Mode_On(kActorGordo, kActorCombatStateIdle, true, kActorMcCoy, 3, kAnimationModeCombatIdle, kAnimationModeCombatWalk, kAnimationModeCombatRun, 0, -1, -1, 20, 300, false);
+				}
+			} else {
+				Actor_Face_Actor(kActorGordo, kActorMcCoy, true);
+				Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
+				Actor_Says(kActorMcCoy, 3970, 14); //00-3970.AUD	Hey.
+				Loop_Actor_Walk_To_Actor(kActorGordo, kActorMcCoy, 60, false, true);
+				Actor_Face_Actor(kActorGordo, kActorMcCoy, true);
+				Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
+				if (!Game_Flag_Query(kFlagGordoIsReplicant)
+				&& !Game_Flag_Query(kFlagSadikIsReplicant)
+				&& Actor_Query_Friendliness_To_Other(kActorGordo, kActorMcCoy) > 50) {
+					Delay(1000);
+					Actor_Says(kActorMcCoy, 2860, 14);                    // YouTakeCareOfYourself
+					Actor_Says(kActorGordo, 10, 16);
+					Actor_Set_Targetable(kActorGordo, false);
+					Game_Flag_Set(kFlagGordoEscaped);
+					Scene_Exits_Enable();
+					Actor_Set_Goal_Number(kActorGordo, kGoalGordoNR01RunAway);
+				} else {
+					Actor_Says(kActorMcCoy, 4270, 14); //00-4270.AUD	I got some more questions for you.
+					Actor_Says(kActorGordo, 330, 15); //02-0330.AUD	Man, don't you got anything better to do than hassle innocent people at their place of work?
+					Actor_Says(kActorMcCoy, 7815, 13); //00-7815.AUD	No.
+					Delay(1000);
+					Actor_Says(kActorGordo, 40, 13);//02-0040.AUD	Unfortunately, my man, I got to book.
+					Actor_Says(kActorMcCoy, 7915, 14);	//00-7915.AUD	We're not finished yet.
+					Actor_Says(kActorGordo, 570, 14); //02-0570.AUD	Gotta go, daddy-o.
+					Actor_Set_Targetable(kActorGordo, false);
+					Game_Flag_Set(kFlagGordoEscaped);
+					Scene_Exits_Enable();
+					Actor_Set_Goal_Number(kActorGordo, kGoalGordoNR01RunAway);
+				}
+			}
+		} else {
+			ADQ_Add(kActorGordo, 170, 18);
+			AI_Countdown_Timer_Start(kActorGordo, kActorTimerAIScriptCustomTask0, 10);
+		}
 		break;
 
 	case kGoalGordoNR01TalkToMcCoy:
@@ -1165,9 +1644,21 @@ bool AIScriptGordo::UpdateAnimation(int *animation, int *frame) {
 			if (Game_Flag_Query(kFlagNR02GordoLeaveLighter)) {
 				Game_Flag_Reset(kFlagNR02GordoLeaveLighter);
 				if (Game_Flag_Query(kFlagGordoIsReplicant)) {
-					Item_Add_To_World(kItemGordosLighterReplicant, kModelAnimationGordosLighterReplicant, kSetNR02, 148.94f, 22.19f, 476.1f, 0, 6, 6, false, true, false, false);
+					if (_vm->_cutContent) {
+						if (Actor_Query_Intelligence(kActorGordo) == 60) {
+							Item_Add_To_World(kItemGordosLighterReplicant, kModelAnimationGordosLighterReplicant, kSetNR02, 148.94f, 22.19f, 476.1f, 0, 6, 6, false, true, false, false);
+						}
+					} else {
+						Item_Add_To_World(kItemGordosLighterReplicant, kModelAnimationGordosLighterReplicant, kSetNR02, 148.94f, 22.19f, 476.1f, 0, 6, 6, false, true, false, false);
+					}
 				} else {
-					Item_Add_To_World(kItemGordosLighterHuman, kModelAnimationGordosLighterHuman, kSetNR02, 148.94f, 22.19f, 476.1f, 0, 6, 6, false, true, false, false);
+					if (_vm->_cutContent) {
+						if (Actor_Query_Intelligence(kActorGordo) == 60) {
+							Item_Add_To_World(kItemGordosLighterHuman, kModelAnimationGordosLighterHuman, kSetNR02, 148.94f, 22.19f, 476.1f, 0, 6, 6, false, true, false, false);
+						}
+					} else {
+						Item_Add_To_World(kItemGordosLighterHuman, kModelAnimationGordosLighterHuman, kSetNR02, 148.94f, 22.19f, 476.1f, 0, 6, 6, false, true, false, false);
+					}
 				}
 				Actor_Set_Goal_Number(kActorGordo, kGoalGordoNR02GoToPodium);
 			}
@@ -1669,22 +2160,75 @@ void AIScriptGordo::talkToMcCoyInCity() {
 		Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
 		AI_Movement_Track_Pause(kActorGordo);
 		Actor_Face_Actor(kActorGordo, kActorMcCoy, true);
-		Actor_Says(kActorMcCoy, 6460, 12);
+		if (_vm->_cutContent) {
+			if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+				Actor_Says(kActorMcCoy, 6460, 12); //00-6460.AUD	Hey, pal.
+			} else {
+				Actor_Says(kActorMcCoy, 3970, 14); //00-3970.AUD	Hey.
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 6460, 12);
+		}
 		Loop_Actor_Walk_To_Actor(kActorGordo, kActorMcCoy, 36, false, false);
 #endif // BLADERUNNER_ORIGINAL_BUGS
-		Actor_Says(kActorGordo, 890, 14);
-		Actor_Says(kActorMcCoy, 6465, 15);
-		Actor_Says(kActorGordo, 900, 13);
-		Actor_Says(kActorGordo, 910, 13);
-		Actor_Says(kActorMcCoy, 6470, 12);
-		Actor_Says(kActorGordo, 920, 14);
-		Actor_Says(kActorGordo, 930, 12);
-		Actor_Says(kActorMcCoy, 6475, 13);
-		Actor_Says(kActorGordo, 940, 12);
-		Actor_Says(kActorGordo, 950, 13);
-		Actor_Says(kActorMcCoy, 6480, 14);
-		Actor_Says(kActorGordo, 960, 15);
-		Actor_Says(kActorGordo, 970, 12);
+		// The dialogue here will be slightly different since the original dialogue was moved to when you first meet Gordo.
+		// This is because Gordo never introduced himself when you first met him but somehow McCoy knew his name.
+		if (_vm->_cutContent) {
+			Actor_Says(kActorMcCoy, 8615, 14); //00-8615.AUD	Heard anything on the street?
+			Actor_Says(kActorGordo, 1030, 12); //02-1030.AUD	Sorry, Charlie.
+			Delay(1000);
+			Actor_Says(kActorMcCoy, 6490, 12);
+			Actor_Says(kActorGordo, 990, 13);
+			Actor_Says(kActorGordo, 1000, 15);
+			Actor_Says(kActorMcCoy, 5310, 11); //00-5310.AUD	You spot anything you think I ought to know about, tell me.
+			Game_Flag_Set(kFlagGordoTalk2);
+			Delay(1000);
+			if (!Game_Flag_Query(kFlagGordoIsReplicant)
+			&& !Game_Flag_Query(kFlagSadikIsReplicant)) {
+				if (Game_Flag_Query(kFlagGordoReceivedAutograph)) {
+					Actor_Says(kActorGordo, 900, 13); //02-0900.AUD	You ever get down to Nightclub Row, you ought to check out my act.
+					Actor_Says(kActorGordo, 910, 13);
+					Actor_Says(kActorMcCoy, 6470, 12);
+					Actor_Says(kActorGordo, 920, 14);
+					Actor_Says(kActorGordo, 930, 12);
+					Actor_Says(kActorMcCoy, 6475, 13);
+					Actor_Says(kActorGordo, 940, 12);
+					Actor_Says(kActorGordo, 950, 13);
+					Actor_Says(kActorMcCoy, 6480, 14);
+					Actor_Says(kActorGordo, 960, 15);
+					Actor_Says(kActorGordo, 970, 12);
+				}
+			} else {
+				if (Actor_Query_Intelligence(kActorGordo) == 60
+				&& Game_Flag_Query(kFlagGordoReceivedAutograph)) {
+					Actor_Says(kActorGordo, 900, 13); //02-0900.AUD	You ever get down to Nightclub Row, you ought to check out my act.
+					Actor_Says(kActorGordo, 910, 13);
+					Actor_Says(kActorMcCoy, 6470, 12);
+					Actor_Says(kActorGordo, 920, 14);
+					Actor_Says(kActorGordo, 930, 12);
+					Actor_Says(kActorMcCoy, 6475, 13);
+					Actor_Says(kActorGordo, 940, 12);
+					Actor_Says(kActorGordo, 950, 13);
+					Actor_Says(kActorMcCoy, 6480, 14);
+					Actor_Says(kActorGordo, 960, 15);
+					Actor_Says(kActorGordo, 970, 12);
+				}
+			}
+		} else {
+			Actor_Says(kActorGordo, 890, 30);//02-0890.AUD	What's shaking baby? Haven't I seen you around these parts before?
+			Actor_Says(kActorMcCoy, 6465, 15); //00-6465.AUD	Could be. I get around.
+			Actor_Says(kActorGordo, 900, 13); //02-0900.AUD	You ever get down to Nightclub Row, you ought to check out my act.
+			Actor_Says(kActorGordo, 910, 13);
+			Actor_Says(kActorMcCoy, 6470, 12);
+			Actor_Says(kActorGordo, 920, 14);
+			Actor_Says(kActorGordo, 930, 12);
+			Actor_Says(kActorMcCoy, 6475, 13);
+			Actor_Says(kActorGordo, 940, 12);
+			Actor_Says(kActorGordo, 950, 13);
+			Actor_Says(kActorMcCoy, 6480, 14);
+			Actor_Says(kActorGordo, 960, 15);
+			Actor_Says(kActorGordo, 970, 12);
+		}
 		AI_Movement_Track_Unpause(kActorGordo);
 		Game_Flag_Set(kFlagGordoTalk1);
 	} else if (Game_Flag_Query(kFlagDR05BombExploded)
@@ -1702,12 +2246,82 @@ void AIScriptGordo::talkToMcCoyInCity() {
 #else
 		Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
 		AI_Movement_Track_Pause(kActorGordo);
-		Actor_Says(kActorMcCoy, 6485, 12);
+		if (_vm->_cutContent) {
+			Actor_Says(kActorMcCoy, 8915, 12); //00-8915.AUD	You got a minute, pal?
+		} else {
+			Actor_Says(kActorMcCoy, 6485, 12);
+		}
 		// better for Gordo to turn delayed (after McCoy asks about the bombing) in this question
 		Actor_Face_Actor(kActorGordo, kActorMcCoy, true);
 		Loop_Actor_Walk_To_Actor(kActorGordo, kActorMcCoy, 48, false, false);
 #endif // BLADERUNNER_ORIGINAL_BUGS
-		if (Game_Flag_Query(kFlagGordoIsReplicant)) {
+		// Made it so Gordo now asks McCoy for some money to buy some lichen dogs and McCoy will choose to do depending on his agenda.
+		// If McCoy does give Gordo some money he will receive the Gordo interview 1 clue.
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagGordoIsReplicant)) {
+				Actor_Says(kActorGordo, 980, 15); //02-0980.AUD	Got any chinyen you can part with? Just so I can grab myself a couple of lichen-dogs.
+				if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+					if (Global_Variable_Query(kVariableChinyen) >= 10) {
+						Actor_Says(kActorMcCoy, 1025, 13); //00-1025.AUD	Absolutely.
+						Actor_Change_Animation_Mode(kActorMcCoy, 23);
+						Actor_Change_Animation_Mode(kActorGordo, 23);
+						Delay(2000);
+						Actor_Says(kActorMcCoy, 8170, 15); //00-8170.AUD	There you go.
+						Delay(1000);
+						Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, 2);
+						if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+							Global_Variable_Decrement(kVariableChinyen, 10);
+						}
+						Actor_Says(kActorMcCoy, 6485, 12);
+						Actor_Says(kActorGordo, 1010, 12); //02-1010.AUD	Bombing? I've never bombed in my life. My act is always happening. Always now.
+						Actor_Says(kActorMcCoy, 6495, 14); //00-6495.AUD	Cut the shit. A man was killed back there.
+						Actor_Says(kActorGordo, 1020, 13); //02-1020.AUD	Gee, that's a drag. There's eight million stories in the naked city, you know.
+						Actor_Says(kActorMcCoy, 6500, 14); //00-6500.AUD	And you know nothing about it.
+						Actor_Says(kActorGordo, 1030, 15);
+						if (Actor_Clue_Query(kActorMcCoy, kClueGordoInterview3)) {
+							Actor_Clue_Acquire(kActorMcCoy, kClueGordoInterview1, false, kActorGordo);
+						}
+					} else {
+						Actor_Says(kActorMcCoy, 430, 14); //00-0430.AUD	Sorry, pal. All I got are hundreds.
+						Actor_Says(kActorGordo, 570, 15); //02-0570.AUD	Gotta go, daddy-o.
+						Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, -2);
+					}
+				}
+				AI_Movement_Track_Unpause(kActorGordo);
+			} else {
+				Actor_Says(kActorGordo, 980, 15); //02-0980.AUD	Got any chinyen you can part with? Just so I can grab myself a couple of lichen-dogs.
+				if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+					if (Global_Variable_Query(kVariableChinyen) >= 10) {
+						Actor_Says(kActorMcCoy, 1025, 13); //00-1025.AUD	Absolutely.
+						Actor_Change_Animation_Mode(kActorMcCoy, 23);
+						Actor_Change_Animation_Mode(kActorGordo, 23);
+						Delay(2000);
+						Actor_Says(kActorMcCoy, 8170, 15); //00-8170.AUD	There you go.
+						Delay(1000);
+						Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, 2);
+						if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+							Global_Variable_Decrement(kVariableChinyen, 10);
+						}
+						Actor_Says(kActorMcCoy, 6485, 12);
+						Actor_Says(kActorGordo, 1040, 12); //02-1040.AUD	Bombing? I had a cousin who bombed at Tyrell's niece's wedding.
+						Actor_Says(kActorGordo, 1050, 13);
+						Actor_Says(kActorMcCoy, 6505, 14); //00-6505.AUD	I'm talking about a real explosion. A man was killed.
+						Actor_Says(kActorGordo, 1060, 13);
+						Actor_Says(kActorGordo, 1070, 14); //02-1070.AUD	Except when I'm dealing with a luscious young lady.
+						Actor_Says(kActorMcCoy, 6510, 16); //00-6510.AUD	I wouldn't use that one in your act, if I were you.
+						Actor_Says(kActorGordo, 1080, 15); //02-1080.AUD	Some work. Some don't.
+						if (Actor_Clue_Query(kActorMcCoy, kClueGordoInterview3)) {
+							Actor_Clue_Acquire(kActorMcCoy, kClueGordoInterview1, false, kActorGordo);
+						}
+					} else {
+						Actor_Says(kActorMcCoy, 430, 14); //00-0430.AUD	Sorry, pal. All I got are hundreds.
+						Actor_Says(kActorGordo, 570, 15); //02-0570.AUD	Gotta go, daddy-o.
+						Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, -2);
+					}
+				}
+				AI_Movement_Track_Unpause(kActorGordo);
+			}
+		} else if (Game_Flag_Query(kFlagGordoIsReplicant)) {
 			Actor_Says(kActorGordo, 1010, 12);
 			Actor_Says(kActorMcCoy, 6495, 14);
 			Actor_Says(kActorGordo, 1020, 13);
@@ -1775,15 +2389,50 @@ void AIScriptGordo::talkToMcCoyAtNR02() {
 	Actor_Says(kActorMcCoy, 3210, kAnimationModeTalk);
 	Actor_Face_Actor(kActorGordo, kActorMcCoy, true);
 	Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
-	Actor_Says(kActorGordo, 290, 13);
-	Actor_Says(kActorGordo, 300, 14);
-	Actor_Says(kActorGordo, 310, 12);
-	Actor_Says(kActorGordo, 320, 15);
-	Actor_Says(kActorMcCoy, 3215, kAnimationModeTalk);
-	Actor_Says(kActorMcCoy, 3220, 12);
-	Actor_Says(kActorGordo, 330, 17);
-	Actor_Says(kActorGordo, 350, 13);
-	Actor_Says(kActorMcCoy, 3225, 18);
+	Actor_Says(kActorGordo, 290, 13); //02-0290.AUD	You're that cat from Howie Lee's. McCoy, right? We keep bumping into each other.
+	// Made it so these lines only play in the vanilla mode since I moved them to the scene where you first met Gordo.
+	if (!_vm->_cutContent) {
+		Actor_Says(kActorGordo, 300, 14);
+		Actor_Says(kActorGordo, 310, 12);
+		Actor_Says(kActorGordo, 320, 15);
+		Actor_Says(kActorMcCoy, 3215, kAnimationModeTalk);
+	}
+	Actor_Says(kActorMcCoy, 3220, 12); //00-3220.AUD	I'm gonna ask you a few questions.
+	// Made it so Gordo will only be annoyed at you if you have low friendliness with him.
+	if (_vm->_cutContent) {
+		if (Game_Flag_Query(kFlagGordoIsReplicant)) {
+			Actor_Says(kActorGordo, 330, 17); //02-0330.AUD	Man, don't you got anything better to do than hassle innocent people at their place of work?
+			Actor_Says(kActorMcCoy, 7815, 16); //00-7815.AUD	No.
+			Delay(1000);
+			Actor_Says(kActorGordo, 350, 13); //02-0350.AUD	Make it snappy, okay?
+			if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+				Actor_Says(kActorMcCoy, 3225, 18); //00-3225.AUD	I really appreciate your patience.
+			}
+		} else if (!Game_Flag_Query(kFlagGordoIsReplicant)
+		&& Game_Flag_Query(kFlagSadikIsReplicant)) {
+			Actor_Says(kActorGordo, 330, 17); //02-0330.AUD	Man, don't you got anything better to do than hassle innocent people at their place of work?
+			Actor_Says(kActorMcCoy, 7815, 16); //00-7815.AUD	No.
+			Delay(1000);
+			Actor_Says(kActorGordo, 350, 13); //02-0350.AUD	Make it snappy, okay?
+			if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+				Actor_Says(kActorMcCoy, 3225, 18); //00-3225.AUD	I really appreciate your patience.
+			}
+		} else if (!Game_Flag_Query(kFlagGordoIsReplicant)
+		&& !Game_Flag_Query(kFlagSadikIsReplicant)
+		&& Actor_Query_Friendliness_To_Other(kActorGordo, kActorMcCoy) < 51) {
+			Actor_Says(kActorGordo, 330, 17); //02-0330.AUD	Man, don't you got anything better to do than hassle innocent people at their place of work?
+			Actor_Says(kActorMcCoy, 7815, 16); //00-7815.AUD	No.
+			Delay(1000);
+			Actor_Says(kActorGordo, 350, 13); //02-0350.AUD	Make it snappy, okay?
+			if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+				Actor_Says(kActorMcCoy, 3225, 18); //00-3225.AUD	I really appreciate your patience.
+			}
+		}
+	} else {
+		Actor_Says(kActorGordo, 330, 17);
+		Actor_Says(kActorGordo, 350, 13);
+		Actor_Says(kActorMcCoy, 3225, 18);
+	}
 	Player_Gains_Control();
 	dialogue1();
 	Player_Loses_Control();
@@ -1795,9 +2444,16 @@ void AIScriptGordo::talkToMcCoyAtNR02() {
 void AIScriptGordo::dialogue2() {
 	Music_Stop(5u);
 	Dialogue_Menu_Clear_List();
-	DM_Add_To_List_Never_Repeat_Once_Selected(820, -1, 5,  7); // ARREST
-	DM_Add_To_List_Never_Repeat_Once_Selected(830,  7, 5, -1); // LET GO
-
+	if (_vm->_cutContent) {
+		if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+			DM_Add_To_List_Never_Repeat_Once_Selected(820, 1, 6,  7); // ARREST
+		} else {
+			DM_Add_To_List_Never_Repeat_Once_Selected(830, 7, 4, 1); // LET GO
+		}
+	} else {
+		DM_Add_To_List_Never_Repeat_Once_Selected(820, -1, 5,  7); // ARREST
+		DM_Add_To_List_Never_Repeat_Once_Selected(830,  7, 5, -1); // LET GO
+	}
 	Dialogue_Menu_Appear(320, 240);
 	int answer = Dialogue_Menu_Query_Input();
 	Dialogue_Menu_Disappear();
@@ -1808,6 +2464,9 @@ void AIScriptGordo::dialogue2() {
 		Actor_Says(kActorGordo, 210, 17);
 		Actor_Says(kActorGordo, 220, 14);
 		Actor_Says(kActorGordo, 230, 15);
+		if (_vm->_cutContent) {
+			Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+		}
 		Actor_Set_Goal_Number(kActorGordo, kGoalGordoNR01Arrested);
 		Actor_Put_In_Set(kActorGordo, kSetPS09);
 		Actor_Set_At_XYZ(kActorGordo, -479.15f, 0.0f, -197.84f, 547);
@@ -1815,24 +2474,41 @@ void AIScriptGordo::dialogue2() {
 		Game_Flag_Reset(kFlagSpinnerAtHF01);
 		Game_Flag_Set(kFlagSpinnerAtPS01);
 		Game_Flag_Set(kFlagGordoRanAway);
+		if (_vm->_cutContent) {
+			Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, -1);
+			Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, 1);
+			Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 1);
+		}
 		Scene_Exits_Enable();
 		Game_Flag_Reset(kFlagMcCoyInNightclubRow);
 		Game_Flag_Set(kFlagMcCoyInPoliceStation);
 		Set_Enter(kSetPS09, kScenePS09);
 	} else if (answer == 830) { // LET GO
 		Actor_Says(kActorMcCoy, 3100, 16);
-		Actor_Says(kActorGordo, 240, 14);
+		Actor_Says(kActorGordo, 240, 14); //02-0240.AUD	You're not even going to arrest me?
+		Actor_Clue_Acquire(kActorGordo, kClueMcCoyHelpedGordo, true, -1);
+		if (_vm->_cutContent) {
+			Game_Flag_Set(kFlagGordoEscaped);
+			Game_Flag_Set(kFlagMcCoyIsHelpingReplicants);
+			Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -1);
+			Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, 1);
+			Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, -1);
+		}
 		if (Actor_Clue_Query(kActorMcCoy, kClueStolenCheese)) {
 			Actor_Says(kActorMcCoy, 3105, 15);
-			Actor_Says(kActorMcCoy, 3110, 17);
+			Actor_Says(kActorMcCoy, 3110, 17); //00-3110.AUD	You're gonna go tell your pal, Clovis, that I'm looking for him.
 			Actor_Says(kActorGordo, 250, 13);
 			Actor_Says(kActorGordo, 260, 18);
 			Actor_Says(kActorMcCoy, 3115, 14);
-			Actor_Says(kActorGordo, 270, 15);
-			Actor_Clue_Acquire(kActorGordo, kClueMcCoyHelpedGordo, true, -1);
+			Actor_Says(kActorGordo, 270, 15); //02-0270.AUD	Very funny.
+			if (_vm->_cutContent) {
+				Actor_Says(kActorMcCoy, 3255, 18); //00-3255.AUD	Maybe I'll see you again.
+				Actor_Says(kActorGordo, 10, 15); //02-0010.AUD	Catch you later.
+			}
 		} else {
+			Actor_Says(kActorMcCoy, 7815, 16); //00-7815.AUD	No.
 			Delay(1000);
-			Actor_Says(kActorGordo, 570, 13);
+			Actor_Says(kActorGordo, 570, 13); //02-0570.AUD	Gotta go, daddy-o.
 		}
 		Game_Flag_Set(kFlagGordoRanAway);
 		Scene_Exits_Enable();
@@ -1844,15 +2520,41 @@ void AIScriptGordo::dialogue1() {
 	Dialogue_Menu_Clear_List();
 	DM_Add_To_List_Never_Repeat_Once_Selected(760, 2, 5, 6); // ZUBEN
 	DM_Add_To_List_Never_Repeat_Once_Selected(770, 6, 3, 1); // JOB
-	if (Actor_Clue_Query(kActorMcCoy, kClueDektorasDressingRoom)
+	// Made it so the topics for Lucy and blonde woman activate when you have certain photo clues.
+	if (_vm->_cutContent) {
+		if (Game_Flag_Query(kFlagDektoraIdentified)
+		|| Actor_Clue_Query(kActorMcCoy, kClueEarlyQInterview)
+		|| Actor_Clue_Query(kActorMcCoy, kClueCarWasStolen)) {
+			if (Actor_Clue_Query(kActorMcCoy, kClueChinaBar)
+			|| Actor_Clue_Query(kActorMcCoy, kClueWomanInAnimoidRow)
+			|| Actor_Clue_Query(kActorMcCoy, kClueOuterDressingRoom)
+			|| Actor_Clue_Query(kActorMcCoy, kClueDektorasDressingRoom)) {
+				DM_Add_To_List_Never_Repeat_Once_Selected(780, 5, 5, 5); // BLOND WOMAN
+			}
+		}
+	} else if (Actor_Clue_Query(kActorMcCoy, kClueDektorasDressingRoom)
 	 || Actor_Clue_Query(kActorMcCoy, kClueWomanInAnimoidRow)
 	) {
 		DM_Add_To_List_Never_Repeat_Once_Selected(780, 5, 5, 5); // BLOND WOMAN
 	}
-	if (Actor_Clue_Query(kActorMcCoy, kClueLucy)) {
+	// Made it so McCoy can only ask about Lucy if she is still alive.
+	if (_vm->_cutContent) {
+		if (Actor_Clue_Query(kActorMcCoy, kClueHysteriaToken)) {
+			if (Actor_Query_Goal_Number(kActorLucy) != kGoalLucyGone
+			&& Global_Variable_Query(kVariableAffectionTowards) != kAffectionTowardsLucy
+			&& !Game_Flag_Query(kFlagGordoReceivedAutograph)) {
+				DM_Add_To_List_Never_Repeat_Once_Selected(790, 5, 5, 5); // LUCY
+			}
+		}
+	} else if (Actor_Clue_Query(kActorMcCoy, kClueLucy)) {
 		DM_Add_To_List_Never_Repeat_Once_Selected(790, 5, 5, 5); // LUCY
 	}
-	if (Actor_Clue_Query(kActorMcCoy, kClueStolenCheese)) {
+
+	if (_vm->_cutContent) {
+		if (Actor_Clue_Query(kActorMcCoy, kClueStolenCheese)) {
+			DM_Add_To_List_Never_Repeat_Once_Selected(800, 9, 7, 8); // CHEESE
+		}
+	} else {
 		DM_Add_To_List_Never_Repeat_Once_Selected(800, -1, 4, 8); // CHEESE
 	}
 	Dialogue_Menu_Add_DONE_To_List(810); // DONE
@@ -1867,9 +2569,45 @@ void AIScriptGordo::dialogue1() {
 		Actor_Says(kActorGordo, 360, 16);
 		Actor_Says(kActorMcCoy, 3260, 15);
 		Actor_Says(kActorGordo, 370, 13);
-		Actor_Says(kActorGordo, 380, 12);
-		Actor_Says(kActorGordo, 390, 14);
-		if (Player_Query_Agenda() == kPlayerAgendaSurly) {
+		Actor_Says(kActorGordo, 380, 12); //02-0380.AUD	You are one hell of a suspicious cat, McCoy.
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagGordoIsReplicant)
+			|| Actor_Query_Friendliness_To_Other(kActorGordo, kActorMcCoy) < 51) {
+				Actor_Says(kActorGordo, 390, 14); //02-0390.AUD	Kick back, relax. Watch my show. Take a little break from your boring existence.
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| (Player_Query_Agenda() == kPlayerAgendaErratic)) {
+					Actor_Says(kActorMcCoy, 3265, 13);
+					Actor_Says(kActorGordo, 400, 12); //02-0400.AUD	What do you mean? Taffy's got some real celebs in the audience, baby.
+					Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, -2);
+				}
+			} else {
+				Delay(1000);
+				Actor_Says(kActorGordo, 620, 16); //02-0620.AUD		Look I'd love to stay and jawbone but the show must go on, you dig?
+			}
+			if (Actor_Clue_Query(kActorMcCoy, kClueStolenCheese)
+			|| Actor_Clue_Query(kActorMcCoy, kClueGordoInterview3)
+			|| Actor_Clue_Query(kActorMcCoy, kClueGordosLighterReplicant)
+			|| Actor_Clue_Query(kActorMcCoy, kClueCrazylegsInterview1)
+			|| Actor_Clue_Query(kActorMcCoy, kClueLichenDogWrapper)) {
+				if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+					Delay(1000);
+					Actor_Says(kActorMcCoy, 5480, 15); //00-5480.AUD	Look, just come along with me. You're gonna have to take a little personality test.
+					Actor_Says(kActorGordo, 570, 13); //02-0570.AUD	Gotta go, daddy-o.
+					Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+					Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, -2);
+				} else {
+					Delay(1000);
+					Actor_Says(kActorMcCoy, 3690, 14); //00-3690.AUD	Look. I wanna warn you. There's a woman looking for you and your friends.
+					Actor_Says(kActorGordo, 560, 13); //02-0560.AUD	My man, it's show time.
+					Game_Flag_Set(kFlagMcCoyIsHelpingReplicants);
+					Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, 2);
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 5150, 18); //00-5150.AUD	One more thing.
+				Actor_Says(kActorGordo, 560, 13); //02-0560.AUD	My man, it's show time.
+			}
+		} else {
+			Actor_Says(kActorGordo, 390, 14);
 			Actor_Says(kActorMcCoy, 3265, 13);
 			Actor_Says(kActorGordo, 400, 12);
 			Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, -3);
@@ -1878,55 +2616,186 @@ void AIScriptGordo::dialogue1() {
 
 	case 770: // JOB
 		Actor_Says(kActorMcCoy, 3235, kAnimationModeTalk);
-		Actor_Says(kActorGordo, 410, 12);
-		Actor_Says(kActorMcCoy, 3270, 15);
-		Actor_Says(kActorGordo, 420, 14);
-		Actor_Says(kActorMcCoy, 3275, 15);
-		Actor_Says(kActorGordo, 430, 12);
-		Actor_Says(kActorGordo, 440, 13);
-		if (Game_Flag_Query(kFlagGordoIsReplicant)) {
-			Actor_Says(kActorGordo, 450, 17);
-			Actor_Says(kActorMcCoy, 3280, 15);
-			Actor_Clue_Acquire(kActorMcCoy, kClueGordoInterview3, false, kActorGordo);
+		Actor_Says(kActorGordo, 410, 12); //02-0410.AUD	You mean my type as in talented, right? I had to fill in last minute for that snake woman.
+		// Made it so McCoy only talks to Gordo about Zhora if he saw the news report about her getting retired.
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagZhoraNewsReport)) {
+				Actor_Says(kActorMcCoy, 3270, 15); //00-3270.AUD	Did you hear what happened to her?
+				Actor_Says(kActorGordo, 420, 14); //02-0420.AUD	She went on permanent vacation.
+				Actor_Says(kActorMcCoy, 3275, 15); //00-3275.AUD	That's right. She was retired by a Blade Runner.
+				if (Game_Flag_Query(kFlagGordoIsReplicant)) {
+					Actor_Says(kActorGordo, 1320, 12); //02-1320.AUD	Pretty astute, my man.
+				} else {
+					Actor_Says(kActorGordo, 430, 12); //02-0430.AUD	She was one of those skin-jobs?
+					Actor_Says(kActorGordo, 440, 13); //02-0440.AUD	Between you and me I hear they are all over the place down here.
+				}
+				if (!Actor_Clue_Query(kActorMcCoy, kClueGordoInterview3)
+				&& Actor_Query_Intelligence(kActorGordo) == 60
+				&& Game_Flag_Query(kFlagGordoIsReplicant)) {
+					Actor_Says(kActorGordo, 450, 17);
+					Actor_Says(kActorMcCoy, 3280, 15);
+					Actor_Clue_Acquire(kActorMcCoy, kClueGordoInterview3, false, kActorGordo);
+				}
+			} else {
+				Actor_Says(kActorGordo, 420, 14); //02-0420.AUD	She went on permanent vacation.
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 3270, 15); //00-3270.AUD	Did you hear what happened to her?
+			Actor_Says(kActorGordo, 420, 14); //02-0420.AUD	She went on permanent vacation.
+			Actor_Says(kActorMcCoy, 3275, 15); //00-3275.AUD	That's right. She was retired by a Blade Runner.
+			Actor_Says(kActorGordo, 430, 12); //02-0430.AUD	She was one of those skin-jobs?
+			Actor_Says(kActorGordo, 440, 13);
+			if (Game_Flag_Query(kFlagGordoIsReplicant)) {
+				Actor_Says(kActorGordo, 450, 17);
+				Actor_Says(kActorMcCoy, 3280, 15);
+				Actor_Clue_Acquire(kActorMcCoy, kClueGordoInterview3, false, kActorGordo);
+			}
 		}
-		Actor_Says(kActorGordo, 460, 15);
+		if (_vm->_cutContent) {
+			if (Actor_Clue_Query(kActorMcCoy, kClueStolenCheese)
+			|| Actor_Clue_Query(kActorMcCoy, kClueGordoInterview3)
+			|| Actor_Clue_Query(kActorMcCoy, kClueGordosLighterReplicant)
+			|| Actor_Clue_Query(kActorMcCoy, kClueCrazylegsInterview1)
+			|| Actor_Clue_Query(kActorMcCoy, kClueLichenDogWrapper)) {
+				if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+					Delay(1000);
+					Actor_Says(kActorMcCoy, 5480, 15); //00-5480.AUD	Look, just come along with me. You're gonna have to take a little personality test.
+					Actor_Says(kActorGordo, 460, 15);
+					Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+					Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, -2);
+				} else {
+					Delay(1000);
+					Actor_Says(kActorMcCoy, 3690, 14); //00-3690.AUD	Look. I wanna warn you. There's a woman looking for you and your friends.
+					Actor_Says(kActorGordo, 460, 15);
+					Game_Flag_Set(kFlagMcCoyIsHelpingReplicants);
+					Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, 2);
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 5150, 18); //00-5150.AUD	One more thing.
+				Actor_Says(kActorGordo, 460, 15);
+			}
+		} else {
+			Actor_Says(kActorGordo, 460, 15);
+		}
 		break;
 
 	case 780: // BLOND WOMAN
-		Actor_Says(kActorMcCoy, 3240, kAnimationModeTalk);
+		if (_vm->_cutContent) {
+			Actor_Says(kActorMcCoy, 3240, 23);
+		} else {
+			Actor_Says(kActorMcCoy, 3240, kAnimationModeTalk);
+		}
 		Actor_Says(kActorGordo, 470, 17);
 		Actor_Says(kActorMcCoy, 3285, 16);
 		Actor_Says(kActorGordo, 480, 13);
 		Actor_Says(kActorGordo, 490, 12);
-		Actor_Says(kActorGordo, 500, 13);
-		Actor_Says(kActorMcCoy, 3290, 16);
-		Actor_Says(kActorGordo, 510, 15);
+		Actor_Says(kActorGordo, 500, 13); //02-0500.AUD	I might have spent an evening with her. But how'd I remember?
+		if (_vm->_cutContent) {
+			if (Player_Query_Agenda() == kPlayerAgendaSurly
+			|| (Player_Query_Agenda() == kPlayerAgendaErratic)) {
+				Actor_Says(kActorMcCoy, 3290, 16); //00-3290.AUD	Yeah. I'm sure you're irresistible.
+				Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, -2);
+			} else {
+				Actor_Says(kActorMcCoy, 4880, 13); //00-4880.AUD	Is that right?
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 3290, 16);
+		}
+		Actor_Says(kActorGordo, 510, 15); //02-0510.AUD	The babes dig a man with a sense of humor.
 #if BLADERUNNER_ORIGINAL_BUGS
 		Actor_Says(kActorMcCoy, 3295, 14);
 #else
 		// McCoy is kind of interrupted here
-		Actor_Says_With_Pause(kActorMcCoy, 3295, 0.0f, 14);
+		if (_vm->_cutContent) {
+			if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+				Delay(1000);
+				Actor_Says(kActorMcCoy, 3550, 13); //00-3550.AUD	So, she hasn't been around here?
+			} else {
+				Actor_Says_With_Pause(kActorMcCoy, 3295, 0.0f, 14); //00-3295.AUD	And a sense of taste. So, in answer to my question--
+			}
+		} else {
+			Actor_Says_With_Pause(kActorMcCoy, 3295, 0.0f, 14);
+		}
 #endif // BLADERUNNER_ORIGINAL_BUGS
-		Actor_Says(kActorGordo, 520, 12);
-		Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, -4);
+		Actor_Says(kActorGordo, 520, 12); //02-0520.AUD	I ain't never laid eyes on that chic. But if I do, I'll make sure to keep her all for myself.
+		Delay(1000);
+		if (_vm->_cutContent) {
+			if (Actor_Clue_Query(kActorMcCoy, kClueStolenCheese)
+			|| Actor_Clue_Query(kActorMcCoy, kClueGordoInterview3)
+			|| Actor_Clue_Query(kActorMcCoy, kClueGordosLighterReplicant)
+			|| Actor_Clue_Query(kActorMcCoy, kClueCrazylegsInterview1)
+			|| Actor_Clue_Query(kActorMcCoy, kClueLichenDogWrapper)) {
+				if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+					Actor_Says(kActorMcCoy, 5480, 15); //00-5480.AUD	Look, just come along with me. You're gonna have to take a little personality test.
+					Actor_Says(kActorGordo, 570, 13);
+					Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+					Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, -2);
+				} else {
+					Actor_Says(kActorMcCoy, 3690, 14); //00-3690.AUD	Look. I wanna warn you. There's a woman looking for you and your friends.
+					Actor_Says(kActorGordo, 560, 13);
+					Game_Flag_Set(kFlagMcCoyIsHelpingReplicants);
+					Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, 2);
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 5150, 18); //00-5150.AUD	One more thing.
+				Actor_Says(kActorGordo, 560, 13);
+			}
+		}
+		if (!_vm->_cutContent) {
+			Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, -4);
+		}
 		break;
 
 	case 790: // LUCY
-		Actor_Says(kActorMcCoy, 3245, kAnimationModeTalk);
-		Actor_Says(kActorGordo, 470, 17);
-		Actor_Says(kActorMcCoy, 3285, 16);
-		Actor_Says(kActorGordo, 480, 13);
-		Actor_Says(kActorGordo, 490, 12);
-		Actor_Says(kActorGordo, 500, 13);
-		Actor_Says(kActorMcCoy, 3290, 16);
-		Actor_Says(kActorGordo, 510, 15);
+		// Gordo says the same dialogue about Lucy that he says about Dektora. This is a problem since he calls Lucy 'a woman and a babe' and that he will 'keep her for himself' and it comes off as not only inconsistent but also creepy.
+		// If Clovis heard Gordo say this or there was a hint of it, Gordo would not only not be helping the reps but Clovis would probably kill him so these lines will be removed for consistency
+		if (_vm->_cutContent) {
+			Actor_Says(kActorMcCoy, 3245, 23); //00-3245.AUD	This girl look familiar?
+		} else {
+			Actor_Says(kActorMcCoy, 3245, kAnimationModeTalk); //00-3245.AUD	This girl look familiar?
+		}
+		if (_vm->_cutContent) {
+			Actor_Says(kActorGordo, 470, 17); //02-0470.AUD	I think I slept with her just last night!
+			Actor_Says(kActorMcCoy, 3285, 16);
+			Actor_Says(kActorGordo, 480, 13); //02-0480.AUD	Just kidding, baby. Tell you the truth
+			Actor_Says(kActorGordo, 380, 16); //02-0380.AUD	You are one hell of a suspicious cat, McCoy.
+			Delay(1000);
+			if (Actor_Clue_Query(kActorMcCoy, kClueStolenCheese)
+			|| Actor_Clue_Query(kActorMcCoy, kClueGordoInterview3)
+			|| Actor_Clue_Query(kActorMcCoy, kClueGordosLighterReplicant)
+			|| Actor_Clue_Query(kActorMcCoy, kClueCrazylegsInterview1)
+			|| Actor_Clue_Query(kActorMcCoy, kClueLichenDogWrapper)) {
+				if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+					Actor_Says(kActorMcCoy, 5480, 15); //00-5480.AUD	Look, just come along with me. You're gonna have to take a little personality test.
+					Actor_Says(kActorGordo, 570, 13);
+					Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+					Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, -2);
+				} else {
+					Actor_Says(kActorMcCoy, 3690, 14); //00-3690.AUD	Look. I wanna warn you. There's a woman looking for you and your friends.
+					Actor_Says(kActorGordo, 560, 13);
+					Game_Flag_Set(kFlagMcCoyIsHelpingReplicants);
+					Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, 2);
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 5150, 18); //00-5150.AUD	One more thing.
+				Actor_Says(kActorGordo, 560, 13);
+			}
+		} else {
+			Actor_Says(kActorGordo, 470, 17);
+			Actor_Says(kActorMcCoy, 3285, 16);
+			Actor_Says(kActorGordo, 480, 13);
+			Actor_Says(kActorGordo, 490, 12);
+			Actor_Says(kActorGordo, 500, 13);
+			Actor_Says(kActorMcCoy, 3290, 16);
+			Actor_Says(kActorGordo, 510, 15);
 #if BLADERUNNER_ORIGINAL_BUGS
 		Actor_Says(kActorMcCoy, 3295, 14);
 #else
 		// McCoy is kind of interrupted here
-		Actor_Says_With_Pause(kActorMcCoy, 3295, 0.0f, 14);
+			Actor_Says_With_Pause(kActorMcCoy, 3295, 0.0f, 14);
 #endif // BLADERUNNER_ORIGINAL_BUGS
-		Actor_Says(kActorGordo, 520, 12);
+			Actor_Says(kActorGordo, 520, 12);
+		}
 		Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, -1);
 		break;
 
@@ -1934,14 +2803,51 @@ void AIScriptGordo::dialogue1() {
 		Actor_Says(kActorMcCoy, 3250, kAnimationModeTalk);
 		Actor_Says(kActorGordo, 530, 18);
 		Actor_Says(kActorMcCoy, 3300, 15);
-		Actor_Says(kActorGordo, 540, 13);
-		Actor_Says(kActorMcCoy, 3305, kAnimationModeTalk);
-		Actor_Says(kActorGordo, 550, 16);
-		Actor_Says(kActorMcCoy, 3310, kAnimationModeTalk);
-		Actor_Says(kActorGordo, 560, 13);
-		Actor_Says(kActorMcCoy, 3315, 15);
-		Actor_Says(kActorGordo, 570, 14);
-		Actor_Clue_Acquire(kActorMcCoy, kClueGordoConfession, false, kActorGordo);
+		if (_vm->_cutContent) {
+			if (Actor_Query_Intelligence(kActorGordo) == 60) {
+				Actor_Says(kActorGordo, 540, 13); //02-0540.AUD	So you're wasting shoplifters instead of Replicants these days?
+				Actor_Says(kActorMcCoy, 3305, kAnimationModeTalk);
+				Actor_Says(kActorGordo, 550, 16); //02-0550.AUD	For crying out loud. Can't a guy make a living in this fakakta place without being hassled?
+				Actor_Clue_Acquire(kActorMcCoy, kClueGordoConfession, false, kActorGordo);
+				if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+					Actor_Says(kActorMcCoy, 3310, kAnimationModeTalk);
+					Actor_Says(kActorGordo, 560, 13);
+					Actor_Says(kActorMcCoy, 3315, 15);
+					Actor_Says(kActorGordo, 570, 14);
+					Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+					Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, -2);
+				} else {
+					Actor_Says(kActorMcCoy, 3690, 14); //00-3690.AUD	Look. I wanna warn you. There's a woman looking for you and your friends.
+					Actor_Says(kActorGordo, 560, 13);
+					Game_Flag_Set(kFlagMcCoyIsHelpingReplicants);
+					Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, 2);
+				}
+			} else if (Actor_Query_Intelligence(kActorGordo) == 80) {
+				Actor_Says(kActorGordo, 560, 13);
+				if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+					Actor_Says(kActorMcCoy, 3310, kAnimationModeTalk); //00-3310.AUD	You know a girl named Lucy, Gordo? You steal that cheese for her maybe?
+					Delay(1000);
+					Actor_Says(kActorMcCoy, 3315, 15);
+					Actor_Says(kActorGordo, 570, 14);
+					Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+					Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, -2);
+				} else {
+					Actor_Says(kActorMcCoy, 3690, 14); //00-3690.AUD	Look. I wanna warn you. There's a woman looking for you and your friends.
+					Actor_Says(kActorGordo, 570, 14);
+					Game_Flag_Set(kFlagMcCoyIsHelpingReplicants);
+					Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, 2);
+				}
+			}
+		} else {
+			Actor_Says(kActorGordo, 540, 13);
+			Actor_Says(kActorMcCoy, 3305, kAnimationModeTalk);
+			Actor_Says(kActorGordo, 550, 16); //02-0550.AUD	For crying out loud. Can't a guy make a living in this fakakta place without being hassled?
+			Actor_Says(kActorMcCoy, 3310, kAnimationModeTalk);
+			Actor_Says(kActorGordo, 560, 13);
+			Actor_Says(kActorMcCoy, 3315, 15);
+			Actor_Says(kActorGordo, 570, 14);
+			Actor_Clue_Acquire(kActorMcCoy, kClueGordoConfession, false, kActorGordo);
+		}
 		break;
 
 	case 810: // DONE

@@ -78,13 +78,15 @@ bool AIScriptZuben::Update() {
 		return true;
 	}
 
-	if ( Global_Variable_Query(kVariableChapter) >= 4
-	 && !Game_Flag_Query(kFlagZubenRetired)
-	 &&  Actor_Query_Goal_Number(kActorZuben) < 200
-	) {
-		AI_Movement_Track_Flush(kActorZuben);
-		Actor_Set_Goal_Number(kActorZuben, 200);
-		return true;
+	if (!_vm->_cutContent) {
+		if ( Global_Variable_Query(kVariableChapter) >= 4
+		&& !Game_Flag_Query(kFlagZubenRetired)
+		&&  Actor_Query_Goal_Number(kActorZuben) < 200
+		) {
+			AI_Movement_Track_Flush(kActorZuben);
+			Actor_Set_Goal_Number(kActorZuben, 200);
+			return true;
+		}
 	}
 
 	if ( Global_Variable_Query(kVariableChapter) == 5
@@ -121,10 +123,11 @@ void AIScriptZuben::TimerExpired(int timer) {
 	if (timer == kActorTimerAIScriptCustomTask2) { // Check on McCoy every 30s
 		if (Actor_Query_Goal_Number(kActorZuben) == kGoalZubenDefault
 		 && Player_Query_Current_Scene() == kSceneCT01
-		 && Random_Query(1, 3) < 3
-		) {
-			Actor_Modify_Friendliness_To_Other(kActorZuben, kActorMcCoy, -1);
-		}
+		 && Random_Query(1, 3) < 3) {
+			if (!_vm->_cutContent) {
+				Actor_Modify_Friendliness_To_Other(kActorZuben, kActorMcCoy, -1);
+			}
+		 }
 		Game_Flag_Reset(kFlagCT01ZubenMcCoyCheck);
 		// return true;
 	} else if (timer == kActorTimerAIScriptCustomTask1) {
@@ -178,7 +181,9 @@ void AIScriptZuben::CompletedMovementTrack() {
 			Game_Flag_Set(kFlagZubenSpared);
 			Game_Flag_Set(kFlagCT01ZubenGone);
 			Actor_Set_Goal_Number(kActorZuben, kGoalZubenSpared);
-			Actor_Set_Goal_Number(kActorGaff, kGoalGaffCT12WaitForMcCoy);
+			if (!_vm->_cutContent) {
+				Actor_Set_Goal_Number(kActorGaff, kGoalGaffCT12WaitForMcCoy);
+			}
 			Set_Enter(kSetCT06, kSceneCT06);
 		}
 		if (Actor_Query_Goal_Number(kActorZuben) == kGoalZubenMA01AttackMcCoy) {
@@ -203,6 +208,124 @@ void AIScriptZuben::ReceivedClue(int clueId, int fromActorId) {
 }
 
 void AIScriptZuben::ClickedByPlayer() {
+	if (_vm->_cutContent) {
+		if (Actor_Query_In_Set(kActorZuben, kSetKP07)) {
+			if (Actor_Query_Goal_Number(kActorZuben) < kGoalZubenGone) {
+				Loop_Actor_Walk_To_Actor(kActorMcCoy, kActorZuben, 24, false, false);
+				Actor_Face_Actor(kActorMcCoy, kActorZuben, true);
+				Actor_Face_Actor(kActorZuben, kActorMcCoy, true);
+				if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+					Actor_Says(kActorMcCoy, 3970, 13); //00-3970.AUD	Hey.
+				} else {
+					Actor_Says(kActorMcCoy, 355, 10); //00-0355.AUD	Hey, big guy.
+				}
+				Actor_Says(kActorZuben, 120, 18); //19-0120.AUD	Aah, police...
+			}
+		} else if (Actor_Query_In_Set(kActorZuben, kSetPS09)) {
+			Loop_Actor_Walk_To_XYZ(kActorMcCoy, -381.11f, 0.0f, -135.55f, 0, false, false, false);
+			Actor_Face_Actor(kActorMcCoy, kActorZuben, true);
+			Actor_Face_Actor(kActorZuben, kActorMcCoy, true);
+			if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+				Actor_Says(kActorMcCoy, 3970, 13); //00-3970.AUD	Hey.
+			} else {
+				Actor_Says(kActorMcCoy, 355, 10); //00-0355.AUD	Hey, big guy.
+			}
+			Actor_Says(kActorZuben, 120, 18); //19-0120.AUD	Aah, police...
+			if (!Actor_Clue_Query(kActorMcCoy, kClueZubenTalksAboutLucy1)
+			&& !Actor_Clue_Query(kActorMcCoy, kClueZubenTalksAboutLucy2)) {
+				Delay(1000);
+				Actor_Says(kActorMcCoy, 4270, kAnimationModeTalk); //00-4270.AUD	I got some more questions for you.
+				Delay(500);
+				Actor_Says(kActorMcCoy, 7295, 11); //00-7295.AUD	The girl. I need to know where's the girl.
+				Delay(2000);
+				if (Player_Query_Agenda() != kPlayerAgendaSurly
+				&& Player_Query_Agenda() != kPlayerAgendaErratic) {
+					Actor_Says(kActorMcCoy, 8590, 13);  // Not the talkative type
+				} else {
+					Actor_Says(kActorMcCoy, 8519, 14);//00-8519.AUD	What do you say we dish each other the straight goods.
+					Delay(1500);
+					Actor_Says(kActorZuben, 200, 12); //19-0200.AUD	Girl?
+					Actor_Says(kActorMcCoy, 7315, 16); //00-7315.AUD	Lucy.
+					Actor_Says(kActorZuben, 210, 12); //19-0210.AUD	She daughter. She with Clovis.
+					Actor_Says(kActorZuben, 220, 14); //19-0220.AUD	You not hurt her.
+					Delay(1000);
+					Actor_Says(kActorMcCoy, 7320, 17); //00-7320.AUD	Is she a Replicant?
+					if (Game_Flag_Query(kFlagLucyIsReplicant)) {
+						Delay(2000);
+						Actor_Says(kActorMcCoy, 1885, kAnimationModeTalk); //00-1885.AUD	I'll take that as a yes.
+						Actor_Clue_Acquire(kActorMcCoy, kClueZubenTalksAboutLucy1, false, kActorZuben);
+					} else {
+						Delay(2000);
+						Actor_Says(kActorMcCoy, 7335, 14); //00-7335.AUD	She's not a Replicant?
+						Actor_Says(kActorZuben, 260, 15); //19-0260.AUD	She good girl. She stay with Clovis.
+						Actor_Says(kActorZuben, 340, 15); //19-0340.AUD	You promise no hurt.
+						Actor_Clue_Acquire(kActorMcCoy, kClueZubenTalksAboutLucy2, false, kActorZuben);
+					}
+					if (!Actor_Clue_Query(kActorMcCoy, kClueZubensMotive)) {
+						Delay(1000);
+						Actor_Says(kActorMcCoy, 7300, 13); //00-7300.AUD	Did you kill the animals?
+						if (Actor_Query_Is_In_Current_Set(kActorRunciter)) {
+							Actor_Face_Actor(kActorRunciter, kActorZuben, true);
+							Actor_Face_Actor(kActorZuben, kActorRunciter, true);
+							Actor_Face_Actor(kActorMcCoy, kActorRunciter, true);
+						}
+						Actor_Says(kActorZuben, 270, 15); //19-0270.AUD	Because he bad.
+						Actor_Says(kActorMcCoy, 7350, 14);	//00-7350.AUD	Runciter?
+						Actor_Says(kActorZuben, 280, 12); //19-0280.AUD	He not pay. Bad to Lucy. Bad to everybody. Make people starve.
+						if (Actor_Query_Is_In_Current_Set(kActorRunciter)) {
+							Actor_Face_Actor(kActorRunciter, kActorZuben, true);
+							Actor_Face_Actor(kActorZuben, kActorRunciter, true);
+							Actor_Face_Actor(kActorMcCoy, kActorRunciter, true);
+							Actor_Says(kActorRunciter, 490, 15); //15-0490.AUD	No. You heard it wrong.
+							Actor_Face_Actor(kActorZuben, kActorRunciter, true);
+							Actor_Face_Actor(kActorMcCoy, kActorRunciter, true);
+						}
+						Actor_Says(kActorMcCoy, 7355, 14); //00-7355.AUD	All those animals died.
+						Music_Play(kMusicCrysDie1, 25, 0, 1, -1, kMusicLoopPlayOnce, 1);
+						Actor_Says(kActorZuben, 290, 15); //19-0290.AUD	He made Lucy do bad things. Lucy hurt. Clovis more angry.
+						if (Actor_Query_Is_In_Current_Set(kActorRunciter)) {
+							Actor_Face_Actor(kActorRunciter, kActorZuben, true);
+							Actor_Face_Actor(kActorZuben, kActorRunciter, true);
+							Actor_Face_Actor(kActorMcCoy, kActorRunciter, true);
+							Actor_Says(kActorRunciter, 1350, 15); //15-1350.AUD	That's insane.
+							Actor_Face_Actor(kActorZuben, kActorRunciter, true);
+							Actor_Face_Actor(kActorMcCoy, kActorRunciter, true);
+						}
+						if (Game_Flag_Query(kFlagLucyIsReplicant)) {
+							Actor_Says(kActorZuben, 300, 14); //19-0300.AUD	Girl was forced to do bad things Off-World. Clovis thought Terra better.
+							Actor_Says(kActorZuben, 310, 13); //19-0310.AUD	But Terra's no better for young girls. Runciter bad to Lucy.
+						}
+						Actor_Says(kActorMcCoy, 7360, 11); //00-7360.AUD	Did he do things to Lucy?
+						Delay(2000);
+						Actor_Says(kActorMcCoy, 2390, kAnimationModeIdle); //00-2390.AUD	Oh, God. No.
+						Delay(1000);
+						if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+							Delay(1000);
+							Actor_Says(kActorMcCoy, 7365, 12);	//00-7365.AUD	You should have killed him.
+							if (Actor_Query_Is_In_Current_Set(kActorRunciter)) {
+								Actor_Face_Actor(kActorRunciter, kActorMcCoy, true);
+								Actor_Face_Actor(kActorZuben, kActorRunciter, true);
+								Actor_Face_Actor(kActorMcCoy, kActorRunciter, true);
+								Actor_Says(kActorRunciter, 1580, 15); //15-1580.AUD	You're a sick man.
+								Delay(1000);
+								Actor_Face_Actor(kActorRunciter, kActorZuben, true);
+								Actor_Face_Actor(kActorZuben, kActorRunciter, true);
+								Actor_Face_Actor(kActorMcCoy, kActorRunciter, true);
+							}
+						}
+						Actor_Says(kActorZuben, 320, 12); //19-0320.AUD	Clovis say Runciter love animals. Runciter still alive so he hurt now. Know what pain is.
+						Actor_Says(kActorZuben, 330, 12); //19-0330.AUD	Kill him, he not hurt. Just dead.
+						Actor_Says(kActorMcCoy, 7290, 12); //00-7290.AUD	Listen it's very important I talked to Clovis.
+						Actor_Says(kActorZuben, 180, 15); //19-0180.AUD	No way. You enemy of Clovis.
+						Actor_Clue_Acquire(kActorMcCoy, kClueZubensMotive, false, kActorZuben);
+						Delay(1000);
+						Actor_Face_Actor(kActorRunciter, kActorMcCoy, true);
+						Actor_Face_Actor(kActorZuben, kActorMcCoy, true);
+					}
+				}
+			}
+		}
+	}
 	if (Actor_Query_Goal_Number(kActorZuben) == kGoalZubenGone) {
 		if (Player_Query_Current_Scene() != kSceneCT06) {
 			Actor_Face_Actor(kActorMcCoy, kActorZuben, true);
@@ -214,11 +337,10 @@ void AIScriptZuben::ClickedByPlayer() {
 	if (Global_Variable_Query(kVariableChapter) > 1
 	 && Global_Variable_Query(kVariableChapter) < 5
 	) {
-		if (Actor_Query_Friendliness_To_Other(kActorZuben, kActorMcCoy) <= 20
-		    || Game_Flag_Query(kFlagTalkToZuben)) {
+		if (Actor_Query_Friendliness_To_Other(kActorZuben, kActorMcCoy) <= 20) {
 			Actor_Face_Actor(kActorMcCoy, kActorZuben, true);
 			Actor_Says(kActorMcCoy, 8910, 11); // Hey you.
-		} else {
+		} else if (!Game_Flag_Query(kFlagTalkToZuben)) {
 			AI_Movement_Track_Pause(kActorZuben);
 			Actor_Face_Actor(kActorZuben, kActorMcCoy, true);
 			Actor_Says(kActorZuben, 140, 14);
@@ -229,6 +351,22 @@ void AIScriptZuben::ClickedByPlayer() {
 			dialogue();
 			Game_Flag_Set(kFlagTalkToZuben);
 			AI_Movement_Track_Unpause(kActorZuben);
+		} else {
+			if (_vm->_cutContent) {
+				Actor_Face_Actor(kActorMcCoy, kActorZuben, true);
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				 || Player_Query_Agenda() == kPlayerAgendaErratic
+				) {
+					Actor_Says(kActorMcCoy, 8590, 18); // 00-8590.AUD Not the talkative type.
+				} else if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+					Actor_Says(kActorMcCoy, 8630, 12); // What a waste.
+				} else {
+					Actor_Says(kActorMcCoy, 8665, 13); // 00-8665.AUD Disgusting.
+				}
+			} else {
+				Actor_Face_Actor(kActorMcCoy, kActorZuben, true);
+				Actor_Says(kActorMcCoy, 8910, 11); // Hey you.
+			}
 		}
 		// return true;
 	}
@@ -256,10 +394,37 @@ void AIScriptZuben::OtherAgentEnteredCombatMode(int otherActorId, int combatMode
 		Non_Player_Actor_Combat_Mode_Off(kActorZuben);
 		Game_Flag_Reset(kFlagCT07ZubenAttack);
 		AI_Movement_Track_Flush(kActorZuben);
-		Actor_Says(kActorMcCoy, 455, 18);
+		if (_vm->_cutContent) {
+			Actor_Says(kActorMcCoy, 455, -1);
+		} else {
+			Actor_Says(kActorMcCoy, 455, 18);
+		}
 		Actor_Modify_Friendliness_To_Other(kActorZuben, kActorMcCoy, 5);
 		Actor_Set_Goal_Number(kActorZuben, kGoalZubenCT07Spared);
+		Game_Flag_Set(kFlagCT01ZubenGone);
 		// return true;
+		//Restored the scene where if McCoy shot at Zuben even if he put his gun away while cornered by Zuben
+		//he still procceeds to attack him.
+	} else if ( otherActorId == kActorMcCoy
+	 && !combatMode
+	 &&  Game_Flag_Query(kFlagCT07ZubenAttack)
+	 && Game_Flag_Query(kFlagMcCoyShotAtZuben)
+	 && (_vm->_cutContent)
+	) {
+		Actor_Says(kActorMcCoy, 450, 12); //00-0450.AUD	Take it easy big fella.
+		Delay (3000);
+		Actor_Change_Animation_Mode(kActorZuben, kAnimationModeCombatAttack);
+		// Added in some animations so McCoy actually reacts to Zuben when he attacks him.
+		Delay (800);
+		Actor_Change_Animation_Mode(kActorMcCoy, 21);
+		Music_Play(kMusicMoraji, 71, 0, 0, -1, kMusicLoopPlayOnce, 2);
+		Actor_Says(kActorMcCoy, 445, 21); //00-0445.AUD	Gah! Guess I've made a mistake.
+		Actor_Says(kActorZuben, 90, 14); //19-0090.AUD	Big mistake.
+		Actor_Start_Speech_Sample(kActorMcCoy, 255); //00-0255.AUD	Wait, I just-- Argh!
+		Actor_Change_Animation_Mode(kActorZuben, kAnimationModeCombatAttack);
+		Delay (1000);
+		Actor_Change_Animation_Mode(kActorMcCoy, 39);
+		Actor_Retired_Here(kActorMcCoy, 12, 48, true, kActorZuben);
 	}
 	// return false;
 }
@@ -276,6 +441,11 @@ bool AIScriptZuben::ShotAtAndHit() {
 		Actor_Clue_Acquire(kActorZuben, kClueMcCoyShotZubenInTheBack, true, -1);
 		Actor_Clue_Lose(kActorZuben, kClueMcCoyLetZubenEscape);
 		Actor_Start_Speech_Sample(kActorMcCoy, 490);
+		if (_vm->_cutContent) {
+			if (Player_Query_Current_Scene() == kSceneCT07) {
+				Actor_Clue_Acquire(kActorMcCoy, kClueMcCoyShotZubenInTheBack, true, kActorZuben);
+			}
+		}
 	}
 	if (Player_Query_Current_Scene() == kSceneCT07) {
 		Music_Stop(2u);
@@ -294,16 +464,69 @@ void AIScriptZuben::Retired(int byActorId) {
 	}
 	Global_Variable_Decrement(kVariableReplicantsSurvivorsAtMoonbus, 1);
 	Actor_Set_Goal_Number(kActorZuben, kGoalZubenGone);
+	if (_vm->_cutContent) {
+		Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 2);
+		Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+		if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+			Global_Variable_Increment (kVariableChinyen, 200);
+		}
+		Actor_Modify_Friendliness_To_Other(kActorGaff, kActorMcCoy, 2);
+	}
 	if (Global_Variable_Query(kVariableReplicantsSurvivorsAtMoonbus) == 0) {
 		Player_Loses_Control();
-		Delay(2000);
-		Player_Set_Combat_Mode(false);
-		Loop_Actor_Walk_To_XYZ(kActorMcCoy, -12.0f, -41.58f, 72.0f, 0, true, false, false);
-		Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
-		Ambient_Sounds_Remove_All_Looping_Sounds(1u);
-		Game_Flag_Set(kFlagKP07toKP06);
-		Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
-		Set_Enter(kSetKP05_KP06, kSceneKP06);
+		if (_vm->_cutContent) {
+			if (Actor_Query_In_Set(kActorRunciter, kSetKP07)) {
+				Loop_Actor_Walk_To_XYZ(kActorRunciter, -12.0f, -41.58f, 72.0f, 0, true, false, false);
+				Actor_Put_In_Set(kActorRunciter, kSetKP05_KP06);
+			}
+			if (Actor_Query_In_Set(kActorCrazylegs, kSetKP07)) {
+				Loop_Actor_Walk_To_XYZ(kActorCrazylegs, -12.0f, -41.58f, 72.0f, 0, true, false, false);
+				Actor_Put_In_Set(kActorCrazylegs, kSetKP05_KP06);
+			}
+			if (Actor_Query_In_Set(kActorGrigorian, kSetKP07)) {
+				Actor_Face_Heading(kActorGrigorian, 900, false);
+				Delay(1000);
+				Actor_Put_In_Set(kActorGrigorian, kSetKP05_KP06);
+			}
+			if (Game_Flag_Query(kFlagRunciterIsReplicant)) {
+				if (Actor_Query_Goal_Number(kActorRunciter) < kGoalRunciterDead) {
+					Delay(1000);
+					Sound_Play(kSfxSMCAL3, 100, 0, 0, 50);
+					Actor_Set_Goal_Number(kActorRunciter, kGoalRunciterDead);
+				}
+			}
+			if (Game_Flag_Query(kFlagCrazylegsIsReplicant)) {
+				if (!Game_Flag_Query(kFlagCrazylegsDead)) {
+					Delay(1000);
+					Sound_Play(kSfxSMCAL3, 100, 0, 0, 50);
+					Game_Flag_Set(kFlagCrazylegsDead);
+				}
+			}
+			if (Game_Flag_Query(kFlagGrigorianIsReplicant)) {
+				if (!Game_Flag_Query(kFlagGrigorianDead)) {
+					Delay(1000);
+					Sound_Play(kSfxSMCAL3, 100, 0, 0, 50);
+					Game_Flag_Set(kFlagGrigorianDead);
+				}
+			}
+			Delay(2000);
+			Player_Set_Combat_Mode(false);
+			Delay(2000);
+			Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
+			Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+			Game_Flag_Set(kFlagKP07toKP06);
+			Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+			Set_Enter(kSetKP05_KP06, kSceneKP06);
+		} else {
+			Delay(2000);
+			Player_Set_Combat_Mode(false);
+			Loop_Actor_Walk_To_XYZ(kActorMcCoy, -12.0f, -41.58f, 72.0f, 0, true, false, false);
+			Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
+			Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+			Game_Flag_Set(kFlagKP07toKP06);
+			Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+			Set_Enter(kSetKP05_KP06, kSceneKP06);
+		}
 		// return true;
 		return;
 	}
@@ -337,25 +560,77 @@ bool AIScriptZuben::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		return false;
 
 	case kGoalZubenCT07Spared:
-		AI_Movement_Track_Flush(kActorZuben);
-		Actor_Face_Actor(kActorZuben, kActorMcCoy, true);
-		Music_Stop(3u);
-		Actor_Says(kActorZuben, 100, 19);
-		Actor_Says(kActorMcCoy, 470, 12);
-		Actor_Says(kActorZuben, 110, 18);
-		Actor_Says(kActorMcCoy, 475, 12);
-		Actor_Says(kActorZuben, 120, 15);
-		Actor_Says(kActorMcCoy, 480, 16);
-		Actor_Says(kActorZuben, 130, 17);
-		Actor_Says(kActorMcCoy, 485, 14);
-		if (Random_Query(1, 3) < 3) {
-			Actor_Clue_Acquire(kActorZuben, kClueMcCoysDescription, true, -1);
+		if (_vm->_cutContent) {
+			if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+				AI_Movement_Track_Flush(kActorZuben);
+				Actor_Face_Actor(kActorZuben, kActorMcCoy, true);
+				Actor_Says(kActorZuben, 100, 19);
+				Actor_Says(kActorMcCoy, 470, 12);
+				Actor_Says(kActorZuben, 110, 18);
+				Actor_Says(kActorMcCoy, 475, 12);
+				Actor_Says(kActorZuben, 120, 15);
+				Actor_Says(kActorMcCoy, 480, 16);
+				Actor_Says(kActorZuben, 130, 17);
+				Actor_Says(kActorMcCoy, 485, 14);
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+					Actor_Set_Goal_Number(kActorZuben, kGoalZubenCT07RunToFreeSlotA);
+					Player_Set_Combat_Mode(true);
+					Delay(1500);
+					Actor_Face_Actor(kActorMcCoy, kActorZuben, true);
+					Actor_Start_Speech_Sample(kActorMcCoy, 490); //00-0490.AUD	Suck on this, skin-job!
+					Sound_Play(kSfxGUNH1A, 100, 0, 0, 50);
+					Actor_Change_Animation_Mode(kActorMcCoy, 6);
+					Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 1);
+					Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, 1);
+					Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, -1);
+					Actor_Modify_Friendliness_To_Other(kActorHowieLee, kActorMcCoy, -1);
+					Actor_Clue_Acquire(kActorZuben, kClueMcCoyShotZubenInTheBack, true, -1);
+					Actor_Clue_Lose(kActorZuben, kClueMcCoyLetZubenEscape);
+					Actor_Clue_Acquire(kActorMcCoy, kClueMcCoyShotZubenInTheBack, true, kActorZuben);
+					Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+					Game_Flag_Set(kFlagZubenEncounter);
+					Actor_Set_Goal_Number(kActorGaff, kGoalGaffCT05Wait);
+				} else {
+					Actor_Set_Goal_Number(kActorZuben, kGoalZubenCT07RunToFreeSlotA);
+					Game_Flag_Set(kFlagZubenSpared);
+					Game_Flag_Set(kFlagZubenEncounter);
+					Actor_Set_Goal_Number(kActorGaff, kGoalGaffCT05Wait);
+					Actor_Clue_Acquire(kActorZuben, kClueMcCoyLetZubenEscape, true, -1);
+					Actor_Clue_Acquire(kActorLucy, kClueMcCoyLetZubenEscape, true, -1);
+					Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -2);
+					Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, -2);
+					Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, 2);
+					Actor_Modify_Friendliness_To_Other(kActorHowieLee, kActorMcCoy, 2);
+				}
+				if (Random_Query(1, 3) < 3) {
+					Actor_Clue_Acquire(kActorZuben, kClueMcCoysDescription, true, -1);
+				}
+				if (Random_Query(1, 5) < 5) {
+					Actor_Clue_Acquire(kActorZuben, kClueMcCoyIsABladeRunner, true, -1);
+				}
+			}
+		} else {
+			AI_Movement_Track_Flush(kActorZuben);
+			Actor_Face_Actor(kActorZuben, kActorMcCoy, true);
+			Music_Stop(3u);
+			Actor_Says(kActorZuben, 100, 19);
+			Actor_Says(kActorMcCoy, 470, 12);
+			Actor_Says(kActorZuben, 110, 18);
+			Actor_Says(kActorMcCoy, 475, 12);
+			Actor_Says(kActorZuben, 120, 15);
+			Actor_Says(kActorMcCoy, 480, 16);
+			Actor_Says(kActorZuben, 130, 17);
+			Actor_Says(kActorMcCoy, 485, 14);
+			if (Random_Query(1, 3) < 3) {
+				Actor_Clue_Acquire(kActorZuben, kClueMcCoysDescription, true, -1);
+			}
+			if (Random_Query(1, 5) < 5) {
+				Actor_Clue_Acquire(kActorZuben, kClueMcCoyIsABladeRunner, true, -1);
+			}
+			Actor_Clue_Acquire(kActorZuben, kClueMcCoyLetZubenEscape, true, -1);
+			Actor_Set_Goal_Number(kActorZuben, kGoalZubenCT07RunToFreeSlotA);
 		}
-		if (Random_Query(1, 5) < 5) {
-			Actor_Clue_Acquire(kActorZuben, kClueMcCoyIsABladeRunner, true, -1);
-		}
-		Actor_Clue_Acquire(kActorZuben, kClueMcCoyLetZubenEscape, true, -1);
-		Actor_Set_Goal_Number(kActorZuben, kGoalZubenCT07RunToFreeSlotA);
 		return false;
 
 	case kGoalZubenCT07RunToFreeSlotA:
@@ -370,11 +645,28 @@ bool AIScriptZuben::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		Game_Flag_Set(kFlagCT01ZubenGone);
 		if (Actor_Query_In_Set(kActorZuben, kSetCT07)) {
 			Game_Flag_Set(kFlagCT07toCT06);
-			Actor_Set_Goal_Number(kActorGaff, kGoalGaffCT12WaitForMcCoy);
+			if (_vm->_cutContent) {
+				Game_Flag_Set(kFlagZubenEncounter);
+				Actor_Set_Goal_Number(kActorGaff, kGoalGaffCT05Wait);
+			} else {
+				Actor_Set_Goal_Number(kActorGaff, kGoalGaffCT12WaitForMcCoy);
+			}
 			Set_Enter(kSetCT06, kSceneCT06);
 		} else if (Actor_Query_In_Set(kActorZuben, kSetMA01)) {
 			Player_Set_Combat_Mode(false);
 			Actor_Set_Goal_Number(kActorGaff, kGoalGaffMA01ApproachMcCoy);
+		}
+		if (_vm->_cutContent) {
+			Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 2);
+			Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, 2);
+			Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, -2);
+			Actor_Modify_Friendliness_To_Other(kActorGaff, kActorMcCoy, 2);
+			Actor_Modify_Friendliness_To_Other(kActorHowieLee, kActorMcCoy, -2);
+			Actor_Clue_Acquire(kActorClovis, kClueMcCoyRetiredZuben, true, -1);
+			Actor_Clue_Acquire(kActorLucy, kClueMcCoyRetiredZuben, true, -1);
+			Actor_Clue_Acquire(kActorDektora, kClueMcCoyRetiredZuben, true, -1);
+			Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+			Game_Flag_Set(kFlagMcCoyRetiredReplicant);
 		}
 		Actor_Set_Goal_Number(kActorZuben, kGoalZubenGone);
 		return false;
@@ -385,6 +677,12 @@ bool AIScriptZuben::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		return false;
 
 	case kGoalZubenCT02RunToDoor:
+		if (_vm->_cutContent) {
+			if (!Game_Flag_Query(kFlagZubenIsReplicant)) {
+				Player_Loses_Control();
+				Music_Play(kMusicBatl226M, 50, 0, 2, -1, kMusicLoopPlayOnce, 0);
+			}
+		}
 		AI_Movement_Track_Flush(kActorZuben);
 		AI_Movement_Track_Append_Run(kActorZuben, 46, 0);
 		AI_Movement_Track_Repeat(kActorZuben);
@@ -394,23 +692,55 @@ bool AIScriptZuben::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		Actor_Face_Heading(kActorZuben, kActorMcCoy, false);
 		_animationFrame = 0;
 		_animationState = 27;
+		if (_vm->_cutContent) {
+			if (!Game_Flag_Query(kFlagZubenIsReplicant)) {
+				Delay(1500);
+				Loop_Actor_Walk_To_XYZ(kActorMcCoy, -154.83f, -145.11f, -82.61f, 0, true, true, false);
+				Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
+				Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+				Game_Flag_Set(kFlagCT02toCT03);
+				Set_Enter(kSetCT03_CT04, kSceneCT03);
+				Player_Gains_Control();
+				Scene_Exits_Enable();
+			}
+		}
 		return false;
 
 	case kGoalZubenCT06JumpDown:
 		AI_Countdown_Timer_Reset(kActorZuben, kActorTimerAIScriptCustomTask0);
 		Actor_Put_In_Set(kActorZuben, kSetCT06);
 		Actor_Set_At_XYZ(kActorZuben, 37.14f, -58.23f, 4.0f, 256);
+		//Added in some music for when Zuben jumps down from the roof.
+		if (_vm->_cutContent) {
+			Music_Play(kMusicBeating1, 71, 0, 0, -1, kMusicLoopPlayOnce, 2);
+		}
 		_animationFrame = 0;
 		_animationState = 28;
 		return false;
 
 	case kGoalZubenCT06AttackMcCoy:
 		Player_Loses_Control();
-		if (!Player_Query_Combat_Mode()) {
+		if (_vm->_cutContent) {
+			Actor_Face_Actor(kActorMcCoy, kActorZuben, true);
+			Actor_Says(kActorZuben, 140, 18); //19-0140.AUD	Stay away!
+			if (Game_Flag_Query(kFlagZubenIsReplicant)) {
+				if (!Player_Query_Combat_Mode()) {
+					Player_Set_Combat_Mode(true);
+					Delay(1000);
+					Actor_Change_Animation_Mode(kActorZuben, 4);
+					Delay(1000);
+				} else {
+					Delay(2000);
+					Actor_Change_Animation_Mode(kActorZuben, 4);
+					Delay(1000);
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 5465, 15); //00-5465.AUD	Okay, just cool out a second!
+			}
+		} else {
 			Player_Set_Combat_Mode(true);
 		}
 		Player_Gains_Control();
-		Game_Flag_Set(kFlagNotUsed142);
 		Set_Enter(kSetCT07, kSceneCT07);
 		return false;
 
@@ -424,7 +754,16 @@ bool AIScriptZuben::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		return false;
 
 	case kGoalZubenCT02PotDodgeCheck:
-		if (Actor_Query_Goal_Number(kActorMcCoy) != kGoalMcCoyDodge) {
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagZubenIsReplicant)) {
+				if (Actor_Query_Goal_Number(kActorMcCoy) != kGoalMcCoyDodge) {
+					Player_Loses_Control();
+					Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeDie);
+					Game_Flag_Set(kFlagCT02ZubenFled);
+					Game_Flag_Set(kFlagCT02McCoyFell);
+				}
+			}
+		} else {
 			Player_Loses_Control();
 			Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeDie);
 			Game_Flag_Set(kFlagCT02ZubenFled);
@@ -439,6 +778,12 @@ bool AIScriptZuben::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 		AI_Movement_Track_Flush(kActorZuben);
 		AI_Movement_Track_Append_Run(kActorZuben, 125, 0);
 		AI_Movement_Track_Repeat(kActorZuben);
+		return false;
+
+	case kGoalZubenWaitAtHF01:
+		AI_Movement_Track_Flush(kActorZuben);
+		Actor_Put_In_Set(kActorZuben, kSetHF01);
+		Actor_Set_At_XYZ(kActorZuben, 566.07f, -0.01f, -205.43f, 0);
 		return false;
 
 	case 22: // is never set
@@ -1340,7 +1685,7 @@ void AIScriptZuben::dialogue() {
 		break;
 
 	case 1510:
-		Actor_Says(kActorMcCoy, 7300, 13);
+		Actor_Says(kActorMcCoy, 7300, 13); // 00-7300.AUD Did you kill the animals?
 		if (_vm->_cutContent) {
 			Actor_Says(kActorZuben, 270, 12);
 			Actor_Says(kActorMcCoy, 7350, 18);
@@ -1355,9 +1700,9 @@ void AIScriptZuben::dialogue() {
 #if BLADERUNNER_ORIGINAL_BUGS
 		Actor_Says(kActorMcCoy, 7360, 11);
 #else
-		// Original re-uses McCoy's quote 7360 (Did he do things to Lucy?)
+		// Original re-uses McCoy's quote 7360 ("Did he do things to Lucy?")
 		// which McCoy already said just before.
-		// The correct quote here is 7365 (You should have killed him)
+		// The correct quote here is 7365 ("You should have killed him").
 		Actor_Says(kActorMcCoy, 7365, 11);
 #endif
 		Actor_Says(kActorZuben, 320, 12);

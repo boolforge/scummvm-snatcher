@@ -224,9 +224,67 @@ void AIScriptLucy::ReceivedClue(int clueId, int fromActorId) {
 }
 
 void AIScriptLucy::ClickedByPlayer() {
+	if (_vm->_cutContent) {
+		if (Actor_Query_In_Set(kActorLucy, kSetKP07)) {
+			if (Actor_Query_Goal_Number(kActorLucy) < kGoalLucyGone) {
+				Loop_Actor_Walk_To_Actor(kActorMcCoy, kActorLucy, 24, false, false);
+				Actor_Face_Actor(kActorMcCoy, kActorLucy, true);
+				Actor_Face_Actor(kActorLucy, kActorMcCoy, true);
+				Actor_Says(kActorMcCoy, 4775, kAnimationModeTalk); //00-4775.AUD	Lucy.
+				Actor_Says(kActorLucy, 0, 17); //06-0000.AUD	I knew you'd come.
+				if (Player_Query_Agenda() != kPlayerAgendaSurly
+				&& Player_Query_Agenda() != kPlayerAgendaErratic) {
+					if (Actor_Clue_Query(kActorMcCoy, kClueToyDog)
+					|| Actor_Clue_Query(kActorMcCoy, kClueRagDoll)
+					|| Actor_Clue_Query(kActorMcCoy, kClueCandy)
+					|| Actor_Clue_Query(kActorMcCoy, kClueHysteriaToken)) {
+						Actor_Says(kActorMcCoy, 5150, 18); //00-5150.AUD	One more thing.
+						Actor_Change_Animation_Mode(kActorMcCoy, 23);
+						Actor_Change_Animation_Mode(kActorLucy, 23);
+						Delay(800);
+						if (Actor_Clue_Query(kActorMcCoy, kClueToyDog)) {
+							Actor_Clue_Lose(kActorMcCoy, kClueToyDog);
+							Actor_Clue_Acquire(kActorLucy, kClueToyDog, true, -1);
+							Item_Pickup_Spin_Effect_From_Actor(kModelAnimationToyDog, kActorLucy, 0, 0);
+							Delay(1500);
+						}
+						if (Actor_Clue_Query(kActorMcCoy, kClueRagDoll)) {
+							Actor_Clue_Lose(kActorMcCoy, kClueRagDoll);
+							Actor_Clue_Acquire(kActorLucy, kClueRagDoll, true, -1);
+							Item_Pickup_Spin_Effect_From_Actor(kModelAnimationRagDoll, kActorLucy, 0, 0);
+							Delay(1500);
+						}
+						if (Actor_Clue_Query(kActorMcCoy, kClueCandy)) {
+							Actor_Clue_Lose(kActorMcCoy, kClueCandy);
+							Actor_Clue_Acquire(kActorLucy, kClueCandy, true, -1);
+							Item_Pickup_Spin_Effect_From_Actor(kModelAnimationCandy, kActorLucy, 0, 0);
+							Delay(1500);
+						}
+						if (Actor_Clue_Query(kActorMcCoy, kClueHysteriaToken)) {
+							Actor_Clue_Lose(kActorMcCoy, kClueHysteriaToken);
+							Actor_Clue_Acquire(kActorLucy, kClueHysteriaToken, true, -1);
+							Item_Pickup_Spin_Effect_From_Actor(kModelAnimationHysteriaToken, kActorLucy, 0, 0);
+							Delay(1500);
+						}
+						Actor_Says(kActorMcCoy, 8170, 13); //00-8170.AUD	There you go.
+						Actor_Says(kActorLucy, 230, 14); //06-0230.AUD	Thank you.
+					}
+				}
+			}
+		}
+	}
 	if (Actor_Query_Goal_Number(kActorLucy) == kGoalLucyGone) {
 		Actor_Face_Actor(kActorMcCoy, kActorLucy, true);
-		Actor_Says(kActorMcCoy, 8630, kAnimationModeTalk);
+		if (_vm->_cutContent) {
+			if (Player_Query_Agenda() == kPlayerAgendaSurly
+			|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+				Actor_Says(kActorMcCoy, 8665, 13); //00-8665.AUD	Disgusting.
+			} else {
+				Actor_Says(kActorMcCoy, 8630, 12);  // What a waste
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 8665, 14);
+		}
 	}
 }
 
@@ -257,27 +315,78 @@ bool AIScriptLucy::ShotAtAndHit() {
 }
 
 void AIScriptLucy::Retired(int byActorId) {
-	if (byActorId == kActorMcCoy) {
-		Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, -6);
-	}
 
 #if BLADERUNNER_ORIGINAL_BUGS
 #else
 	if (Actor_Query_In_Set(kActorLucy, kSetKP07)) {
 		Global_Variable_Decrement(kVariableReplicantsSurvivorsAtMoonbus, 1);
 		Actor_Set_Goal_Number(kActorLucy, kGoalLucyGone);
+		if (_vm->_cutContent) {
+			Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 2);
+			Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+			if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+				Global_Variable_Increment (kVariableChinyen, 200);
+			}
+			Actor_Modify_Friendliness_To_Other(kActorGaff, kActorMcCoy, 2);
+		}
 
 		if (Global_Variable_Query(kVariableReplicantsSurvivorsAtMoonbus) == 0) {
 			Player_Loses_Control();
-			Delay(2000);
-			Player_Set_Combat_Mode(false);
-			Loop_Actor_Walk_To_XYZ(kActorMcCoy, -12.0f, -41.58f, 72.0f, 0, true, false, false);
-			Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
-			Ambient_Sounds_Remove_All_Looping_Sounds(1u);
-			Game_Flag_Set(kFlagKP07toKP06);
-			Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
-			Set_Enter(kSetKP05_KP06, kSceneKP06);
-
+			// Made it so if Crazylegs is in the moonbus, after all the reps are retired he flees and is never seen again.
+			// This was done because he has no death animation so this seemed to be a reasonable solution.
+			if (_vm->_cutContent) {
+				if (Actor_Query_In_Set(kActorRunciter, kSetKP07)) {
+					Loop_Actor_Walk_To_XYZ(kActorRunciter, -12.0f, -41.58f, 72.0f, 0, true, false, false);
+					Actor_Put_In_Set(kActorRunciter, kSetKP05_KP06);
+				}
+				if (Actor_Query_In_Set(kActorCrazylegs, kSetKP07)) {
+					Loop_Actor_Walk_To_XYZ(kActorCrazylegs, -12.0f, -41.58f, 72.0f, 0, true, false, false);
+					Actor_Put_In_Set(kActorCrazylegs, kSetKP05_KP06);
+				}
+				if (Actor_Query_In_Set(kActorGrigorian, kSetKP07)) {
+					Actor_Face_Heading(kActorGrigorian, 900, false);
+					Delay(1000);
+					Actor_Put_In_Set(kActorGrigorian, kSetKP05_KP06);
+				}
+				if (Game_Flag_Query(kFlagRunciterIsReplicant)) {
+					if (Actor_Query_Goal_Number(kActorRunciter) < kGoalRunciterDead) {
+						Delay(1000);
+						Sound_Play(kSfxSMCAL3, 100, 0, 0, 50);
+						Actor_Set_Goal_Number(kActorRunciter, kGoalRunciterDead);
+					}
+				}
+				if (Game_Flag_Query(kFlagCrazylegsIsReplicant)) {
+					if (!Game_Flag_Query(kFlagCrazylegsDead)) {
+						Delay(1000);
+						Sound_Play(kSfxSMCAL3, 100, 0, 0, 50);
+						Game_Flag_Set(kFlagCrazylegsDead);
+					}
+				}
+				if (Game_Flag_Query(kFlagGrigorianIsReplicant)) {
+					if (!Game_Flag_Query(kFlagGrigorianDead)) {
+						Delay(1000);
+						Sound_Play(kSfxSMCAL3, 100, 0, 0, 50);
+						Game_Flag_Set(kFlagGrigorianDead);
+					}
+				}
+				Delay(2000);
+				Player_Set_Combat_Mode(false);
+				Delay(2000);
+				Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
+				Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+				Game_Flag_Set(kFlagKP07toKP06);
+				Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+				Set_Enter(kSetKP05_KP06, kSceneKP06);
+			} else {
+				Delay(2000);
+				Player_Set_Combat_Mode(false);
+				Loop_Actor_Walk_To_XYZ(kActorMcCoy, -12.0f, -41.58f, 72.0f, 0, true, false, false);
+				Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
+				Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+				Game_Flag_Set(kFlagKP07toKP06);
+				Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+				Set_Enter(kSetKP05_KP06, kSceneKP06);
+			}
 			return; //true;
 		}
 	}
@@ -292,14 +401,65 @@ void AIScriptLucy::Retired(int byActorId) {
 		Non_Player_Actor_Combat_Mode_On(kActorSteele, kActorCombatStateUncover, true, kActorMcCoy, 15, kAnimationModeCombatIdle, kAnimationModeCombatWalk, kAnimationModeCombatRun, 0, 0, 100, 25, 300, false);
 	}
 
-	if (Query_Difficulty_Level() != kGameDifficultyEasy
-	 && byActorId == kActorMcCoy
-	 && Game_Flag_Query(kFlagLucyIsReplicant)
-	) {
-		Global_Variable_Increment(kVariableChinyen, 200);
+	if (_vm->_cutContent) {
+		if (byActorId == kActorMcCoy
+		&& Actor_Query_In_Set(kActorLucy, kSetHF04)
+		&& Game_Flag_Query(kFlagLucyIsReplicant)) {
+			if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+				Global_Variable_Increment(kVariableChinyen, 200);
+			}
+			// Sad music will play when Lucy dies.
+			Music_Stop(1u);
+			Delay(1000);
+			Actor_Voice_Over(930, kActorVoiceOver); // 99-0930.AUD	Hope I was right about her.
+			Delay(1000);
+			Music_Play(kMusicCrysDie1, 25, 0, 1, -1, kMusicLoopPlayOnce, 0);
+			Delay(2000);
+			Actor_Voice_Over(1410, kActorVoiceOver); //99-1410.AUD	I'd retired another Replicant so more money was headed my way but I didn't feel so good about it.
+			Delay(2000);
+			Actor_Says(kActorMcCoy, 170, 19); //00-0170.AUD	Damn.
+			Delay(2000);
+			Actor_Clue_Acquire(kActorClovis, kClueMcCoyRetiredLucy, true, -1);
+			Actor_Clue_Acquire(kActorDektora, kClueMcCoyRetiredLucy, true, -1);
+			Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, -4);
+			Game_Flag_Set(kFlagMcCoyRetiredReplicant);
+			Game_Flag_Reset(kFlagMcCoyIsHelpingReplicants);
+			Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, 2);
+			Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, 2);
+			Actor_Modify_Friendliness_To_Other(kActorGaff, kActorMcCoy, 2);
+			Actor_Set_Goal_Number(kActorLucy, kGoalLucyGone);
+		} else if (byActorId == kActorMcCoy
+		&& Actor_Query_In_Set(kActorLucy, kSetHF04)
+		&& !Game_Flag_Query(kFlagLucyIsReplicant)) {
+			Music_Stop(1u);
+			Delay(1000);
+			Music_Play(kMusicCrysDie1, 25, 0, 1, -1, kMusicLoopPlayOnce, 0);
+			Delay(1000);
+			Player_Set_Combat_Mode(false);
+			Actor_Voice_Over(2100, kActorVoiceOver); //99-2100.AUD	I'd crossed the line.
+			Delay(1000);
+			Actor_Says(kActorMcCoy, 2390, kAnimationModeIdle); //00-2390.AUD	Oh, God. No.
+			Delay(1000);
+			Actor_Voice_Over(300, kActorVoiceOver); //99-0300.AUD	I'd screwed up. Plain and simple.
+			Delay(2000);
+			Actor_Says(kActorMcCoy, 2305, 13); //00-2305.AUD	I'm sorry.
+			Delay(2000);
+			Actor_Set_Goal_Number(kActorLucy, kGoalLucyGone);
+			Music_Stop(1u);
+			Outtake_Play(kOuttakeAway1, true, -1);
+			Actor_Set_Goal_Number(kActorMcCoy, kGoalMcCoyArrested);
+		}
+	} else {
+		if (byActorId == kActorMcCoy
+		&& Actor_Query_In_Set(kActorLucy, kSetHF04)
+		&& Game_Flag_Query(kFlagLucyIsReplicant)) {
+			if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+				Global_Variable_Increment(kVariableChinyen, 200);
+			}
+			Music_Stop(1u);
+			Actor_Set_Goal_Number(kActorLucy, kGoalLucyGone);
+		}
 	}
-
-	Actor_Set_Goal_Number(kActorLucy, kGoalLucyGone);
 }
 
 int AIScriptLucy::GetFriendlinessModifierIfGetsClue(int otherActorId, int clueId) {
@@ -328,16 +488,20 @@ bool AIScriptLucy::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 				}
 			}
 		} else {
-			int rnd = Random_Query(0, 3);
-
-			if (rnd == 0) {
-				Actor_Set_Goal_Number(kActorLucy, kGoalLucyGoToFreeSlotGAG);
-			} else if (rnd == 1) {
-				Actor_Set_Goal_Number(kActorLucy, kGoalLucyGoToFreeSlotGAHJ);
-			} else if (Player_Query_Current_Scene() == kSceneHF03) {
-				Actor_Set_Goal_Number(kActorLucy, kGoalLucyGoToFreeSlotGAG);
-			} else {
+			if (_vm->_cutContent) {
 				Actor_Set_Goal_Number(kActorLucy, kGoalLucyGoToHF03);
+			} else {
+				int rnd = Random_Query(0, 3);
+
+				if (rnd == 0) {
+					Actor_Set_Goal_Number(kActorLucy, kGoalLucyGoToFreeSlotGAG);
+				} else if (rnd == 1) {
+					Actor_Set_Goal_Number(kActorLucy, kGoalLucyGoToFreeSlotGAHJ);
+				} else if (Player_Query_Current_Scene() == kSceneHF03) {
+					Actor_Set_Goal_Number(kActorLucy, kGoalLucyGoToFreeSlotGAG);
+				} else {
+					Actor_Set_Goal_Number(kActorLucy, kGoalLucyGoToHF03);
+				}
 			}
 		}
 		break;
@@ -422,20 +586,56 @@ bool AIScriptLucy::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 
 	case kGoalLucyHF04TalkToMcCoy:
 		Player_Loses_Control();
-		Actor_Says(kActorMcCoy, 1700, 16);
+		// Added in a line and made it so Lucy approaches McCoy when he talks to her in the maze.
+		if (_vm->_cutContent) {
+			Actor_Says(kActorMcCoy, 1695, 16); //00-1695.AUD	Lucy? Come on out. I'm not the hunter anymore.
+		}
+		if (_vm->_cutContent) {
+			if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)
+			&& Player_Query_Agenda() != kPlayerAgendaPolite
+			&& Global_Variable_Query(kVariableAffectionTowards) != kAffectionTowardsLucy) {
+				Actor_Says(kActorMcCoy, 1700, 16); //00-1700.AUD	I put my gun away.
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 1700, 16); //00-1700.AUD	I put my gun away.
+		}
+		if (_vm->_cutContent) {
+			Actor_Modify_Friendliness_To_Other(kActorClovis, kActorMcCoy, 2);
+			Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -2);
+			Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, -2);
+			Game_Flag_Set(kFlagMcCoyIsHelpingReplicants);
+			if (!Actor_Clue_Query(kActorLucy, kClueMcCoyRetiredZuben)
+			&& !Actor_Clue_Query(kActorLucy, kClueMcCoyRetiredDektora)
+			&& !Actor_Clue_Query(kActorLucy, kClueMcCoyRetiredGordo)
+			&& Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsNone) {
+				Global_Variable_Set(kVariableAffectionTowards, kAffectionTowardsLucy);
+			}
+		}
 		AI_Movement_Track_Flush(kActorLucy);
+		if (_vm->_cutContent) {
+			Loop_Actor_Walk_To_Actor(kActorLucy, kActorMcCoy, 24, true, true);
+		}
 		Actor_Face_Actor(kActorLucy, kActorMcCoy, true);
 		Actor_Face_Actor(kActorMcCoy, kActorLucy, true);
-		Actor_Says(kActorLucy, 350, 13);
-		Actor_Says(kActorMcCoy, 1705, 13);
-		Actor_Says(kActorLucy, 360, 13);
-		Actor_Says(kActorMcCoy, 1710, 13);
+		if (_vm->_cutContent) {
+			if (Global_Variable_Query(kVariableHollowayArrest) == 3) {
+				Actor_Says(kActorLucy, 350, 13);
+				Actor_Says(kActorMcCoy, 1705, 13); // 00-1705.AUD I have to deal with her just to keep up appearances. I can be more effective that way.
+				Actor_Says(kActorLucy, 360, 13);
+				Actor_Says(kActorMcCoy, 1710, 13);
+			}
+		} else {
+			Actor_Says(kActorLucy, 350, 13);
+			Actor_Says(kActorMcCoy, 1705, 13);
+			Actor_Says(kActorLucy, 360, 13);
+			Actor_Says(kActorMcCoy, 1710, 13);
+		}
 
 		if (Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsLucy) {
-			// TODO A cut feature? if this is set lucy will not run into hf04
-			// Also this dialogue takes place in HF03 script too, but with different animations
+			// TODO A cut feature? If this is set, Lucy will not run into HF04.
+			// Also this dialog takes place in HF03 script too, but with different animations.
 			Actor_Says(kActorLucy, 940, 13);
-			Actor_Says(kActorMcCoy, 6780, 12);
+			Actor_Says(kActorMcCoy, 6780, 12); //00-6780.AUD	Don't jump to any conclusions.
 			Actor_Says(kActorLucy, 950, 12);
 			Actor_Says(kActorLucy, 960, 14);
 			Actor_Says(kActorMcCoy, 6785, 13);
@@ -444,22 +644,39 @@ bool AIScriptLucy::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 			if (Game_Flag_Query(kFlagDektoraIsReplicant)) {
 				Actor_Says(kActorLucy, 990, 15);
 			}
-			Actor_Says(kActorMcCoy, 6790, 13);
+			Actor_Says(kActorMcCoy, 6790, 15); //00-6790.AUD	That must be tough on you.
 			if (Game_Flag_Query(kFlagDektoraIsReplicant)
 			 && Game_Flag_Query(kFlagLucyIsReplicant)
 			) {
 				Actor_Says(kActorLucy, 1000, 12);
 			}
-			Actor_Says(kActorLucy, 1010, 15);
-			Actor_Says(kActorLucy, 1020, 12);
-			Actor_Says(kActorMcCoy, 6795, 18);
-			Actor_Says(kActorLucy, 1030, 15);
-			Actor_Says(kActorMcCoy, 6800, 16);
-			Actor_Says(kActorLucy, 1040, 12);
-			Actor_Says(kActorMcCoy, 6805, 15);
-			Actor_Says(kActorLucy, 1050, 12);
+			Actor_Says(kActorLucy, 1010, 17);
+			Actor_Says(kActorLucy, 1020, 18);
+			Actor_Says(kActorMcCoy, 6795, 14); //00-6795.AUD	I agree.
+			Actor_Says(kActorLucy, 1030, 17);
+			Actor_Says(kActorMcCoy, 6800, 14); //00-6800.AUD	You'll see them with your own eyes one day.
+			if (_vm->_cutContent) {
+				Actor_Clue_Acquire(kActorMcCoy, kClueMcCoyIsKind, true, kActorLucy);
+				Actor_Says(kActorLucy, 1040, 18); //06-1040.AUD	Will I?
+				Actor_Says(kActorMcCoy, 6805, 13); //00-6805.AUD	I-- I promise you. But for now we gotta be careful. You should stay hidden for a while.
+				Actor_Says(kActorMcCoy, 6810, 14); //00-6810.AUD	Go. I'll find you when it's safe.
+				if (Game_Flag_Query(kFlagLucyIsReplicant)) {
+					Actor_Says(kActorLucy, 230, 14); //06-0230.AUD	Thank you.
+				} else {
+					Actor_Says(kActorLucy, 1050, 17); //06-1050.AUD	Oh, thank you. Thank you for everything.
+				}
+			}
 		}
-		Actor_Says(kActorLucy, 370, 14);
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagLucyIsReplicant)) {
+				Actor_Says(kActorLucy, 370, 14);
+			}
+		} else {
+			Actor_Says(kActorLucy, 370, 14);
+		}
+		if (_vm->_cutContent) {
+			Actor_Says(kActorMcCoy, 1650, 13); //00-1650.AUD	Take care of yourself, kid.
+		}
 		Actor_Set_Goal_Number(kActorLucy, kGoalLucyHF04WalkAway);
 
 		// TODO A bug? Should this be here after Lucy walks away? (It's this way in original)
@@ -525,8 +742,17 @@ bool AIScriptLucy::GoalChanged(int currentGoalNumber, int newGoalNumber) {
 	case kGoalLucyStartChapter4:
 		Actor_Put_In_Set(kActorLucy, kSetFreeSlotA);
 		Actor_Set_At_Waypoint(kActorLucy, 33, 0);
-		if (Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsLucy) {
-			Actor_Set_Goal_Number(kActorLucy, kGoalLucyUG01Wait);
+		if (_vm->_cutContent) {
+			if (!Actor_Clue_Query(kActorLucy, kClueMcCoyRetiredZuben)
+			&& !Actor_Clue_Query(kActorLucy, kClueMcCoyRetiredDektora)
+			&& !Actor_Clue_Query(kActorLucy, kClueMcCoyRetiredGordo)
+			&& Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsLucy) {
+				Actor_Set_Goal_Number(kActorLucy, kGoalLucyUG01Wait);
+			}
+		} else {
+			if (Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsLucy) {
+				Actor_Set_Goal_Number(kActorLucy, kGoalLucyUG01Wait);
+			}
 		}
 		break;
 
@@ -890,85 +1116,210 @@ void AIScriptLucy::FledCombat() {
 void AIScriptLucy::voightKampffTest() {
 	Player_Loses_Control();
 	Actor_Face_Actor(kActorMcCoy, kActorLucy, true);
-	Actor_Says(kActorMcCoy, 6815, 11);
-	Actor_Face_Actor(kActorLucy, kActorMcCoy, true);
-	Actor_Says(kActorLucy, 1060, 16);
-	Actor_Says(kActorLucy, 1070, 17);
-	Delay(1000);
-	Actor_Says(kActorLucy, 1080, 14);
+	// Added in some lines for Lucy and McCoy.
+	if (_vm->_cutContent) {
+		Actor_Face_Actor(kActorLucy, kActorMcCoy, true);
+		Actor_Says(kActorMcCoy, 1600, 11); //00-1600.AUD	Lucy?
+	}
+	if (_vm->_cutContent) {
+		if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+			Actor_Says(kActorMcCoy, 6815, 11); //00-6815.AUD	I told you to stay hidden
+			Actor_Says(kActorLucy, 650, 16); //06-0650.AUD	Haven't we already been through this?
+			Actor_Says(kActorLucy, 660, 13); //06-0660.AUD	Why would I have any dealings with those people?
+			Actor_Says(kActorMcCoy, 630, 11); //00-0630.AUD	What?
+			Actor_Says(kActorLucy, 1060, 13); //06-1060.AUD	I can't stay there anymore.
+			Actor_Says(kActorLucy, 1070, 17); //06-1070.AUD	I don't want to be with father. Not when he's so angry. Besides...
+			Delay(1000);
+		} else {
+			Actor_Says(kActorLucy, 380, 13); //06-0380.AUD	Ray.
+			Delay(1000);
+			Actor_Says(kActorMcCoy, 6185, 19); //00-6185.AUD	(sighs) You got any idea how glad I am to see ya?
+			Actor_Says(kActorLucy, 390, 13); //06-0390.AUD	I'm scared, Ray.
+			Actor_Says(kActorMcCoy, 8320, 11); //00-8320.AUD	Really?
+			Delay(500);
+			Actor_Says(kActorLucy, 1530, 16); //06-1530.AUD	I'm always afraid.
+			Actor_Says(kActorMcCoy, 8190, -1);	// 00-8190.AUD	Why?
+			Delay(1000);
+			Actor_Says(kActorLucy, 1750, 13); //06-1750.AUD	I don't wanna tell you.
+			Delay(1000);
+			Actor_Says(kActorMcCoy, 7985, 13); //00-7985.AUD	It's okay.
+			Delay(1000);
+		}
+	}
+	Actor_Says(kActorLucy, 1080, 14); //06-1080.AUD	I need something.
 #if BLADERUNNER_ORIGINAL_BUGS
 	Actor_Says(kActorMcCoy, 6820, 16);
 #else
 	// McCoy is interrupted here
-	Actor_Says_With_Pause(kActorMcCoy, 6820, 0.0f, 16);
+	if (_vm->_cutContent) {
+		if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+			Actor_Says_With_Pause(kActorMcCoy, 6820, 0.0f, 16); //00-6820.AUD	We don't have time for an--
+		}
+	} else {
+		Actor_Says_With_Pause(kActorMcCoy, 6820, 0.0f, 16); //00-6820.AUD	We don't have time for an--
+	}
 #endif // BLADERUNNER_ORIGINAL_BUGS
-	Actor_Says(kActorLucy, 1090, 13);
-	if (!Game_Flag_Query(kFlagDirectorsCut)) {
+	Actor_Says(kActorLucy, 1090, 13); //06-1090.AUD	That thing you do to see if a person is human?
+	if (_vm->_cutContent) {
+		Actor_Says(kActorMcCoy, 6825, 13);
+	} else if (!Game_Flag_Query(kFlagDirectorsCut)) {
 		Actor_Says(kActorMcCoy, 6825, 13);
 	}
-	Actor_Says(kActorMcCoy, 6830, 12);
-	Actor_Says(kActorLucy, 1100, 14);
-	Actor_Says(kActorMcCoy, 6835, 14);
-	Actor_Says(kActorLucy, 1110, 15);
-#if BLADERUNNER_ORIGINAL_BUGS
-	Actor_Says(kActorMcCoy, 6840, 13);
-#else
-	// McCoy cuts his sentence short here.
-	// He is not interrupted, but still we should use Actor_Says_With_Pause 0.0f
-	Actor_Says_With_Pause(kActorMcCoy, 6840, 0.0f, 13);
-#endif // BLADERUNNER_ORIGINAL_BUGS
-	Delay(1000);
-	Actor_Says(kActorMcCoy, 6845, 12);
-	Delay(500);
-	Actor_Says(kActorMcCoy, 6850, 12);
-	Actor_Says(kActorLucy, 1120, 14);
-	Actor_Says(kActorMcCoy, 6855, 13);
-	Actor_Says(kActorMcCoy, 6860, 13);
-	Actor_Says(kActorLucy, 1130, 14);
-	Music_Stop(2u);
-	Player_Gains_Control();
-
-	Voight_Kampff_Activate(kActorLucy, 40);
-
-	Player_Loses_Control();
-	if (Actor_Clue_Query(kActorMcCoy, kClueVKLucyReplicant)) {
-#if BLADERUNNER_ORIGINAL_BUGS
-		Actor_Says(kActorMcCoy, 6865, 13);
-#else
-		// don't repeat the result, just delay
-		Delay(250);
-#endif // BLADERUNNER_ORIGINAL_BUGS
-		Actor_Says(kActorLucy, 1140, 14);
-		Actor_Says(kActorMcCoy, 6865, 14);
-		Actor_Says(kActorLucy, 1150, 16);
-		Actor_Says(kActorMcCoy, 6870, 14);
-		Delay(500);
-		Actor_Says(kActorMcCoy, 6875, 13);
-		Actor_Says(kActorLucy, 1160, 16);
-	} else {
-		Actor_Says(kActorMcCoy, 6880, 13);
-		Actor_Says(kActorLucy, 1170, 13);
-		Actor_Says(kActorLucy, 1180, 16);
-		Actor_Says(kActorMcCoy, 6890, 15);
-		Actor_Says(kActorLucy, 1190, 15);
-		Actor_Says(kActorLucy, 1200, 17);
-		Actor_Says(kActorMcCoy, 6885, 13);
-		Actor_Says(kActorLucy, 1210, 17);
+	Actor_Says(kActorMcCoy, 6830, 12); //00-6830.AUD	You want it?
+	if (Actor_Query_Intelligence(kActorLucy) == 70) {
+		Actor_Says(kActorLucy, 1100, 14); //06-1100.AUD	Is it always right?
+		Actor_Says(kActorMcCoy, 6835, 14); //00-6835.AUD	Usually.
 	}
-	Actor_Says(kActorMcCoy, 6895, 15);
-#if BLADERUNNER_ORIGINAL_BUGS
-	Actor_Says(kActorMcCoy, 6900, 11);
-#else
-	// McCoy is interrupted here
-	Actor_Says_With_Pause(kActorMcCoy, 6900, 0.0f, 11);
-#endif // BLADERUNNER_ORIGINAL_BUGS
-	Actor_Says(kActorLucy, 1220, 16);
-	Actor_Says(kActorMcCoy, 6905, 13);
-	Actor_Says(kActorLucy, 1230, 17);
-	Actor_Says(kActorMcCoy, 6910, 13);
-	Delay(2000);
-	Player_Gains_Control();
-	Actor_Set_Goal_Number(kActorLucy, kGoalLucyUG01RunAway);
+	Actor_Says(kActorLucy, 1110, 15); //06-1110.AUD	Give it to me. Father won't tell me anything anymore.
+	// Made it so McCoy only VKs Lucy if he is not Surly or Erratic.
+	if (_vm->_cutContent) {
+		if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+			Actor_Says_With_Pause(kActorMcCoy, 6840, 0.0f, 13); //00-6840.AUD	Is that why he was angry? Because you asked him--
+			Delay(1000);
+			Actor_Says(kActorMcCoy, 6905, 13); //00-6905.AUD	Now is not a good time.
+			Actor_Says(kActorLucy, 1230, 17); //06-1230.AUD	It's never a good time!
+			Actor_Says(kActorMcCoy, 6910, 13); //00-6910.AUD	Listen! You have to be patient, you have to trust me. It's not safe here.
+			Game_Flag_Set(kFlagLucyMeetingAct4);
+			Delay(2000);
+			Player_Gains_Control();
+			Actor_Set_Goal_Number(kActorLucy, kGoalLucyUG01RunAway);
+		} else {
+			Actor_Says_With_Pause(kActorMcCoy, 6840, 0.0f, 13); //00-6840.AUD	Is that why he was angry? Because you asked him--
+			Delay(1000);
+			Actor_Says(kActorMcCoy, 6845, 12); //00-6845.AUD	You deserve it.
+			Delay(500);
+			Actor_Says(kActorMcCoy, 6850, 12); //00-6850.AUD	You know how this works? I set up situations and you respond.
+			if (Actor_Query_Intelligence(kActorLucy) == 70) {
+				Actor_Says(kActorLucy, 1120, 14); //06-1120.AUD	Okay. Is it hard? Like a test in school?
+				Actor_Says(kActorMcCoy, 6855, 13); //00-6855.AUD	No. Sometimes it can be disturbing.
+			} else if (Actor_Query_Intelligence(kActorLucy) == 50) {
+				Delay(1000);
+			}
+			Actor_Says(kActorMcCoy, 6860, 13); //00-6860.AUD	Are you ready?
+			Actor_Says(kActorLucy, 1130, 14); //06-1130.AUD	Uh-huh.
+			Player_Gains_Control();
+			Voight_Kampff_Activate(kActorLucy, 40);
+			Player_Loses_Control();
+			if (Actor_Clue_Query(kActorMcCoy, kClueVKLucyReplicant)
+			&& Game_Flag_Query(kFlagLucyIsReplicant)) {
+				Delay(250);
+				Actor_Says(kActorLucy, 1140, 14); //06-1140.AUD	Tell me.
+				Actor_Says(kActorMcCoy, 6865, 14);
+				Delay(1000);
+				Actor_Says(kActorLucy, 1150, 16); //06-1150.AUD	Then father was right. I shouldn't have taken the test.
+				if (Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+					Actor_Says(kActorMcCoy, 6870, 14); //00-6870.AUD	No. But you had to know.
+				}
+				Delay(500);
+			} else if (Actor_Clue_Query(kActorMcCoy, kClueVKLucyHuman)
+			&& !Game_Flag_Query(kFlagLucyIsReplicant)) {
+				Actor_Says(kActorMcCoy, 6880, 13);
+				Actor_Says(kActorLucy, 1170, 13); //06-1170.AUD	Really?
+				if (Actor_Query_Intelligence(kActorLucy) == 50) {
+					Actor_Says(kActorLucy, 1180, 16); //06-1180.AUD	Why didn't father tell me?
+					if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > 50) {
+						Actor_Says(kActorMcCoy, 6890, 15); //00-6890.AUD	Maybe he wanted to keep his... family together.
+						Actor_Says(kActorLucy, 1190, 15); //06-1190.AUD	I'm not a little girl anymore.
+						Actor_Says(kActorLucy, 1200, 17); //06-1200.AUD	It's not fair!
+						Actor_Says(kActorMcCoy, 6885, 13); //00-6885.AUD	No. But it's understandable.
+					} else {
+						Actor_Says(kActorMcCoy, 5450, 15); //00-5450.AUD	I'm not sure.
+						Delay(1000);
+					}
+				} else if (Actor_Query_Intelligence(kActorLucy) == 70) {
+					Actor_Says(kActorMcCoy, 1625, 15); //00-1625.AUD	Yes.
+					Delay(1000);
+				}
+			} else {
+				Delay(250);
+				Actor_Says(kActorAnsweringMachine, 450, -1); //39-0450.AUD	Inconclusive result.
+				Delay(1000);
+				Actor_Says(kActorMcCoy, 2305, 13); //00-2305.AUD	I'm sorry.
+				Delay(500);
+				Actor_Says(kActorLucy, 1200, 17); //06-1200.AUD	It's not fair!
+				Delay(2000);
+			}
+			Actor_Says(kActorMcCoy, 6875, 13); //00-6875.AUD	I gotta go.
+			if (Actor_Query_Intelligence(kActorLucy) == 50) {
+				if (Game_Flag_Query(kFlagLucyIsReplicant)) {
+					Actor_Says(kActorLucy, 1160, 16); //06-1160.AUD	I wanna stay with you.
+				} else {
+					Actor_Says(kActorLucy, 1210, 17); //06-1210.AUD	I'm gonna stay with you.
+				}
+				Actor_Says(kActorMcCoy, 6895, 15); //00-6895.AUD	Don't you understand? It's not safe.
+				if (Actor_Clue_Query(kActorMcCoy, kClueVKLucyReplicant)
+				&& Game_Flag_Query(kFlagLucyIsReplicant)) {
+					Actor_Says_With_Pause(kActorMcCoy, 6900, 0.0f, 11); //00-6900.AUD	There's a hunter out here. If she finds out where you are--
+				}
+			}
+			Actor_Says(kActorLucy, 1220, 16); //06-1220.AUD	Can't you come back with me?
+			Actor_Says(kActorMcCoy, 6910, 13); //00-6910.AUD	Listen! You have to be patient, you have to trust me. It's not safe here.
+			Game_Flag_Set(kFlagLucyMeetingAct4);
+			Delay(2000);
+			Player_Gains_Control();
+			Actor_Set_Goal_Number(kActorLucy, kGoalLucyUG01RunAway);
+		}
+	} else {
+	#if BLADERUNNER_ORIGINAL_BUGS
+		Actor_Says(kActorMcCoy, 6840, 13);
+	#else
+		// McCoy cuts his sentence short here.
+		// He is not interrupted, but still we should use Actor_Says_With_Pause 0.0f
+		Actor_Says_With_Pause(kActorMcCoy, 6840, 0.0f, 13); //00-6840.AUD	Is that why he was angry? Because you asked him--
+		Delay(1000);
+	#endif // BLADERUNNER_ORIGINAL_BUGS
+		Actor_Says(kActorMcCoy, 6845, 12); //00-6845.AUD	You deserve it.
+		Delay(500);
+		Actor_Says(kActorMcCoy, 6850, 12); //00-6850.AUD	You know how this works? I set up situations and you respond.
+		Actor_Says(kActorLucy, 1120, 14); //06-1120.AUD	Okay. Is it hard? Like a test in school?
+		Actor_Says(kActorMcCoy, 6855, 13); //00-6855.AUD	No. Sometimes it can be disturbing.
+		Actor_Says(kActorMcCoy, 6860, 13); //00-6860.AUD	Are you ready?
+		Actor_Says(kActorLucy, 1130, 14); //06-1130.AUD	Uh-huh.
+		Music_Stop(2u);
+		Player_Gains_Control();
+
+		Voight_Kampff_Activate(kActorLucy, 40);
+
+		Player_Loses_Control();
+		if (Actor_Clue_Query(kActorMcCoy, kClueVKLucyReplicant)) {
+	#if BLADERUNNER_ORIGINAL_BUGS
+			Actor_Says(kActorMcCoy, 6865, 13);
+	#else
+			// don't repeat the result, just delay
+			Delay(250);
+	#endif // BLADERUNNER_ORIGINAL_BUGS
+			Actor_Says(kActorLucy, 1140, 14); //06-1140.AUD	Tell me.
+			Actor_Says(kActorMcCoy, 6865, 14);
+			Actor_Says(kActorLucy, 1150, 16); //06-1150.AUD	Then father was right. I shouldn't have taken the test.
+			Actor_Says(kActorMcCoy, 6870, 14); //00-6870.AUD	No. But you had to know.
+			Delay(500);
+			Actor_Says(kActorMcCoy, 6875, 13); //00-6875.AUD	I gotta go.
+			Actor_Says(kActorLucy, 1160, 16); //06-1160.AUD	I wanna stay with you.
+		} else {
+			Actor_Says(kActorMcCoy, 6880, 13);
+			Actor_Says(kActorLucy, 1170, 13); //06-1170.AUD	Really?
+			Actor_Says(kActorLucy, 1180, 16); //06-1180.AUD	Why didn't father tell me?
+			Actor_Says(kActorMcCoy, 6890, 15); //00-6890.AUD	Maybe he wanted to keep his... family together.
+			Actor_Says(kActorLucy, 1190, 15); //06-1190.AUD	I'm not a little girl anymore.
+			Actor_Says(kActorLucy, 1200, 17); //06-1200.AUD	It's not fair!
+			Actor_Says(kActorMcCoy, 6885, 13); //00-6885.AUD	No. But it's understandable.
+			Actor_Says(kActorLucy, 1210, 17); //06-1210.AUD	I'm gonna stay with you.
+		}
+		Actor_Says(kActorMcCoy, 6895, 15); //00-6895.AUD	Don't you understand? It's not safe.
+	#if BLADERUNNER_ORIGINAL_BUGS
+		Actor_Says(kActorMcCoy, 6900, 11);
+	#else
+		// McCoy is interrupted here
+		Actor_Says_With_Pause(kActorMcCoy, 6900, 0.0f, 11); //00-6900.AUD	There's a hunter out here. If she finds out where you are--
+	#endif // BLADERUNNER_ORIGINAL_BUGS
+		Actor_Says(kActorLucy, 1220, 16); //06-1220.AUD	Can't you come back with me?
+		Actor_Says(kActorMcCoy, 6905, 13); //00-6905.AUD	Now is not a good time.
+		Actor_Says(kActorLucy, 1230, 17); //06-1230.AUD	It's never a good time!
+		Actor_Says(kActorMcCoy, 6910, 13); //00-6910.AUD	Listen! You have to be patient, you have to trust me. It's not safe here.
+		Delay(2000);
+		Player_Gains_Control();
+		Actor_Set_Goal_Number(kActorLucy, kGoalLucyUG01RunAway);
+	}
 }
 
 void AIScriptLucy::checkCombat() {
