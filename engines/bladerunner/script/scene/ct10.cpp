@@ -25,7 +25,6 @@ namespace BladeRunner {
 
 void SceneScriptCT10::InitializeScene() {
 	Setup_Scene_Information(-121.0f, 0.0f, -78.0f, 446);
-	Game_Flag_Reset(kFlagCT09toCT08); // a bug?
 
 	Scene_Exit_Add_2D_Exit(0, 135, 74, 238, 340, 0);
 
@@ -56,6 +55,11 @@ void SceneScriptCT10::SceneLoaded() {
 	Clickable_Object("CABINETFRONT");
 	Clickable_Object("CABINETTOP");
 	Clickable_Object("TUB");
+	if (_vm->_cutContent) {
+		if (!Actor_Clue_Query(kActorMcCoy, kClueCrystalVisitedChinatown)) {
+			Item_Add_To_World(kItemCigarette, kModelAnimationCrystalsCigarette, kSetCT10, 24.61, 0.12, -54.82, 0, 12, 12, false, true, false, true);
+		}
+	}
 #if BLADERUNNER_ORIGINAL_BUGS
 #else
 	Unclickable_Object("BED");
@@ -71,10 +75,36 @@ void SceneScriptCT10::checkCabinet() {
 	if (!Loop_Actor_Walk_To_XYZ(kActorMcCoy, 10.6f, 0.0f, -50.5f, 0, true, false, false)) {
 		Player_Loses_Control();
 		Actor_Face_Heading(kActorMcCoy, 0, false);
-		Sound_Play(kSfxDRAWER1, 100, 0, 0, 50);
-		Delay(1000);
-		if (Actor_Clue_Query(kActorMcCoy, kClueHoldensBadge)) {
-			Actor_Voice_Over(3700, kActorVoiceOver);
+		if (!_vm->_cutContent) {
+			Sound_Play(kSfxDRAWER1, 100, 0, 0, 50);
+			Delay(1000);
+		}
+		// Made it so if you click on the chest of drawers after you found Holdens badge you receive the Leon incept shots clue.
+		if (_vm->_cutContent) {
+			Actor_Change_Animation_Mode(kActorMcCoy, 23);
+			Delay(800);
+			Sound_Play(kSfxDRAWER1, 100, 0, 0, 50);
+			Delay(800);
+			if (Actor_Query_Intelligence(kActorSteele) == 90) {
+				Actor_Voice_Over(3700, kActorVoiceOver);
+			} else if (Actor_Clue_Query(kActorMcCoy, kClueHoldensBadge)
+			&& Actor_Clue_Query(kActorMcCoy, kClueInceptShotsLeon)) {
+				Actor_Voice_Over(3700, kActorVoiceOver);
+			} else if (!Actor_Clue_Query(kActorMcCoy, kClueHoldensBadge)
+			&& Actor_Query_Intelligence(kActorSteele) == 70) {
+				Item_Pickup_Spin_Effect(kModelAnimationBadge, 435, 258);
+				Actor_Says(kActorMcCoy, 8860, 12); //00-8860.AUD	Holden's badge.
+				Actor_Clue_Acquire(kActorMcCoy, kClueHoldensBadge, true, kActorLeon);
+			} else if (Actor_Clue_Query(kActorMcCoy, kClueHoldensBadge)
+			&& Actor_Query_Intelligence(kActorSteele) == 70) {
+				Actor_Clue_Acquire(kActorMcCoy, kClueInceptShotsLeon, true, kActorLeon);
+				Item_Pickup_Spin_Effect(kModelAnimationPhoto, 435, 320);
+				Delay (2000);
+				Item_Pickup_Spin_Effect(kModelAnimationPhoto, 435, 320);
+				Actor_Voice_Over(4170, kActorVoiceOver); //99-4170.AUD	I've seen that guy around town.
+			}
+		} else if (Actor_Clue_Query(kActorMcCoy, kClueHoldensBadge)) {
+			Actor_Voice_Over(3700, kActorVoiceOver); //99-3700.AUD	Nothing.
 		} else {
 			Item_Pickup_Spin_Effect(kModelAnimationBadge, 435, 258);
 			Actor_Clue_Acquire(kActorMcCoy, kClueHoldensBadge, true, -1);
@@ -92,11 +122,25 @@ bool SceneScriptCT10::ClickedOn3DObject(const char *objectName, bool a2) {
 			Delay(1000);
 			Sound_Play(kSfxCURTAIN1, 33, 0, 0, 50);
 			Delay(3000);
-			if (Actor_Clue_Query(kActorMcCoy, kClueStrangeScale1)) {
-				Actor_Voice_Over(3700, kActorVoiceOver);
+			if (_vm->_cutContent) {
+				if (Actor_Query_Intelligence(kActorSteele) == 90) {
+					Actor_Voice_Over(3700, kActorVoiceOver);
+				} else if (Actor_Query_Intelligence(kActorSteele) == 70) {
+					if (Actor_Clue_Query(kActorMcCoy, kClueStrangeScale1)) {
+						Actor_Voice_Over(3700, kActorVoiceOver);
+					} else {
+						Actor_Clue_Acquire(kActorMcCoy, kClueStrangeScale1, true, -1);
+						Item_Pickup_Spin_Effect(kModelAnimationStrangeScale, 364, 214);
+						Actor_Says(kActorMcCoy, 8830, 12); //00-8830.AUD	A strange scale.
+					}
+				}
 			} else {
-				Actor_Clue_Acquire(kActorMcCoy, kClueStrangeScale1, true, -1);
-				Item_Pickup_Spin_Effect(kModelAnimationStrangeScale, 364, 214);
+				if (Actor_Clue_Query(kActorMcCoy, kClueStrangeScale1)) {
+					Actor_Voice_Over(3700, kActorVoiceOver);
+				} else {
+					Actor_Clue_Acquire(kActorMcCoy, kClueStrangeScale1, true, -1);
+					Item_Pickup_Spin_Effect(kModelAnimationStrangeScale, 364, 214);
+				}
 			}
 			Delay(1000);
 			Loop_Actor_Walk_To_XYZ(kActorMcCoy, -41.0f, 0.0f, -82.0f, 0, false, false, true);
@@ -119,6 +163,18 @@ bool SceneScriptCT10::ClickedOnActor(int actorId) {
 }
 
 bool SceneScriptCT10::ClickedOnItem(int itemId, bool a2) {
+	if (_vm->_cutContent) {
+		if (itemId == kItemCigarette) {
+			if (!Loop_Actor_Walk_To_Item(kActorMcCoy, kItemCigarette, 12, true, false)) {
+				Actor_Face_Item(kActorMcCoy, kItemCigarette, true);
+				Item_Pickup_Spin_Effect(kModelAnimationCrystalsCigarette, 415, 416);
+				Item_Remove_From_World(kItemCigarette);
+				Actor_Clue_Acquire(kActorMcCoy, kClueCrystalVisitedChinatown, true, kActorSteele);
+				Actor_Voice_Over(1770, kActorVoiceOver); //99-1770.AUD	Lucky Strikes. Crystal's brand.
+				return true;
+			}
+		}
+	}
 	return false;
 }
 
@@ -156,6 +212,9 @@ void SceneScriptCT10::PlayerWalkedIn() {
 		Actor_Voice_Over(460, kActorVoiceOver);
 		Actor_Voice_Over(470, kActorVoiceOver);
 		Game_Flag_Set(kFlagCT10Entered);
+		if (_vm->_cutContent) {
+			Actor_Set_Goal_Number(kActorDeskClerk, kGoalDeskClerkRecovered);
+		}
 	}
 }
 

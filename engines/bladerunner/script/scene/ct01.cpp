@@ -74,8 +74,7 @@ void SceneScriptCT01::InitializeScene() {
 			// Note 2: Gordo sitting at the diner overlaps with the counter bar in front of him
 			//         so the loop will be prevented from playing when he is there.
 			if ( Global_Variable_Query(kVariableChapter) < 4
-			    && Actor_Query_Which_Set_In(kActorGordo) != kSetCT01_CT12
-			    && Random_Query(1, 2) == 1
+			&& !Game_Flag_Query(kFlagCT01Visit)
 			) {
 				// enhancement: don't always play
 				Scene_Loop_Start_Special(kSceneLoopModeLoseControl, kCT01LoopInshot, false);
@@ -116,6 +115,9 @@ void SceneScriptCT01::InitializeScene() {
 	Ambient_Sounds_Add_Sound(kSfxDISH2,   10, 30, 16, 20,    0, 100, -101, -101, 0, 0);
 	Ambient_Sounds_Add_Sound(kSfxDISH3,   10, 30, 16, 20,    0, 100, -101, -101, 0, 0);
 	Ambient_Sounds_Add_Sound(kSfxDISH4,   10, 30, 16, 20,    0, 100, -101, -101, 0, 0);
+	if (_vm->_cutContent) {
+		Ambient_Sounds_Add_Sound(kSfxDISH5,   10, 30, 16, 20,    0, 100, -101, -101, 0, 0);
+	}
 	Ambient_Sounds_Add_Speech_Sound(kActorBlimpGuy,  0, 10u, 260u, 27, 47, -100, 100, -101, -101, 1, 1);
 	Ambient_Sounds_Add_Speech_Sound(kActorBlimpGuy, 20, 10u, 260u, 27, 47, -100, 100, -101, -101, 1, 1);
 	Ambient_Sounds_Add_Speech_Sound(kActorBlimpGuy, 40, 10u, 260u, 27, 47, -100, 100, -101, -101, 1, 1);
@@ -129,7 +131,7 @@ void SceneScriptCT01::InitializeScene() {
 #if BLADERUNNER_ORIGINAL_BUGS
 #else
 	if (!Actor_Query_In_Set(kActorHowieLee, kSetCT01_CT12)
-	    && Global_Variable_Query(kVariableChapter) < 4) {
+	&& Global_Variable_Query(kVariableChapter) < 2) {
 		AI_Movement_Track_Flush(kActorHowieLee);
 		AI_Movement_Track_Append(kActorHowieLee, 67, 0); // in kSetCT01_CT12
 		Actor_Set_Goal_Number(kActorHowieLee, kGoalHowieLeeDefault);
@@ -186,10 +188,45 @@ bool SceneScriptCT01::ClickedOnActor(int actorId) {
 			Actor_Face_Actor(kActorMcCoy, kActorHowieLee, true);
 			Actor_Face_Actor(kActorHowieLee, kActorMcCoy, true);
 			if (!Game_Flag_Query(kFlagCT01McCoyTalkedToHowieLee)) {
-				Actor_Says(kActorMcCoy, 260, 18);
-				Actor_Says(kActorHowieLee, 0, 14);
-				Game_Flag_Set(kFlagCT01McCoyTalkedToHowieLee);
-				Actor_Set_Goal_Number(kActorHowieLee, kGoalHowieLeeDefault);
+				if (_vm->_cutContent) {
+					if (!Game_Flag_Query(kFlagCT01TalkToHowieAfterZubenMissing)) {
+						if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+							Actor_Says(kActorMcCoy, 260, 18);
+							Actor_Says(kActorHowieLee, 0, 14); //28-0000.AUD	When business thriving, night always beautiful.
+							Actor_Says(kActorMcCoy, 8514, 13);//00-8514.AUD	Got anything new to tell me?
+							Actor_Says(kActorHowieLee, 170, 13);//28-0170.AUD	Sure, McCoy. I hear something. Maybe it surprise you even.
+							Actor_Says(kActorMcCoy, 2635, 18); //00-2635.AUD	I'm all ears..
+							Actor_Says(kActorHowieLee, 160, 14); //28-0160.AUD	I take care of you soon, McCoy. Real busy tonight.
+							Actor_Modify_Friendliness_To_Other(kActorHowieLee, kActorMcCoy, 2);
+							Game_Flag_Set(kFlagCT01McCoyTalkedToHowieLee);
+							Actor_Set_Goal_Number(kActorHowieLee, kGoalHowieLeeDefault);
+						} else if (Player_Query_Agenda() == kPlayerAgendaSurly
+						|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+							Actor_Says(kActorMcCoy, 8650, 14); //00-8650.AUD	What smells in there?
+							Actor_Says(kActorHowieLee, 50, kAnimationModeTalk); //28-0050.AUD	Special shipment of Toro just arrived.
+							Actor_Says(kActorHowieLee, 60, kAnimationModeTalk); //28-0060.AUD	I fix you right up. No one else.
+							Actor_Says(kActorMcCoy, 2485, 19); //00-2485.AUD	I've a hard time believing that.
+							Actor_Says(kActorHowieLee, 200, 16); //28-0200.AUD	You call Howie liar? You find another place to eat lunch now [speaks Japanese]
+							Actor_Says(kActorMcCoy, 100, 16); //00-0100.AUD	I'll do that.
+							Delay(500);
+							Actor_Says(kActorMcCoy, 5685, 15); //00-5685.AUD	Triple-A you ain't.
+							Actor_Modify_Friendliness_To_Other(kActorHowieLee, kActorMcCoy, -2);
+							Game_Flag_Set(kFlagCT01McCoyTalkedToHowieLee);
+							Actor_Set_Goal_Number(kActorHowieLee, kGoalHowieLeeDefault);
+						} else {
+							Actor_Says(kActorMcCoy, 3970, 14); //00-3970.AUD	Hey.
+							Actor_Says(kActorMcCoy, 8514, 13);//00-8514.AUD	Got anything new to tell me?
+							Actor_Says(kActorHowieLee, 180, 13); //28-0180.AUD	Nothing, nothing. Customer here to eat.
+							Game_Flag_Set(kFlagCT01McCoyTalkedToHowieLee);
+							Actor_Set_Goal_Number(kActorHowieLee, kGoalHowieLeeDefault);
+						}
+					}
+				} else {
+					Actor_Says(kActorMcCoy, 260, 18);
+					Actor_Says(kActorHowieLee, 0, 14);
+					Game_Flag_Set(kFlagCT01McCoyTalkedToHowieLee);
+					Actor_Set_Goal_Number(kActorHowieLee, kGoalHowieLeeDefault);
+				}
 				return true;
 			}
 
@@ -197,25 +234,58 @@ bool SceneScriptCT01::ClickedOnActor(int actorId) {
 				// Howie begins with friendliness of 60
 				if (!Game_Flag_Query(kFlagCT01TalkToHowieAfterZubenMissing)) {
 					dialogueWithHowieLee();
+					//altered code so if the friendliness between Howie Lee and McCoy is low McCoy is harsh towards Howie employing a replicant
+					//and if their relationship is high McCoy is not as harsh towards him.
 				} else {
-					if (Game_Flag_Query(kFlagCT01ZubenGone) && !Game_Flag_Query(kFlagCT01TalkToHowieAboutDeadZuben)) {
-						Game_Flag_Set(kFlagCT01TalkToHowieAboutDeadZuben);
-						Actor_Says(kActorMcCoy, 330, 17);
-						Actor_Says(kActorHowieLee, 130, 13);
-						Actor_Says(kActorHowieLee, 140, 14);
-						if (_vm->_cutContent) {
-							Actor_Says(kActorMcCoy, 315, 16);
+					if (Game_Flag_Query(kFlagZubenIsReplicant)) {
+						if (!Game_Flag_Query(kFlagCT01TalkToHowieAboutDeadZuben)) {
+							if (Player_Query_Agenda() == kPlayerAgendaSurly
+							|| Player_Query_Agenda() == kPlayerAgendaErratic
+							|| !Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+								Game_Flag_Set(kFlagCT01TalkToHowieAboutDeadZuben);
+								Actor_Says(kActorMcCoy, 4260, 17);//00-4260.AUD	You've been helping Reps, pal?
+								Actor_Says(kActorHowieLee, 210, 13);//28-0210.AUD	You sharp one, McCoy. I try protect you, but you want truth.
+								Actor_Says(kActorMcCoy, 4420, 17);//00-4420.AUD	Contacting business with Reps is against the Law.
+								Actor_Says(kActorMcCoy, 3095, 15); //00-3095.AUD	Now we're gonna take a little ride downtown.
+								Music_Stop(1u);
+								Delay (1000);
+								Game_Flag_Set(kFlagHowieLeeArrested);
+								AI_Movement_Track_Flush(kActorHowieLee);
+								Actor_Put_In_Set(kActorHowieLee, kSetPS09);
+								Actor_Set_At_XYZ(kActorHowieLee, -399.5f, 0.2f, -255.0f, 210);
+								Game_Flag_Reset(kFlagSpinnerAtCT01);
+								Game_Flag_Set(kFlagSpinnerAtPS01);
+								Game_Flag_Reset(kFlagMcCoyInChinaTown);
+								Game_Flag_Set(kFlagMcCoyInPoliceStation);
+								Set_Enter(kSetPS09, kScenePS09);
+							} else {
+								Game_Flag_Set(kFlagCT01TalkToHowieAboutDeadZuben);
+								Actor_Says(kActorMcCoy, 330, 17); //00-0330.AUD	Hey, Howie, what's cooking?
+								Actor_Says(kActorHowieLee, 130, 13); //28-0130.AUD	Nothing now, McCoy.
+								Actor_Says(kActorHowieLee, 140, 14); //28-0140.AUD	Got to find a new chef thanks to you.
+								Actor_Says(kActorMcCoy, 315, 17); //00-0315.AUD	Can't help you there, Howie.
+							}
+						} else {
+							Actor_Says(kActorMcCoy, 310, 11);    // keeping out of trouble...?
+							Actor_Says(kActorHowieLee, 190, 13); // I look like I got time for chit-er chat-er?
 						}
-						Actor_Modify_Friendliness_To_Other(kActorHowieLee, kActorMcCoy, -10);
-					} else if (Actor_Query_Friendliness_To_Other(kActorHowieLee, kActorMcCoy) < 50) {
-						Actor_Says(kActorMcCoy, 310, 11);    // keeping out of trouble...?
-						Actor_Says(kActorHowieLee, 190, 13); // I look like I got time for chit-er chat-er?
-					} else if (Actor_Query_Friendliness_To_Other(kActorHowieLee, kActorMcCoy) <= 55) {
-						Actor_Says(kActorMcCoy, 330, 13);
-						Actor_Says(kActorHowieLee, 160, 15);  // real busy tonight
-					} else { // friendly > 55
-						Actor_Says(kActorMcCoy, 310, 11);
-						Actor_Says(kActorHowieLee, 10, 16);
+					} else {
+						if (Game_Flag_Query(kFlagZubenArrested)) {
+							if (!Game_Flag_Query(kFlagCT01TalkToHowieAboutDeadZuben)) {
+								Game_Flag_Set(kFlagCT01TalkToHowieAboutDeadZuben);
+								Actor_Says(kActorMcCoy, 330, 17); //00-0330.AUD	Hey, Howie, what's cooking?
+								Actor_Says(kActorHowieLee, 130, 13); //28-0130.AUD	Nothing now, McCoy.
+								Actor_Says(kActorHowieLee, 140, 14); //28-0140.AUD	Got to find a new chef thanks to you.
+								Actor_Says(kActorMcCoy, 1970, 13); //00-1970.AUD	You should start thinking about the company you keep.
+								Actor_Says(kActorHowieLee, 220, 14); //28-0220.AUD	Fine. But Howie do you favors no more.
+							} else {
+								Actor_Says(kActorMcCoy, 310, 11);    // keeping out of trouble...?
+								Actor_Says(kActorHowieLee, 190, 13); // I look like I got time for chit-er chat-er?
+							}
+						} else {
+							Actor_Says(kActorMcCoy, 310, 11);
+							Actor_Says(kActorHowieLee, 10, 16);
+						}
 					}
 				}
 			} else {
@@ -234,7 +304,7 @@ bool SceneScriptCT01::ClickedOnActor(int actorId) {
 					Actor_Says(kActorMcCoy, 330, 17);
 					Actor_Says(kActorHowieLee, 130, 13);
 					Actor_Says(kActorHowieLee, 140, 14);
-				} else if (Actor_Query_Friendliness_To_Other(kActorHowieLee, kActorMcCoy) < 50) {
+				} else if (Actor_Query_Friendliness_To_Other(kActorHowieLee, kActorMcCoy) < 60) {
 					Actor_Says(kActorMcCoy, 330, 13);
 					Actor_Says(kActorHowieLee, 160, 15);
 				} else { // friendly >= 50
@@ -250,15 +320,42 @@ bool SceneScriptCT01::ClickedOnActor(int actorId) {
 	if (actorId == kActorZuben) {
 		if (!Loop_Actor_Walk_To_XYZ(kActorMcCoy, -335.23f, -6.5f, 578.97f, 12, true, false, false)) {
 			Actor_Face_Actor(kActorMcCoy, kActorZuben, true);
-			Actor_Says(kActorMcCoy, 355, 18);
+			if (_vm->_cutContent) {
+				if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+					Actor_Says(kActorMcCoy, 8910, 13); //00-8910.AUD	Hey you.
+				} else {
+					Actor_Says(kActorMcCoy, 355, 10); //00-0355.AUD	Hey, big guy.
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 355, 10); //00-0355.AUD	Hey, big guy.
+			}
 			if (Actor_Query_Goal_Number(kActorZuben) == kGoalZubenDefault) {
-				Actor_Says(kActorZuben, 10, 16);
+				if (_vm->_cutContent) {
+					if (Game_Flag_Query(kFlagZubenIsReplicant)) {
+						Actor_Says(kActorZuben, 10, 16);
+					} else {
+						Actor_Says(kActorZuben, 100, 16); //19-0100.AUD	What do you want from Zuben?
+					}
+				} else {
+					Actor_Says(kActorZuben, 10, 16);
+				}
 				Actor_Face_Actor(kActorHowieLee, kActorMcCoy, true);
 				Actor_Says(kActorHowieLee, 150, kAnimationModeTalk);
 				Actor_Face_Actor(kActorMcCoy, kActorHowieLee, true);
-				Actor_Says(kActorMcCoy, 360, 13);
-				Actor_Modify_Friendliness_To_Other(kActorHowieLee, kActorMcCoy, -5);
-				Actor_Modify_Friendliness_To_Other(kActorZuben, kActorMcCoy, -4);
+				if (_vm->_cutContent) {
+					if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+						Actor_Says(kActorMcCoy, 360, 13);
+					}
+				} else {
+					Actor_Says(kActorMcCoy, 360, 13);
+				}
+				if (!_vm->_cutContent) {
+					Actor_Modify_Friendliness_To_Other(kActorHowieLee, kActorMcCoy, -2);
+				}
+				//Removed code that lessens Zubens friendlisness towards McCoy. Did this because later on in the game when McCoy talks to Gordo about Zuben he mentions both Gordo
+				//and Zuben leaving Howie Lees at the same time. Zuben leaves depending on your friendliness rating with him and this can also be lowered by talking to him behind the counter.
+				//The other way is by talking to Gordo which for the sake of narrative consistency should be the only circumstance in which Zuben leaves so McCoys later conversation with Gordo makes sense.
+				//So I removed the friendliness decrement for when you talk to Zuben behind the counter and made it lower only if you talk to Gordo.
 			}
 			return true;
 		}
@@ -266,12 +363,111 @@ bool SceneScriptCT01::ClickedOnActor(int actorId) {
 
 	if (actorId == kActorGordo) {
 		if (Actor_Query_Goal_Number(kActorGordo) == kGoalGordoDefault) {
-			if (Loop_Actor_Walk_To_XYZ(kActorMcCoy, -338.1f, -6.5f, 419.65f, 6, true, false, false)) {
+			// Made it so McCoy now stands slightly to the left of Gordo and speaks to him over the counter. This is so McCoy is now facing Gordo head on. This is because I have added in moments
+			// where McCoy shows Gordo Lucys photo and it wouldn't make sense for McCoy to do this if he is standing directly behind Gordo and Gordo can't see him.
+			if (_vm->_cutContent) {
+				if (Loop_Actor_Walk_To_XYZ(kActorMcCoy, -281.12f, -1.68f, 376.24f, 6, true, false, false))
+				return false;
+			} else {
+				if (Loop_Actor_Walk_To_XYZ(kActorMcCoy, -338.1f, -6.5f, 419.65f, 6, true, false, false))
 				return false;
 			}
 		}
 		Actor_Face_Actor(kActorMcCoy, kActorGordo, true);
-		if (!Game_Flag_Query(kFlagCT01GordoTalk)) {
+		if (_vm->_cutContent) {
+			Actor_Says(kActorMcCoy, 4870, 23); //00-4870.AUD	Ray McCoy, Rep Detect.
+			Actor_Says(kActorGordo, 890, 30);//02-0890.AUD	What's shaking baby? Haven't I seen you around these parts before?
+			Actor_Says(kActorMcCoy, 6465, 15); //00-6465.AUD	Could be. I get around.
+			if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+				Actor_Says(kActorMcCoy, 340, 13); //00-0340.AUD	You're a pretty smart looking cat.
+			}
+			Delay(500);
+			Actor_Says(kActorMcCoy, 940, 13); //00-0940.AUD	I need to ask you--
+			Actor_Says(kActorGordo, 980, 30); //02-0980.AUD	Got any chinyen you can part with? Just so I can grab myself a couple of lichen-dogs.
+			if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+				if (Global_Variable_Query(kVariableChinyen) >= 10) {
+					Actor_Says(kActorMcCoy, 1025, 13); //00-1025.AUD	Absolutely.
+					Actor_Change_Animation_Mode(kActorMcCoy, 23);
+					Delay(2000);
+					Actor_Says(kActorMcCoy, 8170, 15); //00-8170.AUD	There you go.
+					if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+						Global_Variable_Decrement(kVariableChinyen, 10);
+					}
+				} else {
+					Actor_Says(kActorMcCoy, 5620, 9); // Maybe later
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 5620, 9); // Maybe later
+			}
+			Delay(500);
+			Actor_Says(kActorGordo, 300, 30);//02-0300.AUD	You want an autograph?
+			Actor_Says(kActorGordo, 310, 30);//02-0310.AUD	I know you ain't heard me yet
+			Actor_Says(kActorGordo, 320, 30);//02-0320.AUD	but Gordo Frizz's autograph's gonna be worth a pile of chinyen some day.
+			if (Player_Query_Agenda() == kPlayerAgendaSurly
+			|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+				Actor_Says(kActorMcCoy, 3215, 18); //00-3215.AUD	I'll hold my breath.
+				Delay(1000);
+				Actor_Says(kActorMcCoy, 8920, 14); //00-8920.AUD	I gotta ask you a question.
+				Actor_Says(kActorGordo, 20, 30); //02-0020.AUD	Sorry, my man. I just don't got the time.
+				Actor_Says(kActorMcCoy, 2485, 18); //00-2485.AUD	I've a hard time believing that.
+				Delay(1000);
+				Actor_Says(kActorMcCoy, 345, 11); //00-0345.AUD	Wanna make some money?
+				Actor_Says(kActorGordo, 30, 30); //02-0030.AUD	Pay me large, you got my rapt attention.
+				Actor_Says(kActorMcCoy, 350, 13); //00-0350.AUD	Depends on how much the information is worth.
+				Actor_Says(kActorGordo, 40, 30); //02-0040.AUD	Unfortunately, my man, I got to book.
+				Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, -3);
+				Player_Loses_Control();
+			} else {
+				Delay(500);
+				Actor_Says(kActorMcCoy, 4940, 13); //00-4940.AUD	Okay, let's have it.
+				Game_Flag_Set(kFlagGordoReceivedAutograph);
+				Actor_Change_Animation_Mode(kActorMcCoy, 23);
+				Delay(800);
+				Item_Pickup_Spin_Effect_From_Actor(kModelAnimationOriginalShippingForm, kActorMcCoy, 0, 0);
+				Delay(1000);
+				Actor_Says(kActorMcCoy, 5600, 14);               // Let me ask you.
+				Delay(500);
+				Actor_Says(kActorMcCoy, 265, 23);
+				if (Game_Flag_Query(kFlagGordoIsReplicant)) {
+					Actor_Says(kActorGordo, 820, 30); //02-0820.AUD	How are you sure someone's a Rep, detective?
+					if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+						Actor_Says(kActorMcCoy, 7380, 13); // M: Just answer the question please.
+					} else {
+						Actor_Says(kActorMcCoy, 7805, 13); //00-7805.AUD	Answer the question.
+					}
+					if (Actor_Query_Intelligence(kActorGordo) == 60) {
+						Actor_Says(kActorGordo, 440, 30);  //02-0440.AUD	Between you and me I hear they are all over the place down here.
+						Actor_Says(kActorGordo, 450, 30); //02-0450.AUD	You ought to call in a few more of the hunters to clear the place out.
+						Actor_Says(kActorMcCoy, 3280, 15); //00-3280.AUD	Hunter? Ain't too often I hear 'em called that.
+						Actor_Clue_Acquire(kActorMcCoy, kClueGordoInterview3, false, kActorGordo);
+						Delay(1000);
+					}
+				} else {
+					if (Game_Flag_Query(kFlagSadikIsReplicant)) {
+						if (Actor_Query_Intelligence(kActorGordo) == 60) {
+							Actor_Says(kActorGordo, 430, 30);  //02-0430.AUD	She was one of those skin-jobs?
+							Actor_Says(kActorMcCoy, 1885, kAnimationModeTalk); //00-1885.AUD	I'll take that as a yes.
+							Delay(1000);
+							Actor_Says(kActorMcCoy, 5150, 18); //00-5150.AUD	One more thing.
+						} else if (Actor_Query_Intelligence(kActorGordo) == 80) {
+							Delay(1000);
+						}
+					} else {
+						Actor_Says(kActorGordo, 470, 17); //02-0470.AUD	I think I slept with her just last night!
+						Actor_Says(kActorMcCoy, 3285, 16);
+						Actor_Says(kActorGordo, 480, 13); //02-0480.AUD	Just kidding, baby. Tell you the truth
+						Actor_Says(kActorGordo, 380, 16); //02-0380.AUD	You are one hell of a suspicious cat, McCoy.
+						Delay(1000);
+						Actor_Says(kActorMcCoy, 5150, 18); //00-5150.AUD	One more thing.
+					}
+				}
+				Actor_Says(kActorGordo, 40, 30); //02-0040.AUD	Unfortunately, my man, I got to book.
+				// McCoy will now receive the Gordo interview 3 clue regardless of Gordos replicant status. I have added in several new scenes involving Gordo and one of
+				// them can only occur if he is human and you have this clue.
+				Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, -3);
+				Player_Loses_Control();
+			}
+		} else if (!Game_Flag_Query(kFlagCT01GordoTalk)) {
 			Actor_Says(kActorMcCoy, 335, 18);
 			Actor_Says(kActorGordo, 20, 30);
 			Game_Flag_Set(kFlagCT01GordoTalk);
@@ -289,7 +485,7 @@ bool SceneScriptCT01::ClickedOnActor(int actorId) {
 				Actor_Says(kActorGordo, 30, 30);
 				Actor_Says(kActorMcCoy, 350, 13);
 				Actor_Says(kActorGordo, 40, 30);
-				Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, -5);
+				Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, -2);
 				Player_Loses_Control();
 			} else {
 				Actor_Says(kActorMcCoy, 365, 14);
@@ -341,6 +537,16 @@ bool SceneScriptCT01::ClickedOnExit(int exitId) {
 		if (!Loop_Actor_Walk_To_XYZ(kActorMcCoy, -314.0f, -6.5f, 326.0f, 0, true, false, false)) {
 			Loop_Actor_Walk_To_XYZ(kActorMcCoy, -330.0f, -6.5f, 221.0f, 0, false, true, false);
 			Loop_Actor_Walk_To_XYZ(kActorMcCoy, -530.0f, -6.5f, 241.0f, 0, false, true, false);
+			if (_vm->_cutContent) {
+				if (Global_Variable_Query(kVariableChapter) == 1
+				&& Game_Flag_Query(kFlagCT01TalkToHowieAfterZubenMissing)
+				&& !Actor_Clue_Query(kActorMcCoy, kClueMcCoyLetZubenEscape)
+				&& !Actor_Clue_Query(kActorMcCoy, kClueMcCoyRetiredZuben)
+				&& Game_Flag_Query(kFlagZubenIsReplicant)
+				&& Actor_Query_Goal_Number(kActorZuben) < kGoalZubenGone) {
+					Actor_Set_Goal_Number(kActorZuben, kGoalZubenFled);
+				}
+			}
 			Game_Flag_Reset(kFlagMcCoyInChinaTown);
 			Game_Flag_Reset(kFlagMcCoyInRunciters);
 			Game_Flag_Reset(kFlagMcCoyInMcCoyApartment);
@@ -525,12 +731,62 @@ void SceneScriptCT01::PlayerWalkedIn() {
 
 		if (!Game_Flag_Query(kFlagCT01Visited)) {
 			Game_Flag_Set(kFlagCT01Visited);
-			if (!Game_Flag_Query(kFlagDirectorsCut)) {
+			if (_vm->_cutContent) {
+				Actor_Voice_Over(200, kActorVoiceOver);
+				Actor_Voice_Over(210, kActorVoiceOver);
+				Actor_Voice_Over(220, kActorVoiceOver);
+			} else if (!Game_Flag_Query(kFlagDirectorsCut)) {
 				Actor_Voice_Over(200, kActorVoiceOver);
 				Actor_Voice_Over(210, kActorVoiceOver);
 				Actor_Voice_Over(220, kActorVoiceOver);
 			}
 		}
+		//Altered code so the dispatcher dialogue for the hit and run will play here instead of when you arrive at the police station or McCoys aprtment building.
+		//Narratively it makes more sense for the dispatcher dialogue talking about an incident happening in China town to play when the player is actually in China town.
+		//Also I have restored the dispatcher dialogue for when either Leary or Grayford finds the car and calls it in so a flag had been added in called Leary checks car has been
+		//added in. This other dispatcher dialogue plays after you talk to Gaff in act 1 and will happen either in China town or McCoys apartment.
+		// Also I made it so McCoy will only store this dispatch message as a clue within the KIA if he has enough clues tthat tell him of its relevance.
+		if (_vm->_cutContent) {
+			if (!Game_Flag_Query(kFlagCT01Visit)) {
+				if (Actor_Clue_Query(kActorMcCoy, kClueCrowdInterviewB)) {
+					Actor_Clue_Acquire(kActorMcCoy, kClueDispatchHitAndRun, false, kActorDispatcher);
+				}
+				Delay (1000);
+				Game_Flag_Set(kFlagCT01Visit);
+				ADQ_Add(kActorDispatcher, 80, kAnimationModeTalk); //38-0080.AUD	31, Sector 3, LA.
+				if (Game_Flag_Query(kFlagRC01PoliceDone)) {
+					if (Actor_Query_Intelligence(kActorOfficerLeary) == 60) {
+						ADQ_Add(kActorOfficerLeary, 340, kAnimationModeTalk);  // sector 3 - go ahead
+					}
+				} else {
+					if (Actor_Query_Intelligence(kActorOfficerGrayford) == 50) {
+						ADQ_Add(kActorOfficerGrayford, 360, kAnimationModeTalk);  // sector 3 - go ahead
+					}
+				}
+				if (Actor_Query_Intelligence(kActorOfficerLeary) == 60
+				|| Actor_Query_Intelligence(kActorOfficerLeary) == 50) {
+					ADQ_Add(kActorDispatcher, 90, kAnimationModeTalk);
+					ADQ_Add(kActorDispatcher, 100, kAnimationModeTalk);
+					ADQ_Add(kActorDispatcher, 110, kAnimationModeTalk);
+				}
+				if (Game_Flag_Query(kFlagRC01PoliceDone)) {
+					if (Actor_Query_Intelligence(kActorOfficerLeary) == 60) {
+						ADQ_Add(kActorOfficerLeary, 350, kAnimationModeTalk);  // sector 3 - responding code 3
+						Game_Flag_Set(kFlagLearyChecksCar);
+					}
+				} else {
+					if (Actor_Query_Intelligence(kActorOfficerGrayford) == 50) {
+						ADQ_Add(kActorOfficerGrayford, 370, kAnimationModeTalk);  // sector 3 - responding code 3
+					}
+				}
+				ADQ_Add_Pause(1000);
+				ADQ_Add(kActorDispatcher, 120, kAnimationModeTalk); //38-0120.AUD	All units stand by for emergency traffic.
+				ADQ_Add(kActorDispatcher, 130, kAnimationModeTalk);
+				ADQ_Add(kActorDispatcher, 140, kAnimationModeTalk);
+				ADQ_Add(kActorDispatcher, 150, kAnimationModeTalk);
+			}
+		}
+	//return false;
 	}
 }
 
@@ -568,7 +824,11 @@ void SceneScriptCT01::DialogueQueueFlushed(int a1) {
 void SceneScriptCT01::dialogueWithHowieLee() {
 	Dialogue_Menu_Clear_List();
 	if (Actor_Clue_Query(kActorMcCoy, kClueLucy)) {
-		DM_Add_To_List_Never_Repeat_Once_Selected(40, 4, 5, 6); // LUCY PHOTO
+		if (_vm->_cutContent) {
+			DM_Add_To_List_Never_Repeat_Once_Selected(40, 7, 6, 8); // LUCY PHOTO
+		} else {
+			DM_Add_To_List_Never_Repeat_Once_Selected(40, 4, 5, 6); // LUCY PHOTO
+		}
 	}
 
 	if (
@@ -577,7 +837,11 @@ void SceneScriptCT01::dialogueWithHowieLee() {
 	 )
 	 && !Game_Flag_Query(kFlagCT01Evidence1Linked)
 	) {
-		DM_Add_To_List_Never_Repeat_Once_Selected(50, 5, 5, 4); // RUNCITER CLUES
+		if (_vm->_cutContent) {
+			DM_Add_To_List_Never_Repeat_Once_Selected(50, 4, 5, 6); // RUNCITER CLUES
+		} else {
+			DM_Add_To_List_Never_Repeat_Once_Selected(50, 5, 5, 4); // RUNCITER CLUES
+		}
 	}
 
 	if ( Actor_Clue_Query(kActorMcCoy, kClueChopstickWrapper)
@@ -591,17 +855,29 @@ void SceneScriptCT01::dialogueWithHowieLee() {
 	if (Game_Flag_Query(kFlagCT02PotTipped)) {
 		DM_Add_To_List_Never_Repeat_Once_Selected(80, 9, 9, 9); // EMPLOYEE
 	} else if (Game_Flag_Query(kFlagCT01ZubenLeft)) {
-		DM_Add_To_List_Never_Repeat_Once_Selected(80, 3, 4, 8); // EMPLOYEE
+		if (_vm->_cutContent) {
+			if (Actor_Clue_Query(kActorMcCoy, kClueLabCorpses)
+			|| Actor_Clue_Query(kActorMcCoy, kClueCrowdInterviewA)
+			|| Actor_Clue_Query(kActorMcCoy, kClueSightingMcCoyRuncitersShop)
+			|| Actor_Clue_Query(kActorMcCoy, kClueCandyWrapper)
+			|| Actor_Clue_Query(kActorMcCoy, kClueZubenInterview)) {
+				DM_Add_To_List_Never_Repeat_Once_Selected(80, 7, 8, 9); // EMPLOYEE
+			}
+		} else {
+			DM_Add_To_List_Never_Repeat_Once_Selected(80, 3, 4, 8); // EMPLOYEE
+		}
 	}
 
-	if ((Actor_Clue_Query(kActorMcCoy, kClueCarColorAndMake)
-	    || (_vm->_cutContent && Actor_Clue_Query(kActorMcCoy, kClueLabPaintTransfer)))
-	    && Actor_Clue_Query(kActorMcCoy, kClueDispatchHitAndRun) // this clue is now acquired in restored Cut Content
-	) {
-		DM_Add_To_List_Never_Repeat_Once_Selected(90, 5, 4, 5); // HIT AND RUN
+	if (_vm->_cutContent) {
+		if (Actor_Clue_Query(kActorMcCoy, kClueDispatchHitAndRun)) {
+			DM_Add_To_List_Never_Repeat_Once_Selected(90, 3, 4, 2); // HIT AND RUN
+		}
 	}
-
-	DM_Add_To_List_Never_Repeat_Once_Selected(70, 7, 3, -1); // SMALL TALK
+	if (_vm->_cutContent) {
+		DM_Add_To_List_Never_Repeat_Once_Selected(70, 2, 3, 1); // SMALL TALK
+	} else {
+		DM_Add_To_List_Never_Repeat_Once_Selected(70, 7, 3, -1); // SMALL TALK
+	}
 	Dialogue_Menu_Add_DONE_To_List(100); // DONE
 
 	Dialogue_Menu_Appear(320, 240);
@@ -610,20 +886,46 @@ void SceneScriptCT01::dialogueWithHowieLee() {
 
 	switch (answer) {
 	case 40: // LUCY PHOTO
-		Actor_Says(kActorMcCoy, 265, 11);
-		Actor_Says(kActorHowieLee, 20, 14);
-		if (Actor_Query_Is_In_Current_Set(kActorZuben)) {
-			if (Actor_Query_Goal_Number(kActorZuben) == kGoalZubenDefault) {
-				Actor_Face_Actor(kActorHowieLee, kActorZuben, true);
-				Actor_Says(kActorHowieLee, 120, 14);
-				Actor_Face_Actor(kActorZuben, kActorHowieLee, true);
-				Actor_Says(kActorZuben, 40, 18);
-				Actor_Face_Heading(kActorZuben, 103, false);
-				Actor_Face_Actor(kActorHowieLee, kActorMcCoy, true);
-				Actor_Modify_Friendliness_To_Other(kActorZuben, kActorMcCoy, -2);
-				if (Actor_Query_Is_In_Current_Set(kActorGordo)) {
-					Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, -3);
-					Actor_Clue_Acquire(kActorGordo, kClueMcCoysDescription, true, kActorMcCoy);
+		if (_vm->_cutContent) {
+			Actor_Says(kActorMcCoy, 265, 23);
+		} else {
+			Actor_Says(kActorMcCoy, 265, 11);
+		}
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorHowieLee, kActorMcCoy) < 60) {
+				Actor_Says(kActorHowieLee, 190, 13); // I look like I got time for chit-er chat-er?
+			} else {
+				Actor_Says(kActorHowieLee, 20, 14); //28-0020.AUD	Nah. All gaijin look alike to old man.
+				if (Actor_Query_Is_In_Current_Set(kActorZuben)) {
+					if (Actor_Query_Goal_Number(kActorZuben) == kGoalZubenDefault) {
+						Actor_Face_Actor(kActorHowieLee, kActorZuben, true);
+						Actor_Says(kActorHowieLee, 120, 14);
+						Actor_Face_Actor(kActorZuben, kActorHowieLee, true);
+						Actor_Says(kActorZuben, 40, 18);
+						Actor_Face_Heading(kActorZuben, 103, false);
+						Actor_Face_Actor(kActorHowieLee, kActorMcCoy, true);
+						if (Actor_Query_Is_In_Current_Set(kActorGordo)) {
+							//Removed friendliness decrement for Zuben and Gordo for same reasons that I mentioned above.
+							Actor_Clue_Acquire(kActorGordo, kClueMcCoysDescription, true, kActorMcCoy);
+						}
+					}
+				}
+			}
+		} else {
+			Actor_Says(kActorHowieLee, 20, 14); //28-0020.AUD	Nah. All gaijin look alike to old man.
+			if (Actor_Query_Is_In_Current_Set(kActorZuben)) {
+				if (Actor_Query_Goal_Number(kActorZuben) == kGoalZubenDefault) {
+					Actor_Face_Actor(kActorHowieLee, kActorZuben, true);
+					Actor_Says(kActorHowieLee, 120, 14);
+					Actor_Face_Actor(kActorZuben, kActorHowieLee, true);
+					Actor_Says(kActorZuben, 40, 18);
+					Actor_Face_Heading(kActorZuben, 103, false);
+					Actor_Face_Actor(kActorHowieLee, kActorMcCoy, true);
+					Actor_Modify_Friendliness_To_Other(kActorZuben, kActorMcCoy, -2);
+					if (Actor_Query_Is_In_Current_Set(kActorGordo)) {
+						Actor_Modify_Friendliness_To_Other(kActorGordo, kActorMcCoy, -3);
+						Actor_Clue_Acquire(kActorGordo, kClueMcCoysDescription, true, kActorMcCoy);
+					}
 				}
 			}
 		}
@@ -631,75 +933,180 @@ void SceneScriptCT01::dialogueWithHowieLee() {
 
 	case 50: // RUNCITER CLUES
 		if (Actor_Clue_Query(kActorMcCoy, kClueChopstickWrapper)) {
-			Actor_Says(kActorMcCoy, 270, 11);
-			Actor_Says(kActorHowieLee, 30, 16);
+			if (_vm->_cutContent) {
+				Actor_Says(kActorMcCoy, 270, 23);
+			} else {
+				Actor_Says(kActorMcCoy, 270, 11);
+			}
+			if (_vm->_cutContent) {
+				if (Actor_Query_Friendliness_To_Other(kActorHowieLee, kActorMcCoy) < 60) {
+					Actor_Says(kActorHowieLee, 160, 14); //28-0160.AUD	I take care of you soon, McCoy. Real busy tonight.
+				} else {
+					Actor_Says(kActorHowieLee, 30, 16); //28-0030.AUD	Could be. Chopstick come from Yoshi's restaurant supply.
+				}
+			} else {
+				Actor_Says(kActorHowieLee, 30, 16); //28-0030.AUD	Could be. Chopstick come from Yoshi's restaurant supply.
+			}
 		} else {
-			Actor_Says(kActorMcCoy, 280, 11);
-			Actor_Says(kActorHowieLee, 40, 14);
+			if (_vm->_cutContent) {
+				Actor_Says(kActorMcCoy, 280, 23);
+			} else {
+				Actor_Says(kActorMcCoy, 280, 11);
+			}
+			if (_vm->_cutContent) {
+				if (Actor_Query_Friendliness_To_Other(kActorHowieLee, kActorMcCoy) < 60) {
+					Actor_Says(kActorHowieLee, 190, 13); // I look like I got time for chit-er chat-er?
+				} else {
+					Actor_Says(kActorHowieLee, 40, 14); //28-0040.AUD	Yes sir. You do Howie a favor? Distribute all throughout police station?
+					if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+						Actor_Says(kActorMcCoy, 7815, 18); //00-7815.AUD	No.
+						Actor_Modify_Friendliness_To_Other(kActorHowieLee, kActorMcCoy, -2);
+					} else {
+						Actor_Says(kActorMcCoy, 1025, kAnimationModeTalk); //00-1025.AUD	Absolutely.
+						Actor_Modify_Friendliness_To_Other(kActorHowieLee, kActorMcCoy, 2);
+					}
+				}
+			} else {
+				Actor_Says(kActorHowieLee, 40, 14); //28-0040.AUD	Yes sir. You do Howie a favor? Distribute all throughout police station?
+			}
 		}
 		Game_Flag_Set(kFlagCT01Evidence1Linked);
 		break;
 
 	case 60: // MORE RUNCITER CLUES
 		if (Actor_Clue_Query(kActorMcCoy, kClueSushiMenu)) {
-			Actor_Says(kActorMcCoy, 270, 11);
-			Actor_Says(kActorHowieLee, 40, 15); // You do Howie a favor? Distribute...
-			// TODO Possible YES/NO option for McCoy? -> and friendliness adjustment accordingly
+			//Replaced the this from your place line with the line that is supposed to play.
+			if (_vm->_cutContent) {
+				Actor_Says(kActorMcCoy, 280, 23);  //00-0280.AUD	How about this?
+			} else {
+				Actor_Says(kActorMcCoy, 270, 11);
+			}
+			if (_vm->_cutContent) {
+				if (Actor_Query_Friendliness_To_Other(kActorHowieLee, kActorMcCoy) < 60) {
+					Actor_Says(kActorHowieLee, 190, 14);	//28-0190.AUD	I look like I got time for chit-er chat-er?
+				} else {
+					Actor_Says(kActorHowieLee, 40, 15); // You do Howie a favor? Distribute...
+					//Altered code so depending on McCoys agenda he will either do Howie the favour or not and
+					//their friendliness rating will be adjusted accordingly.
+					if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+						Actor_Says(kActorMcCoy, 7815, 18); //00-7815.AUD	No.
+						Actor_Modify_Friendliness_To_Other(kActorHowieLee, kActorMcCoy, -2);
+					} else {
+						Actor_Says(kActorMcCoy, 1025, kAnimationModeTalk); //00-1025.AUD	Absolutely.
+						Actor_Modify_Friendliness_To_Other(kActorHowieLee, kActorMcCoy, 2);
+					}
+				}
+			} else {
+				Actor_Says(kActorHowieLee, 40, 15); // You do Howie a favor? Distribute...
+			}
 		} else {
 #if BLADERUNNER_ORIGINAL_BUGS
 			Actor_Says(kActorMcCoy, 270, 11);
 #else
 			Actor_Says(kActorMcCoy, 280, 11);
 #endif // BLADERUNNER_ORIGINAL_BUGS
-			Actor_Says(kActorHowieLee, 30, 14);
+			if (_vm->_cutContent) {
+				if (Actor_Query_Friendliness_To_Other(kActorHowieLee, kActorMcCoy) < 60) {
+					Actor_Says(kActorHowieLee, 190, 14);	//28-0190.AUD	I look like I got time for chit-er chat-er?
+				} else {
+					Actor_Says(kActorHowieLee, 30, 14);
+				}
+			} else {
+				Actor_Says(kActorHowieLee, 30, 14);
+				Actor_Modify_Friendliness_To_Other(kActorHowieLee, kActorMcCoy, 5);
+			}
 		}
-		Actor_Modify_Friendliness_To_Other(kActorHowieLee, kActorMcCoy, 5);
 		Game_Flag_Set(kFlagCT01Evidence2Linked);
 		break;
 
 	case 70: // SMALL TALK
 		Actor_Says(kActorMcCoy, 290, 13); // what's real fresh tonight
-		if (((!_vm->_cutContent && Actor_Query_Friendliness_To_Other(kActorHowieLee, kActorMcCoy) > 49)
-		     || Actor_Query_Friendliness_To_Other(kActorHowieLee, kActorMcCoy) > 59)
-		    && (Global_Variable_Query(kVariableChinyen) > 10
-		     || Query_Difficulty_Level() == kGameDifficultyEasy)
-		) {
-			Actor_Says(kActorHowieLee, 50, kAnimationModeTalk);
-			Actor_Says(kActorHowieLee, 60, kAnimationModeTalk);
-			if (_vm->_cutContent) {
-				Actor_Says(kActorMcCoy, 320, 13);
+		// Made it so Howie prioritises McCoy over everyone else if McCoy agreed to distibute his menus throughout the police station.
+		// This is only achieveable if you don't click on Zuben and act mean towards Howie and agree to his equest.
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorHowieLee, kActorMcCoy) > 60) {
+				if (Global_Variable_Query(kVariableChinyen) >= 10
+				|| Query_Difficulty_Level() == kGameDifficultyEasy) {
+					Actor_Says(kActorHowieLee, 50, kAnimationModeTalk); //28-0050.AUD	Special shipment of Toro just arrived.
+					Actor_Says(kActorHowieLee, 60, kAnimationModeTalk); //28-0060.AUD	I fix you right up. No one else.
+					Actor_Says(kActorMcCoy, 320, 13); //00-0320.AUD	It's already been tested?
+					Actor_Face_Actor(kActorHowieLee, kActorMcCoy, true);
+					Actor_Says(kActorHowieLee, 70, 16); //28-0070.AUD	Clean as a whistle.
+					//Made it so when you buy food from Howie Lee a food box appears onscreen so the player knows that they bought something. Originally I never
+					//even knew that McCoy buys food from Howie since the topic is called small talk and an item doesn't flash on screen so this should help alleviate
+					//this confusion.
+					Actor_Change_Animation_Mode(kActorMcCoy, 23);
+					Actor_Change_Animation_Mode(kActorHowieLee, 23);
+					Delay(800);
+					Item_Pickup_Spin_Effect_From_Actor(kModelAnimationKingstonKitchenBox, kActorMcCoy, 0, 0);
+					Delay(800);
+					if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+						Actor_Says(kActorMcCoy, 325, 13); //00-0325.AUD	You're a prince, Howie.
+						Actor_Modify_Friendliness_To_Other(kActorHowieLee, kActorMcCoy, 2);
+					}
+					if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+						Global_Variable_Decrement(kVariableChinyen, 10);
+					}
+					Game_Flag_Set(kFlagCT01BoughtHowieLeeFood);
+				}
+			} else {
+				Actor_Says(kActorHowieLee, 190, 13); // I look like I got time for chit-er chat-er?
 			}
-			Actor_Face_Actor(kActorHowieLee, kActorMcCoy, true);
-			Actor_Says(kActorHowieLee, 70, 16);
-			Actor_Says(kActorMcCoy, 325, 13);
-			if (Query_Difficulty_Level() != kGameDifficultyEasy) {
-				Global_Variable_Decrement(kVariableChinyen, 10);
-			}
-			Game_Flag_Set(kFlagCT01BoughtHowieLeeFood);
 		} else {
-			Actor_Says(kActorHowieLee, 130, 15); // nothing now
-			if (_vm->_cutContent) {
-				Actor_Says(kActorMcCoy, 8565, 14); // really?
-				Actor_Says(kActorHowieLee, 80, 16); // No, sir. Any luck...
-			}
+			Actor_Says(kActorHowieLee, 50, kAnimationModeTalk); //28-0050.AUD	Special shipment of Toro just arrived.
+			Actor_Says(kActorHowieLee, 60, kAnimationModeTalk); //28-0060.AUD	I fix you right up. No one else.
+			Actor_Says(kActorHowieLee, 70, 16); //28-0070.AUD	Clean as a whistle.
+			Actor_Says(kActorMcCoy, 325, 13);
 		}
 		break;
 
 	case 80: // EMPLOYEE
 		Actor_Says(kActorMcCoy, 295, 11);
-		Actor_Says(kActorHowieLee, 90, 14);
-		Actor_Says(kActorHowieLee, 100, 13);
-		Actor_Clue_Acquire(kActorMcCoy, kClueHowieLeeInterview, true, kActorHowieLee);
-		Actor_Modify_Friendliness_To_Other(kActorHowieLee, kActorMcCoy, -3);
+		// Made it so if your friendliness is low with Howie Lee he will not tell you about Zuben.
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorHowieLee, kActorMcCoy) < 60) {
+				Actor_Says(kActorHowieLee, 190, 14);	//28-0190.AUD	I look like I got time for chit-er chat-er?
+			} else if (!Game_Flag_Query(kFlagZubenIsReplicant)) {
+				Actor_Says(kActorHowieLee, 160, 14); //28-0160.AUD	I take care of you soon, McCoy. Real busy tonight.
+			} else if (Game_Flag_Query(kFlagZubenIsReplicant)) {
+				Actor_Says(kActorHowieLee, 90, 14); //
+				Actor_Says(kActorHowieLee, 100, 13);
+				Actor_Clue_Acquire(kActorMcCoy, kClueHowieLeeInterview, true, kActorHowieLee);
+			}
+		} else {
+			Actor_Says(kActorHowieLee, 90, 14);
+			Actor_Says(kActorHowieLee, 100, 13);
+			Actor_Clue_Acquire(kActorMcCoy, kClueHowieLeeInterview, true, kActorHowieLee);
+			Actor_Modify_Friendliness_To_Other(kActorHowieLee, kActorMcCoy, -3);
+		}
 		break;
 
 	case 90: // HIT AND RUN
 		Actor_Says(kActorMcCoy, 300, 13);
-		Actor_Says(kActorHowieLee, 110, 16);
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorHowieLee, kActorMcCoy) < 60) {
+				Actor_Says(kActorHowieLee, 190, 14);	//28-0190.AUD	I look like I got time for chit-er chat-er?
+			} else {
+				Actor_Says(kActorHowieLee, 110, 16);
+			}
+		} else {
+			Actor_Says(kActorHowieLee, 110, 16);
+		}
 		break;
 
 	case 100: // DONE
-		Actor_Says(kActorMcCoy, 305, 18);
+		//Added in some more dialogue.
+		if (_vm->_cutContent) {
+			Actor_Says(kActorMcCoy, 8514, 13); //00-8514.AUD	Got anything new to tell me?
+			if (Actor_Query_Friendliness_To_Other(kActorHowieLee, kActorMcCoy) < 60) {
+				Actor_Says(kActorHowieLee, 190, 13); // I look like I got time for chit-er chat-er?
+			} else {
+				Actor_Says(kActorHowieLee, 80, kAnimationModeTalk); //28-0080.AUD	No, sir. Any luck, something interesting arrive tomorrow.
+				Actor_Says(kActorMcCoy, 305, 18);
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 305, 18);
+		}
 		break;
 	}
 }

@@ -51,7 +51,11 @@ void SceneScriptCT05::InitializeScene() {
 	} else {
 		Scene_Loop_Set_Default(0);
 	}
-	if (Actor_Query_Goal_Number(kActorGaff) == kGoalGaffCT12WaitForMcCoy) {
+	if (_vm->_cutContent) {
+		if (Game_Flag_Query(kFlagZubenEncounter)) {
+			Overlay_Play("CT05OVER", 0, true, false, 0);
+		}
+	} else if (Actor_Query_Goal_Number(kActorGaff) == kGoalGaffCT12WaitForMcCoy) {
 		Overlay_Play("CT05OVER", 0, true, false, 0);
 	}
 }
@@ -76,6 +80,13 @@ void SceneScriptCT05::SceneLoaded() {
 	Unclickable_Object("STAIR 2");
 	Unclickable_Object("LFTDOOR");
 	Unclickable_Object("LFTDOORFRM");
+	//Added in the Zuben incept clue. He dropped it while running away and it is near the staircase.
+	if (_vm->_cutContent) {
+		if (!Actor_Clue_Query(kActorMcCoy, kClueZubenIncept)
+		&& Game_Flag_Query(kFlagZubenIsReplicant)) {
+			Item_Add_To_World(kItemNote, kModelAnimationPhoto, kSetCT05, -74.94, -109.42, 358.92, 0, 12, 12, false, true, false, true);
+		}
+	}
 }
 
 bool SceneScriptCT05::MouseClick(int x, int y) {
@@ -134,6 +145,19 @@ bool SceneScriptCT05::ClickedOnActor(int actorId) {
 }
 
 bool SceneScriptCT05::ClickedOnItem(int itemId, bool a2) {
+	//added in the Zuben incept clue.
+	if (_vm->_cutContent) {
+		if (itemId ==  kItemNote) {
+			if (!Loop_Actor_Walk_To_Item(kActorMcCoy,  kItemNote, 12, true, false)) {
+				Actor_Face_Item(kActorMcCoy,  kItemNote, true);
+				Actor_Clue_Acquire(kActorMcCoy, kClueZubenIncept, true, kActorZuben);
+				Item_Pickup_Spin_Effect(kModelAnimationPhoto, 461, 319);
+				Item_Remove_From_World(kItemNote);
+				Actor_Voice_Over(4080, kActorVoiceOver);
+				return true;
+			}
+		}
+	}
 	return false;
 }
 
@@ -214,6 +238,9 @@ void SceneScriptCT05::ActorChangedGoal(int actorId, int newGoal, int oldGoal, bo
 }
 
 void SceneScriptCT05::PlayerWalkedIn() {
+	if (_vm->_cutContent) {
+		Music_Stop(1u);
+	}
 	if (Game_Flag_Query(kFlagCT04toCT05)) {
 		Player_Loses_Control();
 		Game_Flag_Reset(kFlagCT04toCT05);
@@ -232,10 +259,37 @@ void SceneScriptCT05::PlayerWalkedIn() {
 		Loop_Actor_Travel_Stairs(kActorMcCoy, 10, false, kAnimationModeIdle);
 		Game_Flag_Reset(kFlagCT06toCT05);
 		Footstep_Sound_Override_Off();
-		if (Actor_Query_Goal_Number(kActorGordo) == kGoalGordoCT01Left
-		 && Game_Flag_Query(kFlagCT06ZubenPhoto)
-		) {
-			Actor_Set_Goal_Number(kActorGordo, kGoalGordoCT05WalkThrough);
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagZubenEncounter)) {
+				Loop_Actor_Walk_To_XYZ(kActorGaff, -96.94f, -109.25f, 21.09f, 0, true, false, false);
+				Actor_Put_In_Set(kActorGaff, kSetCT01_CT12);
+				Actor_Set_Goal_Number(kActorGaff, kGoalGaffCT12WaitForMcCoy);
+				Game_Flag_Reset(kFlagZubenEncounter);
+				if (Game_Flag_Query(kFlagGordoIsReplicant)) {
+					Scene_Exits_Disable();
+					Actor_Set_Goal_Number(kActorGordo, kGoalGordoCT05WalkThrough);
+				} else if (!Game_Flag_Query(kFlagGordoIsReplicant)
+				&& Game_Flag_Query(kFlagSadikIsReplicant)) {
+					Scene_Exits_Disable();
+					Actor_Set_Goal_Number(kActorGordo, kGoalGordoCT05WalkThrough);
+				} else {
+					Delay(1000);
+					Player_Loses_Control();
+					Loop_Actor_Walk_To_XYZ(kActorMcCoy, -128.42f, -109.91f, 112.83f, 0, true, false, false);
+					Player_Gains_Control();
+					Scene_Exits_Enable();
+					Overlay_Remove("CT05OVER");
+					Game_Flag_Set(kFlagCT05toCT12);
+					Set_Enter(kSetCT01_CT12, kSceneCT12);
+				}
+			}
+		}
+		if (!_vm->_cutContent) {
+			if (Actor_Query_Goal_Number(kActorGordo) == kGoalGordoCT01Left
+			&& Game_Flag_Query(kFlagCT06ZubenPhoto)
+			) {
+				Actor_Set_Goal_Number(kActorGordo, kGoalGordoCT05WalkThrough);
+			}
 		}
 	}
 }

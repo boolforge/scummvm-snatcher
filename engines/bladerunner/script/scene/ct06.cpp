@@ -90,13 +90,22 @@ bool SceneScriptCT06::ClickedOnActor(int actorId) {
 		Loop_Actor_Walk_To_Actor(kActorMcCoy, kActorZuben, 24, true, false);
 		Actor_Face_Actor(kActorMcCoy, kActorZuben, true);
 		if (!Game_Flag_Query(kFlagCT06ZubenPhoto)) {
-			Actor_Clue_Acquire(kActorMcCoy, kClueZubenSquadPhoto, true, -1);
+			Actor_Clue_Acquire(kActorMcCoy, kClueZubenSquadPhoto, true, kActorZuben);
 			Item_Pickup_Spin_Effect(kModelAnimationPhoto, 340, 369);
 			Actor_Voice_Over(350, kActorVoiceOver);
 			Actor_Voice_Over(360, kActorVoiceOver);
 			Actor_Voice_Over(370, kActorVoiceOver);
-			if (!Game_Flag_Query(kFlagDirectorsCut)) {
-				Actor_Voice_Over(380, kActorVoiceOver);
+			// Made it so McCoy only shows sympathy towards Zuben if he is not surly or erratic.
+			if (_vm->_cutContent) {
+				if (Player_Query_Agenda() != kPlayerAgendaSurly
+				&& Player_Query_Agenda() != kPlayerAgendaErratic) {
+					Actor_Voice_Over(380, kActorVoiceOver); //99-0380.AUD	The poor guy kind of reminded me of one of those Buffalo Soldiers...
+					Actor_Voice_Over(390, kActorVoiceOver);
+					Actor_Voice_Over(400, kActorVoiceOver);
+					Actor_Voice_Over(410, kActorVoiceOver);
+				}
+			} else if (!Game_Flag_Query(kFlagDirectorsCut)) {
+				Actor_Voice_Over(380, kActorVoiceOver); //99-0380.AUD	The poor guy kind of reminded me of one of those Buffalo Soldiers...
 				Actor_Voice_Over(390, kActorVoiceOver);
 				Actor_Voice_Over(400, kActorVoiceOver);
 				Actor_Voice_Over(410, kActorVoiceOver);
@@ -121,7 +130,6 @@ bool SceneScriptCT06::ClickedOnExit(int exitId) {
 			Ambient_Sounds_Remove_All_Looping_Sounds(1u);
 			Game_Flag_Set(kFlagCT06toCT05);
 			Set_Enter(kSetCT05, kSceneCT05);
-			Game_Flag_Reset(kFlagNotUsed212);
 		}
 		return true;
 	}
@@ -134,7 +142,6 @@ bool SceneScriptCT06::ClickedOnExit(int exitId) {
 				Ambient_Sounds_Remove_Sound(kSfxZUBWLK4, true);
 				Player_Loses_Control();
 				Actor_Set_Goal_Number(kActorZuben, kGoalZubenCT06JumpDown);
-				Game_Flag_Reset(kFlagNotUsed212);
 			}
 			return true;
 		}
@@ -147,7 +154,6 @@ bool SceneScriptCT06::ClickedOnExit(int exitId) {
 				Ambient_Sounds_Remove_All_Looping_Sounds(1u);
 				Game_Flag_Set(kFlagCT06toCT08);
 				Set_Enter(kSetCT08_CT51_UG12, kSceneCT08);
-				Game_Flag_Reset(kFlagNotUsed212);
 			}
 		}
 	}

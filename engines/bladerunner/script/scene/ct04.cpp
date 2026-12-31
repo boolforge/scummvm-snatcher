@@ -97,47 +97,77 @@ bool SceneScriptCT04::ClickedOn3DObject(const char *objectName, bool a2) {
 				Actor_Put_In_Set(kActorTransient, kSetFreeSlotI);
 				Actor_Set_At_XYZ(kActorTransient, 0, 0, 0, 0);
 				Actor_Change_Animation_Mode(kActorMcCoy, 40);
-				Actor_Voice_Over(320, kActorVoiceOver);
-				Actor_Voice_Over(330, kActorVoiceOver);
-				Actor_Voice_Over(340, kActorVoiceOver);
+				if (_vm->_cutContent) {
+					if (Player_Query_Agenda() != kPlayerAgendaSurly
+					&& Player_Query_Agenda() != kPlayerAgendaErratic) {
+						Actor_Voice_Over(320, kActorVoiceOver);
+						Actor_Voice_Over(330, kActorVoiceOver);
+					}
+				} else {
+					Actor_Voice_Over(320, kActorVoiceOver);
+					Actor_Voice_Over(330, kActorVoiceOver);
+				}
+				if (!_vm->_cutContent) {
+					Actor_Voice_Over(340, kActorVoiceOver);
+				}
 				Game_Flag_Set(kFlagCT04HomelessBodyInDumpster);
 				Game_Flag_Set(kFlagCT04HomelessBodyInDumpsterNotChecked);
+				if (!Actor_Clue_Query(kActorMcCoy, kClueGaffsInformation)) {
+					Actor_Set_Goal_Number(kActorZuben, kGoalZubenFled);
+				}
 			}
 			return false;
 		}
 
 		if (Game_Flag_Query(kFlagCT04HomelessBodyInDumpster)) {
 			if (Game_Flag_Query(kFlagCT04HomelessBodyThrownAway)) {
-				// Thrown away (garbage collected) happens in Act 3
-				// see transient AI.
-				Actor_Voice_Over(270, kActorVoiceOver);
-				Actor_Voice_Over(280, kActorVoiceOver);
+				// Thrown away (garbage collected) happens in Act 3; see transient AI.
+				Actor_Voice_Over(270, kActorVoiceOver); // 99-0270.AUD The trash had been collected.
+				Actor_Voice_Over(280, kActorVoiceOver); // 99-0280.AUD It was gone for good. All of it.
+				if (_vm->_cutContent) {
+					if (Player_Query_Agenda() == kPlayerAgendaSurly
+					 || Player_Query_Agenda() == kPlayerAgendaErratic
+					) {
+						Actor_Voice_Over(340, kActorVoiceOver); // 99-0340.AUD Besides specials vanished every day in this city. And no one ever missed them.
+					}
+				}
 			} else if (Game_Flag_Query(kFlagCT04HomelessBodyFound)) {
-				Actor_Voice_Over(250, kActorVoiceOver);
-				if (!_vm->_cutContent
-				 || !Game_Flag_Query(kFlagMcCoyConfessedKillingHomelessInCT04)) {
-					// When McCoy confesses in the Restored Content mode,
-					// the body gets found. So it's gone (but not thrown with the trash).
-					// Since McCoy has confessed though, he shouldn't say the following quote
-					// "I'd screwed up and screwed up bad. But maybe there was still a way to make it right.".
+				Game_Flag_Reset(kFlagCT04HomelessBodyInDumpsterNotChecked);
+				Actor_Voice_Over(250, kActorVoiceOver); // 99-0250.AUD The body had vanished but the trash was still there.
+				if (_vm->_cutContent) {
+					if (Player_Query_Agenda() != kPlayerAgendaSurly
+					 && Player_Query_Agenda() != kPlayerAgendaErratic
+					 && !Game_Flag_Query(kFlagMcCoyConfessedKillingHomelessInCT04)
+					 && !Game_Flag_Query(kFlagGuzzaInformed)
+					) {
+						Actor_Voice_Over(260, kActorVoiceOver); // 99-0260.AUD I'd screwed up and screwed up bad. But maybe there was still a way to make it right.
+					}
+				} else {
 					Actor_Voice_Over(260, kActorVoiceOver);
 				}
 			} else {
-				Actor_Voice_Over(230, kActorVoiceOver);
-				Actor_Voice_Over(240, kActorVoiceOver);
-				Game_Flag_Reset(kFlagCT04HomelessBodyInDumpsterNotChecked);
+				Actor_Voice_Over(230, kActorVoiceOver); //99-0230.AUD	The body was still there.
+				if (_vm->_cutContent) {
+					if (Player_Query_Agenda() == kPlayerAgendaSurly
+					|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+						Actor_Voice_Over(240, kActorVoiceOver); //99-0240.AUD	I didn't know when the trash got picked up in this neighborhood but I hoped it was soon.
+					}
+				} else {
+					Actor_Voice_Over(240, kActorVoiceOver);
+				}
 			}
 			return true;
 		}
-
-		if (!Game_Flag_Query(kFlagCT04LicensePlaceFound)) {
-			if (!Loop_Actor_Walk_To_Waypoint(kActorMcCoy, 75, 0, true, false)) {
-				Actor_Face_Heading(kActorMcCoy, 707, false);
-				Actor_Change_Animation_Mode(kActorMcCoy, 38);
-				Actor_Clue_Acquire(kActorMcCoy, kClueLicensePlate, true, -1);
-				Item_Pickup_Spin_Effect(kModelAnimationLicensePlate, 392, 225);
-				Game_Flag_Set(kFlagCT04LicensePlaceFound);
-				return true;
+		if (!_vm->_cutContent) {
+			if (!Game_Flag_Query(kFlagCT04LicensePlaceFound)) {
+				if (!Loop_Actor_Walk_To_Waypoint(kActorMcCoy, 75, 0, true, false)) {
+					Actor_Face_Heading(kActorMcCoy, 707, false);
+					Actor_Change_Animation_Mode(kActorMcCoy, 38);
+					Actor_Clue_Acquire(kActorMcCoy, kClueLicensePlate, true, -1);
+					Item_Pickup_Spin_Effect(kModelAnimationLicensePlate, 392, 225);
+					Game_Flag_Set(kFlagCT04LicensePlaceFound);
+					return true;
+				}
 			}
 		}
 
@@ -155,21 +185,59 @@ bool SceneScriptCT04::ClickedOn3DObject(const char *objectName, bool a2) {
 
 void SceneScriptCT04::dialogueWithHomeless() {
 	Dialogue_Menu_Clear_List();
-	if (Global_Variable_Query(kVariableChinyen) > 10
-	 || Query_Difficulty_Level() == kGameDifficultyEasy
-	) {
-		DM_Add_To_List_Never_Repeat_Once_Selected(410, 8, 4, -1); // YES
+	// Made it so McCoy only gives the homeless man money if he is not surly or erratic and he has enough money.
+	if (_vm->_cutContent) {
+		if (Global_Variable_Query(kVariableChinyen) >= 10
+		|| Query_Difficulty_Level() == kGameDifficultyEasy) {
+			if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+				DM_Add_To_List_Never_Repeat_Once_Selected(410, 8, 2, 1); // YES
+			} else {
+				DM_Add_To_List_Never_Repeat_Once_Selected(420, 1, 6, 8); // NO
+			}
+		} else {
+			DM_Add_To_List_Never_Repeat_Once_Selected(420, 1, 6, 8); // NO
+		}
+	} else {
+		if (Global_Variable_Query(kVariableChinyen) > 10
+		|| Query_Difficulty_Level() == kGameDifficultyEasy) {
+			DM_Add_To_List_Never_Repeat_Once_Selected(410, 8, 4, -1); // YES
+		} else {
+			DM_Add_To_List_Never_Repeat_Once_Selected(420, 2, 6, 8); // NO
+		}
 	}
-	DM_Add_To_List_Never_Repeat_Once_Selected(420, 2, 6, 8); // NO
-
 	Dialogue_Menu_Appear(320, 240);
 	int answer = Dialogue_Menu_Query_Input();
 	Dialogue_Menu_Disappear();
 
 	switch (answer) {
 	case 410: // YES
-		Actor_Says(kActorTransient, 10, 14); // Thanks. The big man. He kind of limping.
-		Actor_Says(kActorTransient, 20, 14); // That way.
+		if (_vm->_cutContent) {
+			Actor_Change_Animation_Mode(kActorMcCoy, 23);
+			Delay(2000);
+			Actor_Says(kActorMcCoy, 8502, kAnimationModeTalk); //00-8502.AUD	I hope it's enough.
+		}
+		Actor_Says(kActorTransient, 10, 13); // Thanks. The big man. He kind of limping.
+		if (_vm->_cutContent) {
+			Actor_Says(kActorTransient, 20, 14); // That way.
+			Delay(1000);
+		} else {
+			Actor_Says(kActorTransient, 20, 13); // That way.
+		}
+		//Restored the big man limping clue.
+		if (_vm->_cutContent) {
+			Actor_Clue_Acquire(kActorMcCoy, kClueBigManLimping, true, kActorTransient);
+			Actor_Says(kActorMcCoy, 3935, 13);	// Thanks.
+			if (Game_Flag_Query(kFlagCT01BoughtHowieLeeFood)) {
+				Actor_Says(kActorMcCoy, 5150, 18); //00-5150.AUD	One more thing.
+				Actor_Change_Animation_Mode(kActorMcCoy, 23);
+				Delay(800);
+				Item_Pickup_Spin_Effect_From_Actor(kModelAnimationKingstonKitchenBox, kActorTransient, 0, 0);
+				Delay(800);
+				Actor_Says(kActorMcCoy, 8170, 13); //00-8170.AUD	There you go.
+				Delay(1000);
+				Actor_Says(kActorMcCoy, 2860, 14); //00-2860.AUD	You take care of yourself.
+			}
+		}
 		Actor_Modify_Friendliness_To_Other(kActorTransient, kActorMcCoy, 5);
 		if (Query_Difficulty_Level() != kGameDifficultyEasy) {
 			Global_Variable_Decrement(kVariableChinyen, 10);
@@ -178,7 +246,12 @@ void SceneScriptCT04::dialogueWithHomeless() {
 
 	case 420: // NO
 		Actor_Says(kActorMcCoy, 430, 3);
-		Actor_Says(kActorTransient, 30, 14); // Hey, that'd work.
+		if (_vm->_cutContent) {
+			Actor_Says(kActorTransient, 30, 13); // Hey, that'd work.
+			Actor_Says(kActorMcCoy, 440, 16); //00-0440.AUD	Forget it.
+		} else {
+			Actor_Says(kActorTransient, 30, 14); // Hey, that'd work.
+		}
 		Actor_Modify_Friendliness_To_Other(kActorTransient, kActorMcCoy, -5);
 		break;
 	}
@@ -188,9 +261,15 @@ bool SceneScriptCT04::ClickedOnActor(int actorId) {
 	if (actorId == kActorTransient) {
 		if (Game_Flag_Query(kFlagCT04HomelessKilledByMcCoy)) {
 			if (!Loop_Actor_Walk_To_Actor(kActorMcCoy, kActorTransient, 36, true, false)) {
-				Actor_Voice_Over(290, kActorVoiceOver);
-				Actor_Voice_Over(300, kActorVoiceOver);
-				Actor_Voice_Over(310, kActorVoiceOver);
+				Actor_Voice_Over(290, kActorVoiceOver); //99-0290.AUD	He was just an old bum. Not Howie's cook and certainly not a Replicant.
+				Actor_Voice_Over(300, kActorVoiceOver); //99-0300.AUD	I'd screwed up. Plain and simple.
+				if (_vm->_cutContent) {
+					if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+						Actor_Voice_Over(310, kActorVoiceOver);
+					}
+				} else {
+					Actor_Voice_Over(310, kActorVoiceOver);
+				}
 			}
 		} else {
 			Actor_Set_Targetable(kActorTransient, false);
@@ -203,6 +282,11 @@ bool SceneScriptCT04::ClickedOnActor(int actorId) {
 					} else {
 						Music_Stop(3u);
 						Actor_Says(kActorMcCoy, 425, kAnimationModeTalk);
+						// Added in code so the homeless guy faces McCoy when he talks to him.
+						// I mean how would McCoy give him money if his back is turned to him.
+						if (_vm->_cutContent) {
+							Actor_Face_Actor(kActorTransient, kActorMcCoy, true);
+						}
 						Actor_Says(kActorTransient, 0, 13); // Hey, maybe spare some chinyen?
 						dialogueWithHomeless();
 						Actor_Set_Goal_Number(kActorTransient, kGoalTransientCT04Leave);

@@ -87,11 +87,22 @@ void SceneScriptCT08::SceneLoaded() {
 #if BLADERUNNER_ORIGINAL_BUGS
 		Item_Add_To_World(kItemRagDoll, kModelAnimationRagDoll, kSetCT08_CT51_UG12, 44.0f, 0.0f, -95.0f, 540, 12, 12, false, true, false, true);
 #else
-		Item_Add_To_World(kItemRagDoll, kModelAnimationRagDoll, kSetCT08_CT51_UG12, 44.0f, 3.0f, -100.0f, 540, 12, 12, false, true, false, true);
+		if (_vm->_cutContent) {
+			if (Actor_Query_Intelligence(kActorIzo) == 85
+			&& Game_Flag_Query(kFlagIzoFled)) {
+				Item_Add_To_World(kItemRagDoll, kModelAnimationRagDoll, kSetCT08_CT51_UG12, 44.0f, 3.0f, -100.0f, 540, 12, 12, false, true, false, true);
+			} else {
+				Item_Add_To_World(kItemRagDoll, kModelAnimationRagDoll, kSetCT08_CT51_UG12, -122.00f, 0.32f, -139.72f, 540, 12, 12, false, true, false, true);
+			}
+		} else {
+			Item_Add_To_World(kItemRagDoll, kModelAnimationRagDoll, kSetCT08_CT51_UG12, 44.0f, 3.0f, -100.0f, 540, 12, 12, false, true, false, true);
+		}
 #endif // BLADERUNNER_ORIGINAL_BUGS
 	}
-	if (!Actor_Clue_Query(kActorMcCoy, kClueCheese)) {
-		Item_Add_To_World(kItemCheese, kModelAnimationCheese, kSetCT08_CT51_UG12, -102.0f, 2.0f, 41.0f, 432, 6, 6, false, true, false, true);
+	if (!_vm->_cutContent) {
+		if (!Actor_Clue_Query(kActorMcCoy, kClueCheese)) {
+			Item_Add_To_World(kItemCheese, kModelAnimationCheese, kSetCT08_CT51_UG12, -102.0f, 2.0f, 41.0f, 432, 6, 6, false, true, false, true);
+		}
 	}
 }
 
@@ -117,6 +128,18 @@ bool SceneScriptCT08::ClickedOnItem(int itemId, bool a2) {
 				Actor_Voice_Over(480, kActorVoiceOver);
 				Actor_Voice_Over(490, kActorVoiceOver);
 				Actor_Voice_Over(500, kActorVoiceOver);
+			}
+		}
+		return true;
+	}
+	if (itemId == kItemRagDoll) {
+		if (!Loop_Actor_Walk_To_Item(kActorMcCoy, kItemRagDoll, 36, true, false)) {
+			if (!Game_Flag_Query(kFlagMcCoyTiedDown)) {
+				Actor_Face_Item(kActorMcCoy, kItemRagDoll, true);
+				Actor_Clue_Acquire(kActorMcCoy, kClueRagDoll, true, kActorLucy);
+				Item_Pickup_Spin_Effect(kModelAnimationRagDoll, 191, 240);
+				Item_Remove_From_World(kItemRagDoll);
+				Actor_Says(kActorMcCoy, 8815, kAnimationModeTalk); //00-8815.AUD	A creepy looking doll.
 			}
 		}
 		return true;
@@ -189,6 +212,28 @@ void SceneScriptCT08::PlayerWalkedIn() {
 		Scene_Exits_Disable();
 		Game_Flag_Reset(kFlagCT51toCT08);
 		Game_Flag_Reset(kFlagCT06toCT08);
+		// Made it so after the act 3 intro plays McCoy makes some comments on the current situation. If Sadik is a replicant he will comment on how Sadik didn't act like a rep. It never really made any sense how this clue appeared
+		// in the KIA even though McCoy was unconcious the whole time, this should help rectify that. Also if Sadik is not a replicant McCoy will make the reps being like boy scout comment instead.
+		// Also you will receive the Sadik sighting Bradbury clue regardless of Sadiks status. It will be the conversation between Clovis and Sadik at the end of act 2.
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > 50
+			&& !Game_Flag_Query(kFlagMcCoyRetiredReplicant)) {
+				Actor_Voice_Over(3560, kActorVoiceOver); //99-3560.AUD	Ugh. This was all too familiar territory. Jackhammers were drilling through my brain and my stomach felt like it had been bathed in battery acid.
+			} else {
+				Actor_Voice_Over(3560, kActorVoiceOver); //99-3560.AUD	Ugh. This was all too familiar territory. Jackhammers were drilling through my brain and my stomach felt like it had been bathed in battery acid.
+				Actor_Voice_Over(4370, kActorVoiceOver); //99-4370.AUD	My ribs still hurt and at least two teeth were loose.
+			}
+			if (!Game_Flag_Query(kFlagSadikIsReplicant)) {
+				Actor_Voice_Over(4380, kActorVoiceOver); //99-4380.AUD	Sadik was a tough customer but he just didn't act like a Rep.
+				Actor_Voice_Over(4390, kActorVoiceOver); //99-4390.AUD	I got in at least one good shot and he definitely felt it.
+				Actor_Voice_Over(4400, kActorVoiceOver); //99-4400.AUD	A Nexus-6 wouldn't have even blinked.
+			} else {
+				Actor_Voice_Over(430, kActorVoiceOver); //99-0430.AUD	The Reps were regular Boy Scouts.
+				Actor_Voice_Over(440, kActorVoiceOver); //99-0440.AUD	The knots were tighter than my grandma on New Year's Eve.
+				Actor_Voice_Over(940,  kActorVoiceOver); //99-0940.AUD	I had an idea. I didn't know if it was gonna work or not, but I'd run out of options.
+			}
+		}
+
 #if BLADERUNNER_ORIGINAL_BUGS
 #else
 		// The player is now (teleported) in Chinatown (CT08) but the flag was not set here

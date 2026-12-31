@@ -28,9 +28,6 @@ void SceneScriptCT12::InitializeScene() {
 		Setup_Scene_Information(-419.0f, -6.5f, 696.0f, 616);
 	} else if (Game_Flag_Query(kFlagUG09toCT12)) {
 		Setup_Scene_Information(-292.0f, -6.5f, 990.0f, 827);
-		if (!Game_Flag_Query(kFlagNotUsed150)) {
-			Game_Flag_Set(kFlagNotUsed150);
-		}
 		Game_Flag_Reset(kFlagUG09toCT12);
 	} else if (Game_Flag_Query(kFlagCT11toCT12)) {
 		Setup_Scene_Information(-493.0f, -6.5f, 1174.0f, 990);
@@ -278,35 +275,98 @@ void SceneScriptCT12::PlayerWalkedIn() {
 		Global_Variable_Set(kVariableGenericWalkerConfig, -1);
 #endif // !BLADERUNNER_ORIGINAL_BUGS
 		Player_Loses_Control();
+		// Blade runner blues will play during the conversation with Gaff.
+		if (_vm->_cutContent) {
+			Music_Play(kMusicBRBlues, 52, 0, 2, -1, kMusicLoopPlayOnce, 0);
+		}
 		Loop_Actor_Walk_To_Actor(kActorGaff, kActorMcCoy, 48, false, false);
 		Actor_Face_Actor(kActorGaff, kActorMcCoy, true);
 		Actor_Face_Actor(kActorMcCoy, kActorGaff, true);
-		Actor_Says(kActorGaff, 0, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 670, kAnimationModeTalk);
-		Actor_Says(kActorGaff, 10, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 675, kAnimationModeTalk);
+		if (_vm->_cutContent) {
+			if (Actor_Query_Friendliness_To_Other(kActorGaff, kActorMcCoy) > 50) {
+				Actor_Says(kActorGaff, 0, kAnimationModeTalk);
+				if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+					Actor_Says(kActorMcCoy, 670, kAnimationModeTalk); //00-0670.AUD	Working on it.
+					Actor_Says(kActorGaff, 10, kAnimationModeTalk);
+					Actor_Says(kActorMcCoy, 675, kAnimationModeTalk); //00-0675.AUD	I understand it's got a hell of a retirement plan.
+				} else {
+					Actor_Says(kActorMcCoy, 4880, 13); //00-4880.AUD	Is that right?
+				}
+			} else {
+				Actor_Says(kActorGaff, 110, 12);
+				Actor_Says(kActorMcCoy, 5705, 18); //00-5705.AUD	Uh-huh.
+				Delay(500);
+				if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+					Actor_Says(kActorMcCoy, 8610, 13); //00-8610.AUD	What's the word, friend?
+				} else {
+					Actor_Says(kActorMcCoy, 8514, 14); //00-8514.AUD	Got anything new to tell me?
+				}
+			}
+		} else {
+			Actor_Says(kActorGaff, 0, kAnimationModeTalk);
+			Actor_Says(kActorMcCoy, 670, kAnimationModeTalk); //00-0670.AUD	Working on it.
+			Actor_Says(kActorGaff, 10, kAnimationModeTalk);
+			Actor_Says(kActorMcCoy, 675, kAnimationModeTalk); //00-0675.AUD	I understand it's got a hell of a retirement plan.
+		}
 		Actor_Says(kActorGaff, 20, kAnimationModeTalk);
 		Actor_Says(kActorMcCoy, 680, kAnimationModeTalk);
 		Actor_Says(kActorGaff, 30, kAnimationModeTalk);
 		Actor_Says(kActorMcCoy, 685, kAnimationModeTalk);
 		Actor_Says(kActorGaff, 40, kAnimationModeTalk);
-		Actor_Says(kActorMcCoy, 690, kAnimationModeTalk);
+		if (_vm->_cutContent) {
+			if (!Game_Flag_Query(kFlagMcCoyIsHelpingReplicants)) {
+				Actor_Says(kActorMcCoy, 690, kAnimationModeTalk); //00-0690.AUD	Gotcha.
+			} else {
+				Actor_Says(kActorMcCoy, 8320, kAnimationModeTalk); //00-8320.AUD	Really?
+			}
+		} else {
+			Actor_Says(kActorMcCoy, 690, kAnimationModeTalk); //00-0690.AUD	Gotcha.
+		}
 		Actor_Clue_Acquire(kActorMcCoy, kClueGaffsInformation, true, kActorGaff);
 		Game_Flag_Set(kFlagGaffApproachedMcCoyAboutZuben);
-		CDB_Set_Crime(kClueZubenSquadPhoto, kCrimeMoonbusHijacking);
-
-		if (Game_Flag_Query(kFlagGaffApproachedMcCoyAboutZuben)
-		 && Game_Flag_Query(kFlagZubenRetired)
-		) {
+		if (!_vm->_cutContent) {
+			CDB_Set_Crime(kClueZubenSquadPhoto, kCrimeMoonbusHijacking);
+		}
+		if (_vm->_cutContent) {
+			CDB_Set_Crime(kClueGaffsInformation, kCrimeMoonbusHijacking);
+			Actor_Says(kActorGaff, 70, kAnimationModeTalk);
+			Delay(2000);
+		}
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagZubenIsReplicant)) {
+				if (Game_Flag_Query(kFlagGaffApproachedMcCoyAboutZuben)
+				&& Game_Flag_Query(kFlagZubenRetired)) {
+					Actor_Says(kActorGaff, 50, kAnimationModeTalk);
+					Actor_Says(kActorMcCoy, 695, kAnimationModeTalk);
+					Actor_Says(kActorGaff, 60, kAnimationModeTalk);
+					Actor_Says(kActorMcCoy, 700, kAnimationModeTalk); //00-0700.AUD	I'm starting to understand.
+					if (Actor_Query_Friendliness_To_Other(kActorGaff, kActorMcCoy) > 50) {
+						Actor_Says(kActorGaff, 100, kAnimationModeTalk);
+					}
+					Actor_Clue_Acquire(kActorMcCoy, kClueMcCoyRetiredZuben, true, kActorGaff);
+					//Restored clue McCoy retired Zuben as an audio clue for McCoy.
+					Actor_Clue_Acquire(kActorGaff, kClueMcCoyRetiredZuben, true, kActorGaff);
+				} else if (Game_Flag_Query(kFlagGaffApproachedMcCoyAboutZuben)
+				&& Game_Flag_Query(kFlagZubenSpared)) {
+					Actor_Says(kActorGaff, 80, kAnimationModeTalk);
+					Actor_Says(kActorGaff, 90, kAnimationModeTalk);
+					Actor_Says(kActorMcCoy, 705, kAnimationModeTalk);
+					if (Actor_Query_Friendliness_To_Other(kActorGaff, kActorMcCoy) > 50) {
+						Actor_Says(kActorGaff, 100, kAnimationModeTalk);
+					}
+					Actor_Clue_Acquire(kActorGaff, kClueMcCoyLetZubenEscape, true, -1);
+				}
+			}
+		} else if (Game_Flag_Query(kFlagGaffApproachedMcCoyAboutZuben)
+		&& Game_Flag_Query(kFlagZubenRetired)) {
 			Actor_Says(kActorGaff, 50, kAnimationModeTalk);
 			Actor_Says(kActorMcCoy, 695, kAnimationModeTalk);
 			Actor_Says(kActorGaff, 60, kAnimationModeTalk);
-			Actor_Says(kActorMcCoy, 700, kAnimationModeTalk);
-			Actor_Says(kActorGaff, 70, kAnimationModeTalk);
-			Actor_Clue_Acquire(kActorGaff, kClueMcCoyRetiredZuben, true, -1);
+			Actor_Says(kActorMcCoy, 700, kAnimationModeTalk); //00-0700.AUD	I'm starting to understand.
+			Actor_Clue_Acquire(kActorMcCoy, kClueMcCoyRetiredZuben, true, kActorGaff);
+			//Restored clue McCoy retired Zuben as an audio clue for McCoy.
 		} else if (Game_Flag_Query(kFlagGaffApproachedMcCoyAboutZuben)
-		        && Game_Flag_Query(kFlagZubenSpared)
-		) {
+		&& Game_Flag_Query(kFlagZubenSpared)) {
 			Actor_Says(kActorGaff, 80, kAnimationModeTalk);
 			Actor_Says(kActorGaff, 90, kAnimationModeTalk);
 			Actor_Says(kActorMcCoy, 705, kAnimationModeTalk);
@@ -328,7 +388,38 @@ void SceneScriptCT12::PlayerWalkedIn() {
 #endif
 		Actor_Set_Goal_Number(kActorGaff, kGoalGaffCT12GoToSpinner);
 	}
-
+	//Added in the dispatcher dialogue for when Leary or Grayford find the car. Plays when Gaff is walking away.
+	if (_vm->_cutContent) {
+		if (!Game_Flag_Query(kFlagCT12Visited)) {
+			if (Global_Variable_Query(kVariableChapter) == 1) {
+				if (Game_Flag_Query(kFlagLearyChecksCar)) {
+					if (Actor_Query_Intelligence(kActorOfficerLeary) == 60) {
+						ADQ_Add_Pause(1000);
+						ADQ_Add(kActorOfficerLeary, 360, kAnimationModeTalk); 	//23-0360.AUD	LA, 31 Metro 3 is 10-97 at the scene.
+						ADQ_Add(kActorDispatcher, 370, kAnimationModeTalk);   //38-0370.AUD	32 Metro 1 LA. Go ahead.
+						ADQ_Add(kActorOfficerLeary, 420, kAnimationModeTalk);	//23-0420.AUD	LA, 13 Metro 1. 10-29 on abandoned vehicle.
+						ADQ_Add(kActorOfficerLeary, 430, kAnimationModeTalk);  //23-0430.AUD	LA, 10-29 on 1-6-9-8-7. The ignition appears punched out. 10-20 is one block west of Tyrell.
+						ADQ_Add(kActorDispatcher, 380, kAnimationModeTalk);  //38-0380.AUD	32 Metro 1 LA. No wants in a 1959 Chevy Coupe with plate 16987. Transfer on file.
+						ADQ_Add(kActorDispatcher, 400, kAnimationModeTalk);  //38-0400.AUD	Registration info temporarily unavailable at this time.
+						ADQ_Add(kActorOfficerLeary, 270, kAnimationModeTalk);  	//23-0270.AUD	LA, 38 Metro 3. 10-4.
+					}
+				} else {
+					if (Actor_Query_Intelligence(kActorOfficerGrayford) == 50) {
+						ADQ_Add_Pause(1000);
+						ADQ_Add(kActorOfficerGrayford, 380, kAnimationModeTalk);   //24-0380.AUD	LA, 31 Metro 3 is 10-97 at the scene.
+						ADQ_Add(kActorDispatcher, 370, kAnimationModeTalk);  //38-0370.AUD	32 Metro 1 LA. Go ahead.
+						ADQ_Add(kActorOfficerGrayford, 420, kAnimationModeTalk);  //24-0420.AUD	LA, 13 Metro 1. 10-29 on abandoned vehicle.
+						ADQ_Add(kActorOfficerGrayford, 430, kAnimationModeTalk); //24-0430.AUD	LA, 10-29 on 16987. The ignition appears punched out.
+						ADQ_Add(kActorOfficerGrayford, 440, kAnimationModeTalk); //24-0440.AUD	LA, 10-20 is one block West of Tyrell.
+						ADQ_Add(kActorDispatcher, 380, kAnimationModeTalk); //38-0380.AUD	32 Metro 1 LA. No wants in a 1959 Chevy Coupe with plate 16987. Transfer on file.
+						ADQ_Add(kActorDispatcher, 400, kAnimationModeTalk); //38-0400.AUD	Registration info temporarily unavailable at this time.
+						ADQ_Add(kActorOfficerGrayford, 550, kAnimationModeTalk); //24-0550.AUD	LA, 38 Metro 3.10-4.
+					}
+				}
+			}
+		}
+		Game_Flag_Set(kFlagCT12Visited);
+	}
 	if (Game_Flag_Query(kFlagCT11toCT12)) {
 		Loop_Actor_Walk_To_XYZ(kActorMcCoy, -520.0f, -6.5f, 1103.0f, 0, false, false, false);
 		Game_Flag_Reset(kFlagCT11toCT12);
