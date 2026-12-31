@@ -99,6 +99,42 @@ void InitScript::Init_Game_Flags() {
 	if (Random_Query(1, 2) == 1) {
 		Game_Flag_Set(kFlagLutherLanceIsReplicant);
 	}
+	// Added code so Runciter and Bob are randomized as potential replicants when the game starts.
+	if (_vm->_cutContent) {
+		if (Random_Query(1, 2) == 1) {
+			Game_Flag_Set(kFlagRunciterIsReplicant);
+		}
+	}
+
+	if (_vm->_cutContent) {
+		if (Random_Query(1, 2) == 1) {
+			Game_Flag_Set(kFlagBulletBobIsReplicant);
+		}
+	}
+	// Added code so Crazylegs is randomized as a replicant.
+	if (_vm->_cutContent) {
+		if (Random_Query(1, 2) == 1) {
+			Game_Flag_Set(kFlagCrazylegsIsReplicant);
+		}
+	}
+	// Added code so Early Q is randomized as a replicant.
+	if (_vm->_cutContent) {
+		if (Random_Query(1, 2) == 1) {
+			Game_Flag_Set(kFlagEarlyQIsReplicant);
+		}
+	}
+	// Added code so Hanoi is randomized as a replicant.
+	if (_vm->_cutContent) {
+		if (Random_Query(1, 2) == 1) {
+			Game_Flag_Set(kFlagHanoiIsReplicant);
+		}
+	}
+	// Added code so Zuben is randomized as a replicant.
+	if (_vm->_cutContent) {
+		if (Random_Query(1, 2) == 1) {
+			Game_Flag_Set(kFlagZubenIsReplicant);
+		}
+	}
 
 	if (!Game_Flag_Query(kFlagGordoIsReplicant)
 	 && !Game_Flag_Query(kFlagLucyIsReplicant)
@@ -2253,59 +2289,146 @@ void InitScript::Init_SDB() {
 	SDB_Add_MO_Clue(kSuspectSadik, kCluePlasticExplosive);
 	SDB_Add_Whereabouts_Clue(kSuspectSadik, kClueTyrellSecurity);
 	SDB_Add_Whereabouts_Clue(kSuspectSadik, kClueKingstonKitchenBox1);
-	SDB_Add_Whereabouts_Clue(kSuspectSadik, kClueDragonflyEarring);
-	SDB_Add_Whereabouts_Clue(kSuspectSadik, kClueChewInterview);
+	if (_vm->_cutContent) {
+		if (Actor_Clue_Query(kActorMcCoy, kClueBombingSuspect)) {
+			SDB_Add_Whereabouts_Clue(kSuspectSadik, kClueDragonflyEarring);
+		}
+	} else {
+		SDB_Add_Whereabouts_Clue(kSuspectSadik, kClueDragonflyEarring);
+	}
 	SDB_Add_Whereabouts_Clue(kSuspectSadik, kClueHomelessManInterview1);
-	SDB_Add_Replicant_Clue(kSuspectSadik, kClueDetonatorWire);
-	SDB_Add_Replicant_Clue(kSuspectSadik, kClueCrystalsCase);
 	SDB_Add_Replicant_Clue(kSuspectSadik, kClueMorajiInterview);
 	SDB_Add_Replicant_Clue(kSuspectSadik, kClueAttemptedFileAccess);
 	SDB_Add_Replicant_Clue(kSuspectSadik, kClueExpertBomber);
 	SDB_Add_Replicant_Clue(kSuspectSadik, kClueRachaelInterview);
-	SDB_Add_Replicant_Clue(kSuspectSadik, kClueCrystalsCase);
 	SDB_Add_Non_Replicant_Clue(kSuspectSadik, kClueStaggeredbyPunches);
 	SDB_Add_Non_Replicant_Clue(kSuspectSadik, kClueIzosWarning);
 	SDB_Add_Non_Replicant_Clue(kSuspectSadik, kClueAmateurBomber);
-	SDB_Add_Other_Clue(kSuspectSadik, kClueGrigorianInterviewB1);
-	SDB_Add_Other_Clue(kSuspectSadik, kClueGrigorianInterviewB2);
+	if (_vm->_cutContent) {
+		if (Actor_Clue_Query(kActorMcCoy, kClueBombingSuspect)) {
+			SDB_Add_Other_Clue(kSuspectSadik, kClueGrigorianInterviewB1);
+			SDB_Add_Other_Clue(kSuspectSadik, kClueGrigorianInterviewB2);
+		}
+	} else {
+		SDB_Add_Other_Clue(kSuspectSadik, kClueGrigorianInterviewB1);
+		SDB_Add_Other_Clue(kSuspectSadik, kClueGrigorianInterviewB2);
+	}
+	if (_vm->_cutContent) {
+		SDB_Add_Whereabouts_Clue(kSuspectSadik, kCluePhoneCallGuzza);
+		SDB_Add_Other_Clue(kSuspectSadik, kClueCollectionReceipt);
+		SDB_Add_Whereabouts_Clue(kSuspectSadik, kClueDragonflyCollection);
+		SDB_Add_Other_Clue(kSuspectSadik, kClueIzoInterview);
+		SDB_Add_Whereabouts_Clue(kSuspectSadik, kClueHomelessManInterview1);
+		SDB_Add_Whereabouts_Clue(kSuspectSadik, kCluePeruvianLadyInterview);
+		SDB_Add_MO_Clue(kSuspectSadik, kClueTyrellGuardInterview);
+		SDB_Add_MO_Clue(kSuspectSadik, kCluePoliceWeaponUsed);
+		SDB_Add_MO_Clue(kSuspectSadik, kClueWeaponsCache);
+		SDB_Add_Whereabouts_Clue(kSuspectSadik, kClueTyrellSecurityPhoto);
+		SDB_Add_Whereabouts_Clue(kSuspectSadik, kClueKingstonKitchenBox2);
+		SDB_Add_Replicant_Clue(kSuspectSadik, kClueSadikIncept);
+		SDB_Add_Other_Clue(kSuspectSadik, kClueLabAnalysisGoldChain);
+		SDB_Add_Other_Clue(kSuspectSadik, kClueClovisOrdersMcCoysDeath);
+		SDB_Add_Whereabouts_Clue(kSuspectSadik, kClueSightingSadikBradbury);
+		SDB_Add_Other_Clue(kSuspectSadik, kClueMcCoyShotGuzza);
+		SDB_Add_Other_Clue(kSuspectSadik, kClueMcCoyIsKind);
+		SDB_Add_Other_Clue(kSuspectSadik, kCluePhoneCallDektora2);
+		SDB_Add_Whereabouts_Clue(kSuspectSadik, kClueMoonbusCloseup);
+		SDB_Add_Replicant_Clue(kSuspectSadik, kClueMcCoyRetiredSadik);
+	}
 	SDB_Add_Other_Clue(kSuspectSadik, kClueAct2Ended);
 	SDB_Add_Other_Clue(kSuspectSadik, kClueBombingSuspect);
 	SDB_Add_Other_Clue(kSuspectSadik, kClueSadikAtMoonbus);
 	SDB_Add_Identity_Clue(kSuspectSadik, kClueAct2Ended);
 	SDB_Add_Photo_Clue(kSuspectSadik, kClueBombingSuspect, 31);
 	SDB_Add_Photo_Clue(kSuspectSadik, kClueSadikAtMoonbus, 38);
+	if (_vm->_cutContent) {
+		SDB_Add_Photo_Clue(kSuspectSadik, kClueTyrellSecurityPhoto, 28);
+	}
 
 	SDB_Set_Actor(kSuspectClovis, kActorClovis);
 	SDB_Set_Sex(kSuspectClovis, 1);
-	SDB_Add_MO_Clue(kSuspectClovis, kClueShellCasings);
-	SDB_Add_MO_Clue(kSuspectClovis, kClueLabShellCasings);
+	if (!_vm->_cutContent) {
+		SDB_Add_MO_Clue(kSuspectClovis, kClueShellCasings);
+		SDB_Add_MO_Clue(kSuspectClovis, kClueLabShellCasings);
+	}
 	SDB_Add_Whereabouts_Clue(kSuspectClovis, kClueDispatchHitAndRun);
 	SDB_Add_Whereabouts_Clue(kSuspectClovis, kClueRuncitersViewB);
-	SDB_Add_Whereabouts_Clue(kSuspectClovis, kClueChewInterview);
 	SDB_Add_Replicant_Clue(kSuspectClovis, kClueOfficersStatement);
-	SDB_Add_Replicant_Clue(kSuspectClovis, kClueDoorForced2);
 	if (_vm->_cutContent) {
-		SDB_Add_Replicant_Clue(kSuspectClovis, kClueDoorForced1);
+		if (Actor_Clue_Query(kActorMcCoy, kClueAnimalMurderSuspect)
+		|| Actor_Clue_Query(kActorMcCoy, kClueMorajiInterview)
+		|| Actor_Clue_Query(kActorMcCoy, kClueIzosFriend)
+		|| Actor_Clue_Query(kActorMcCoy, kClueMoonbus1)
+		|| Actor_Clue_Query(kActorMcCoy, kClueDektorasDressingRoom)) {
+			SDB_Add_Replicant_Clue(kSuspectClovis, kClueMorajiInterview);
+		}
+	} else {
+		SDB_Add_Replicant_Clue(kSuspectClovis, kClueMorajiInterview);
 	}
-	SDB_Add_Replicant_Clue(kSuspectClovis, kClueMorajiInterview);
+	if (!_vm->_cutContent) {
+		SDB_Add_Replicant_Clue(kSuspectClovis, kClueDoorForced2);
+	}
 	SDB_Add_Replicant_Clue(kSuspectClovis, kClueZubenTalksAboutLucy1);
 	SDB_Add_Replicant_Clue(kSuspectClovis, kClueZubenTalksAboutLucy2);
-	SDB_Add_Replicant_Clue(kSuspectClovis, kClueDektoraInterview4);
+	if (!_vm->_cutContent) {
+		SDB_Add_Replicant_Clue(kSuspectClovis, kClueDektoraInterview4);
+	}
 	SDB_Add_Other_Clue(kSuspectClovis, kClueAnimalMurderSuspect);
 	SDB_Add_Other_Clue(kSuspectClovis, kClueGracefulFootprints);
 	SDB_Add_Other_Clue(kSuspectClovis, kClueIzosWarning);
 	SDB_Add_Other_Clue(kSuspectClovis, kClueAct2Ended);
 	SDB_Add_Other_Clue(kSuspectClovis, kClueClovisAtMoonbus);
-	SDB_Add_Other_Clue(kSuspectClovis, kClueAnimalMurderSuspect);
 	SDB_Add_Other_Clue(kSuspectClovis, kClueIzosFriend);
+	if (_vm->_cutContent) {
+		SDB_Add_Other_Clue(kSuspectClovis, kClueLucyInterview);
+		SDB_Add_Other_Clue(kSuspectClovis, kClueCar);
+		SDB_Add_Other_Clue(kSuspectClovis, kClueCarColorAndMake);
+		SDB_Add_Other_Clue(kSuspectClovis, kClueLutherLanceInterview);
+		SDB_Add_MO_Clue(kSuspectClovis, kClueLabCorpses);
+		SDB_Add_Whereabouts_Clue(kSuspectClovis, kCluePhoneCallClovis);
+		SDB_Add_Whereabouts_Clue(kSuspectClovis, kCluePhoneCallLucy2);
+		SDB_Add_Whereabouts_Clue(kSuspectClovis, kCluePhoneCallDektora2);
+		SDB_Add_Other_Clue(kSuspectClovis, kClueCrowdInterviewB);
+		SDB_Add_Identity_Clue(kSuspectClovis, kClueZubensMotive);
+		SDB_Add_Other_Clue(kSuspectClovis, kClueGordoBlabs);
+		SDB_Add_Other_Clue(kSuspectClovis, kClueClovisFlowers);
+		SDB_Add_Whereabouts_Clue(kSuspectClovis, kClueMoonbus1);
+		SDB_Add_Other_Clue(kSuspectClovis, kClueClovisOrdersMcCoysDeath);
+		SDB_Add_Other_Clue(kSuspectClovis, kClueMcCoyIsKind);
+		SDB_Add_Other_Clue(kSuspectClovis, kClueMcCoyHelpedIzoIzoIsAReplicant);
+		SDB_Add_Other_Clue(kSuspectClovis, kClueMcCoyHelpedDektora);
+		SDB_Add_Other_Clue(kSuspectClovis, kClueMcCoyIsABladeRunner);
+		SDB_Add_Other_Clue(kSuspectClovis, kCluePhoneCallLucy2);
+		SDB_Add_Other_Clue(kSuspectClovis, kClueMoonbusCloseup);
+		SDB_Add_Other_Clue(kSuspectClovis, kCluePartialLicenseNumber);
+		SDB_Add_Whereabouts_Clue(kSuspectClovis, kClueDispatchHitAndRun);
+		SDB_Add_Whereabouts_Clue(kSuspectClovis, kClueSightingClovis);
+		SDB_Add_Whereabouts_Clue(kSuspectClovis, kCluePhoneCallCrystal);
+		SDB_Add_Whereabouts_Clue(kSuspectClovis, kCluePhoneCallLucy1);
+		SDB_Add_Whereabouts_Clue(kSuspectClovis, kClueDektorasDressingRoom);
+		SDB_Add_Replicant_Clue(kSuspectClovis, kClueClovisIncept);
+		SDB_Add_MO_Clue(kSuspectClovis, kClueMcCoyShotGuzza);
+		SDB_Add_MO_Clue(kSuspectClovis, kClueMcCoyKilledRunciter2);
+		SDB_Add_Replicant_Clue(kSuspectClovis, kClueZubenTalksAboutLucy1);
+		SDB_Add_Non_Replicant_Clue(kSuspectClovis, kClueZubenTalksAboutLucy2);
+		SDB_Add_MO_Clue(kSuspectClovis, kClueSadiksGun);
+	}
 	SDB_Add_Other_Clue(kSuspectClovis, kClueMilitaryBoots);
-	SDB_Add_Identity_Clue(kSuspectClovis, kClueIzosWarning);
+	if (_vm->_cutContent) {
+		SDB_Add_Other_Clue(kSuspectClovis, kClueIzosWarning);
+	} else {
+		SDB_Add_Identity_Clue(kSuspectClovis, kClueIzosWarning);
+	}
 	SDB_Add_Identity_Clue(kSuspectClovis, kClueAct2Ended);
-	SDB_Add_Identity_Clue(kSuspectClovis, kClueDektoraInterview4);
+	SDB_Add_Other_Clue(kSuspectClovis, kClueDektoraInterview4);
 	SDB_Add_Photo_Clue(kSuspectClovis, kClueClovisAtMoonbus, 37);
 	SDB_Add_Photo_Clue(kSuspectClovis, kClueAnimalMurderSuspect, 7);
+	if (_vm->_cutContent) {
+		SDB_Add_Photo_Clue(kSuspectClovis, kClueClovisFlowers, 3);
+		SDB_Add_Photo_Clue(kSuspectClovis, kClueDektorasDressingRoom, 16);
+		SDB_Add_Photo_Clue(kSuspectClovis, kClueMoonbus1, 34);
+	}
 	SDB_Add_Photo_Clue(kSuspectClovis, kClueIzosFriend, 25);
-	SDB_Add_Photo_Clue(kSuspectClovis, kClueMilitaryBoots, 8);
 
 	SDB_Set_Actor(kSuspectZuben, kActorZuben);
 	SDB_Set_Sex(kSuspectZuben, 1);
@@ -2314,9 +2437,8 @@ void InitScript::Init_SDB() {
 	SDB_Add_Whereabouts_Clue(kSuspectZuben, kClueDispatchHitAndRun);
 	SDB_Add_Whereabouts_Clue(kSuspectZuben, kClueRuncitersViewB);
 	SDB_Add_Replicant_Clue(kSuspectZuben, kClueOfficersStatement);
-	SDB_Add_Replicant_Clue(kSuspectZuben, kClueDoorForced2);
-	if (_vm->_cutContent) {
-		SDB_Add_Replicant_Clue(kSuspectZuben, kClueDoorForced1);
+	if (!_vm->_cutContent) {
+		SDB_Add_Replicant_Clue(kSuspectZuben, kClueDoorForced2);
 	}
 	SDB_Add_Replicant_Clue(kSuspectZuben, kClueHowieLeeInterview);
 	SDB_Add_Replicant_Clue(kSuspectZuben, kClueZubenRunsAway);
@@ -2326,13 +2448,53 @@ void InitScript::Init_SDB() {
 	SDB_Add_Non_Replicant_Clue(kSuspectZuben, kClueLimpingFootprints);
 	SDB_Add_Non_Replicant_Clue(kSuspectZuben, kClueBigManLimping);
 	SDB_Add_Non_Replicant_Clue(kSuspectZuben, kClueZubensMotive);
-	SDB_Add_Other_Clue(kSuspectZuben, kClueCrowdInterviewA);
+	if (_vm->_cutContent) {
+		if (Game_Flag_Query(kFlagCT01TalkToHowieAfterZubenMissing)) {
+			SDB_Add_Other_Clue(kSuspectZuben, kClueCrowdInterviewA);
+		}
+	} else {
+		SDB_Add_Other_Clue(kSuspectZuben, kClueCrowdInterviewA);
+	}
 	SDB_Add_Other_Clue(kSuspectZuben, kClueZubenInterview);
+	if (_vm->_cutContent) {
+		SDB_Add_Other_Clue(kSuspectZuben, kClueCrowdInterviewB);
+		if (Game_Flag_Query(kFlagZubenIsReplicant)) {
+			SDB_Add_Other_Clue(kSuspectZuben, kClueGaffsInformation);
+		}
+		SDB_Add_Identity_Clue(kSuspectZuben, kClueMcCoyRetiredZuben);
+		SDB_Add_Other_Clue(kSuspectZuben, kClueMcCoyRetiredZuben);
+		SDB_Add_Whereabouts_Clue(kSuspectZuben, kClueSightingZuben);
+		SDB_Add_Other_Clue(kSuspectZuben, kClueLicensePlateMatch);
+		SDB_Add_Other_Clue(kSuspectZuben, kClueMcCoyShotZubenInTheBack);
+		SDB_Add_Other_Clue(kSuspectZuben, kClueZubenRunsAway);
+		SDB_Add_Other_Clue(kSuspectZuben, kClueCar);
+		SDB_Add_Other_Clue(kSuspectZuben, kClueCarColorAndMake);
+		SDB_Add_Other_Clue(kSuspectZuben, kCluePartialLicenseNumber);
+		SDB_Add_Other_Clue(kSuspectZuben, kClueZubenIncept);
+		SDB_Add_Identity_Clue(kSuspectZuben, kClueMcCoyLetZubenEscape);
+		SDB_Add_Identity_Clue(kSuspectZuben, kClueHowieLeeInterview);
+		SDB_Add_Identity_Clue(kSuspectZuben, kClueZubenInterview);
+		SDB_Add_Identity_Clue(kSuspectZuben, kClueZubenIncept);
+		SDB_Add_Identity_Clue(kSuspectZuben, kClueZubenSquadPhoto);
+		SDB_Add_Identity_Clue(kSuspectZuben, kClueMcCoyShotZubenInTheBack);
+		SDB_Add_Other_Clue(kSuspectZuben, kClueMcCoyLetZubenEscape);
+		SDB_Add_Other_Clue(kSuspectZuben, kClueCrystalRetiredZuben);
+		SDB_Add_Other_Clue(kSuspectZuben, kClueZubenSquadPhoto);
+		SDB_Add_Whereabouts_Clue(kSuspectZuben, kClueSightingZuben);
+	}
 	SDB_Add_Other_Clue(kSuspectZuben, kClueLucyInterview);
-	SDB_Add_Identity_Clue(kSuspectZuben, kClueHowieLeeInterview);
-	SDB_Add_Identity_Clue(kSuspectZuben, kClueZubenRunsAway);
-	SDB_Add_Identity_Clue(kSuspectZuben, kClueZubenInterview);
-	SDB_Add_Identity_Clue(kSuspectZuben, kClueLucyInterview);
+	if (_vm->_cutContent) {
+		SDB_Add_Replicant_Clue(kSuspectZuben, kClueHowieLeeInterview);
+		SDB_Add_MO_Clue(kSuspectZuben, kClueZubenRunsAway);
+		SDB_Add_Other_Clue(kSuspectZuben, kClueZubenInterview);
+		SDB_Add_Other_Clue(kSuspectZuben, kClueLucyInterview);
+		SDB_Add_Identity_Clue(kSuspectZuben, kClueLucyInterview);
+	} else {
+		SDB_Add_Identity_Clue(kSuspectZuben, kClueHowieLeeInterview);
+		SDB_Add_Identity_Clue(kSuspectZuben, kClueZubenRunsAway);
+		SDB_Add_Identity_Clue(kSuspectZuben, kClueZubenInterview);
+		SDB_Add_Identity_Clue(kSuspectZuben, kClueLucyInterview);
+	}
 	SDB_Add_Photo_Clue(kSuspectZuben, kClueZubenSquadPhoto, 33);
 
 	SDB_Set_Actor(kSuspectLucy, kActorLucy);
@@ -2340,28 +2502,53 @@ void InitScript::Init_SDB() {
 	SDB_Add_Whereabouts_Clue(kSuspectLucy, kClueChopstickWrapper);
 	SDB_Add_Whereabouts_Clue(kSuspectLucy, kClueSushiMenu);
 	SDB_Add_Whereabouts_Clue(kSuspectLucy, kClueReferenceLetter);
-	SDB_Add_Whereabouts_Clue(kSuspectLucy, kClueRuncitersViewA);
 	SDB_Add_Whereabouts_Clue(kSuspectLucy, kClueHysteriaToken);
 	SDB_Add_Whereabouts_Clue(kSuspectLucy, kClueZubenInterview);
-	SDB_Add_Replicant_Clue(kSuspectLucy, kClueRunciterInterviewA);
+	SDB_Add_Identity_Clue(kSuspectLucy, kClueRunciterInterviewA);
+	SDB_Add_Other_Clue(kSuspectZuben, kClueRunciterInterviewA);
 	SDB_Add_Replicant_Clue(kSuspectLucy, kClueRunciterInterviewB1);
 	SDB_Add_Replicant_Clue(kSuspectLucy, kClueVKLucyReplicant);
 	SDB_Add_Replicant_Clue(kSuspectLucy, kClueZubenTalksAboutLucy1);
-	SDB_Add_Replicant_Clue(kSuspectLucy, kClueDektoraInterview4);
+	if (!_vm->_cutContent) {
+		SDB_Add_Replicant_Clue(kSuspectLucy, kClueDektoraInterview4);
+	}
 	SDB_Add_Replicant_Clue(kSuspectLucy, kClueRuncitersConfession1);
+	if (_vm->_cutContent) {
+		SDB_Add_Replicant_Clue(kSuspectLucy, kClueLucyIncept);
+	}
 	SDB_Add_Non_Replicant_Clue(kSuspectLucy, kClueToyDog);
 	SDB_Add_Non_Replicant_Clue(kSuspectLucy, kClueRagDoll);
 	SDB_Add_Non_Replicant_Clue(kSuspectLucy, kClueCandy);
 	SDB_Add_Non_Replicant_Clue(kSuspectLucy, kClueVKLucyHuman);
 	SDB_Add_Non_Replicant_Clue(kSuspectLucy, kClueZubenTalksAboutLucy2);
+	SDB_Add_Replicant_Clue(kSuspectLucy, kClueRunciterInterviewB2);
+	if (_vm->_cutContent) {
+		SDB_Add_Non_Replicant_Clue(kSuspectLucy, kClueRuncitersConfession2);
+	}
 	SDB_Add_Other_Clue(kSuspectLucy, kClueLucy);
 	SDB_Add_Other_Clue(kSuspectLucy, kClueCrowdInterviewA);
-	SDB_Add_Identity_Clue(kSuspectLucy, kClueRunciterInterviewA);
-	SDB_Add_Identity_Clue(kSuspectLucy, kClueDektoraInterview4);
+	if (_vm->_cutContent) {
+		SDB_Add_Whereabouts_Clue(kSuspectLucy, kClueEarlyQAndLucy);
+		SDB_Add_Whereabouts_Clue(kSuspectLucy, kClueLucyWithDektora);
+		SDB_Add_Other_Clue(kSuspectLucy, kClueDragonflyAnklet);
+		SDB_Add_Replicant_Clue(kSuspectLucy, kClueMcCoyRetiredLucy);
+		SDB_Add_Other_Clue(kSuspectLucy, kClueZubensMotive);
+		SDB_Add_Other_Clue(kSuspectLucy, kClueLucyInterview);
+		SDB_Add_Whereabouts_Clue(kSuspectLucy, kClueCandyWrapper);
+		SDB_Add_Whereabouts_Clue(kSuspectLucy, kCluePhoneCallLucy1);
+		SDB_Add_Whereabouts_Clue(kSuspectLucy, kCluePhoneCallLucy2);
+		SDB_Add_Other_Clue(kSuspectLucy, kClueEarlyAttemptedToSeduceLucy);
+		SDB_Add_Other_Clue(kSuspectLucy, kClueMcCoyHelpedLucy);
+		SDB_Add_Other_Clue(kSuspectLucy, kClueMcCoyHelpedDektora);
+		SDB_Add_Other_Clue(kSuspectLucy, kClueMcCoyIsKind);
+	}
 	SDB_Add_Photo_Clue(kSuspectLucy, kClueLucy, 5);
 
 	SDB_Set_Actor(kSuspectDektora, kActorDektora);
-	SDB_Add_MO_Clue(kSuspectDektora, kClueScorpions);
+	SDB_Set_Sex(kSuspectDektora, 0);
+	if (!_vm->_cutContent) {
+		SDB_Add_MO_Clue(kSuspectDektora, kClueScorpions);
+	}
 	SDB_Add_Replicant_Clue(kSuspectDektora, kClueVKDektoraReplicant);
 	SDB_Add_Replicant_Clue(kSuspectDektora, kClueEarlyQInterview);
 	SDB_Add_Replicant_Clue(kSuspectDektora, kClueDragonflyBelt);
@@ -2372,44 +2559,168 @@ void InitScript::Init_SDB() {
 	SDB_Add_Non_Replicant_Clue(kSuspectDektora, kClueDektorasCard);
 	SDB_Add_Non_Replicant_Clue(kSuspectDektora, kClueDektoraInterview1);
 	SDB_Add_Other_Clue(kSuspectDektora, kClueDragonflyBelt);
-	SDB_Add_Other_Clue(kSuspectDektora, kClueWomanInAnimoidRow);
-	SDB_Add_Other_Clue(kSuspectDektora, kClueChinaBar);
-	SDB_Add_Other_Clue(kSuspectDektora, kClueCarRegistration1);
-	SDB_Add_Identity_Clue(kSuspectDektora, kClueDektoraInterview2);
-	SDB_Add_Identity_Clue(kSuspectDektora, kClueDektoraInterview3);
-	SDB_Add_Identity_Clue(kSuspectDektora, kClueEarlyQInterview);
-	SDB_Add_Photo_Clue(kSuspectDektora, kClueWomanInAnimoidRow, 21);
-	SDB_Add_Photo_Clue(kSuspectDektora, kClueChinaBar, 19);
+	if (_vm->_cutContent) {
+		if (Actor_Clue_Query(kActorMcCoy, kClueDektoraInterview1)
+		|| Actor_Clue_Query(kActorMcCoy, kClueDektoraInterview2)
+		|| Actor_Clue_Query(kActorMcCoy, kClueDektoraInterview3)
+		|| Actor_Clue_Query(kActorMcCoy, kClueDektoraInterview4)
+		|| Actor_Clue_Query(kActorMcCoy, kClueVKDektoraHuman)
+		|| Actor_Clue_Query(kActorMcCoy, kClueVKDektoraReplicant)
+		|| Actor_Clue_Query(kActorMcCoy, kClueMcCoyHelpedDektora)
+		|| Actor_Clue_Query(kActorMcCoy, kClueMcCoyRetiredDektora)
+		|| Actor_Clue_Query(kActorMcCoy, kClueMcCoyHelpedDektora)
+		|| Actor_Clue_Query(kActorMcCoy, kClueSightingDektora)) {
+			SDB_Add_Whereabouts_Clue(kSuspectDektora, kClueWomanInAnimoidRow);
+			SDB_Add_Whereabouts_Clue(kSuspectDektora, kClueChinaBar);
+			if (Actor_Clue_Query(kActorMcCoy, kClueWomanInAnimoidRow)) {
+				SDB_Add_MO_Clue(kSuspectDektora, kClueScorpions);
+			}
+		}
+	} else {
+		SDB_Add_Other_Clue(kSuspectDektora, kClueWomanInAnimoidRow);
+		SDB_Add_Other_Clue(kSuspectDektora, kClueChinaBar);
+	}
+	if (_vm->_cutContent) {
+		SDB_Add_Replicant_Clue(kSuspectDektora, kClueDektoraConfession);
+		SDB_Add_Whereabouts_Clue(kSuspectDektora, kCluePhoneCallDektora1);
+		SDB_Add_Other_Clue(kSuspectDektora, kCluePhoneCallDektora2);
+		SDB_Add_Other_Clue(kSuspectDektora, kClueEarlyInterviewB1);
+		SDB_Add_MO_Clue(kSuspectDektora, kClueEarlyInterviewB2);
+		SDB_Add_Other_Clue(kSuspectDektora, kClueClovisFlowers);
+		SDB_Add_Whereabouts_Clue(kSuspectDektora, kClueOuterDressingRoom);
+		SDB_Add_Other_Clue(kSuspectDektora, kClueLucyWithDektora);
+		SDB_Add_Whereabouts_Clue(kSuspectDektora, kClueDektorasDressingRoom);
+		SDB_Add_Whereabouts_Clue(kSuspectDektora, kClueSightingDektora);
+		SDB_Add_Other_Clue(kSuspectDektora, kClueDektorasCard);
+		SDB_Add_Other_Clue(kSuspectDektora, kClueEarlyQInterview);
+		SDB_Add_Identity_Clue(kSuspectDektora, kClueEarlyQInterview);
+		SDB_Add_Replicant_Clue(kSuspectDektora, kClueSuspectDektora);
+		SDB_Add_Replicant_Clue(kSuspectDektora, kClueMcCoyRetiredDektora);
+		SDB_Add_Replicant_Clue(kSuspectDektora, kClueDektoraIncept);
+		SDB_Add_Other_Clue(kSuspectDektora, kClueCarWasStolen);
+		SDB_Add_Other_Clue(kSuspectDektora, kClueCarRegistration1);
+		SDB_Add_Whereabouts_Clue(kSuspectDektora, kClueCrazylegsInterview1);
+		SDB_Add_Other_Clue(kSuspectDektora, kClueMcCoyHelpedDektora);
+		SDB_Add_Other_Clue(kSuspectDektora, kClueCollectionReceipt);
+	}
+	SDB_Add_Identity_Clue(kSuspectDektora, kClueCarRegistration1);
+	if (_vm->_cutContent) {
+		SDB_Add_Other_Clue(kSuspectDektora, kClueDektoraInterview2);
+		SDB_Add_Other_Clue(kSuspectDektora, kClueDektoraInterview3);
+		SDB_Add_Other_Clue(kSuspectDektora, kClueEarlyQInterview);
+	} else {
+		SDB_Add_Identity_Clue(kSuspectDektora, kClueDektoraInterview2);
+		SDB_Add_Identity_Clue(kSuspectDektora, kClueDektoraInterview3);
+		SDB_Add_Identity_Clue(kSuspectDektora, kClueEarlyQInterview);
+	}
+	if (!_vm->_cutContent) {
+		SDB_Add_Photo_Clue(kSuspectDektora, kClueWomanInAnimoidRow, 21);
+	}
+	if (_vm->_cutContent) {
+		SDB_Add_Photo_Clue(kSuspectDektora, kClueLucyWithDektora, 2);
+		SDB_Add_Photo_Clue(kSuspectDektora, kClueDektorasDressingRoom, 16);
+	}
+	if (!_vm->_cutContent) {
+		SDB_Add_Photo_Clue(kSuspectDektora, kClueChinaBar, 19);
+	}
+	if (_vm->_cutContent) {
+		SDB_Add_Photo_Clue(kSuspectDektora, kClueOuterDressingRoom, 15);
+	}
 
 	SDB_Set_Actor(kSuspectGordo, kActorGordo);
 	SDB_Set_Sex(kSuspectGordo, 1);
-	SDB_Add_Whereabouts_Clue(kSuspectGordo, kClueStolenCheese);
-	SDB_Add_Identity_Clue(kSuspectGordo, kClueGordoInterview1);
-	SDB_Add_Identity_Clue(kSuspectGordo, kClueGordoInterview2);
+	SDB_Add_Replicant_Clue(kSuspectGordo, kClueGordosLighterReplicant);
+	SDB_Add_Replicant_Clue(kSuspectGordo, kClueWarRecordsGordoFrizz);
+	SDB_Add_Whereabouts_Clue(kSuspectDektora, kClueCrazylegsInterview1);
+	SDB_Add_Other_Clue(kSuspectGordo, kClueGordoInterview1);
+	SDB_Add_Other_Clue(kSuspectGordo, kClueGordoInterview2);
+	SDB_Add_Other_Clue(kSuspectGordo, kClueGordoInterview3);
+	if (Actor_Clue_Query(kActorMcCoy, kClueKingstonKitchenBox1)
+	|| Actor_Clue_Query(kActorMcCoy, kClueKingstonKitchenBox2)) {
+		SDB_Add_MO_Clue(kSuspectGordo, kClueGordoConfession);
+		SDB_Add_MO_Clue(kSuspectGordo, kClueStolenCheese);
+		SDB_Add_Identity_Clue(kSuspectGordo, kClueStolenCheese);
+		SDB_Add_MO_Clue(kSuspectGordo, kClueGordoInterview2);
+	}
+	SDB_Add_Other_Clue(kSuspectGordo, kClueLichenDogWrapper);
+	SDB_Add_Other_Clue(kSuspectGordo, kClueGordoBlabs);
+	SDB_Add_Non_Replicant_Clue(kSuspectGordo, kClueGordosLighterHuman);
+	SDB_Add_Replicant_Clue(kSuspectGordo, kClueMcCoyRetiredGordo);
+	SDB_Add_Replicant_Clue(kSuspectGordo, kClueGordoIncept);
+	SDB_Add_Whereabouts_Clue(kSuspectGordo, kClueSightingGordo);
+	SDB_Add_Replicant_Clue(kSuspectGordo, kClueCrystalRetiredGordo);
+	SDB_Add_Identity_Clue(kSuspectGordo, kClueLichenDogWrapper);
+	SDB_Add_Other_Clue(kSuspectGordo, kClueMcCoyHelpedGordo);
+	SDB_Add_Identity_Clue(kSuspectGordo, kClueCrazylegsInterview1);
+	if (_vm->_cutContent) {
+		if (Game_Flag_Query(kFlagDektoraIsReplicant)) {
+			SDB_Add_Other_Clue(kSuspectDektora, kCluePhoneCallDektora1);
+		}
+	}
 
 	SDB_Set_Actor(kSuspectIzo, kActorIzo);
 	SDB_Set_Sex(kSuspectIzo, 1);
 	SDB_Add_Whereabouts_Clue(kSuspectIzo, kClueBobInterview1);
-	SDB_Add_Whereabouts_Clue(kSuspectIzo, kClueBobInterview2);
+	if (!_vm->_cutContent) {
+		SDB_Add_Whereabouts_Clue(kSuspectIzo, kClueBobInterview2);
+	}
 	SDB_Add_Whereabouts_Clue(kSuspectIzo, kClueGrigorianInterviewB2);
 	SDB_Add_Whereabouts_Clue(kSuspectIzo, kClueHomelessManInterview1);
 	SDB_Add_Replicant_Clue(kSuspectIzo, kClueGogglesReplicantIssue);
 	SDB_Add_Other_Clue(kSuspectIzo, kClueGrigorianInterviewB1);
+	if (_vm->_cutContent) {
+		SDB_Add_Identity_Clue(kSuspectIzo, kClueWeaponsCache);
+	}
 	SDB_Add_Other_Clue(kSuspectIzo, kClueWeaponsCache);
-	SDB_Add_Other_Clue(kSuspectIzo, kClueFolder);
+	if (!_vm->_cutContent) {
+		SDB_Add_Other_Clue(kSuspectIzo, kClueFolder);
+	}
 	SDB_Add_Other_Clue(kSuspectIzo, kClueIzosStashRaided);
 	SDB_Add_Other_Clue(kSuspectIzo, kClueIzo);
 	SDB_Add_Other_Clue(kSuspectIzo, kCluePhotoOfMcCoy1);
 	SDB_Add_Other_Clue(kSuspectIzo, kCluePhotoOfMcCoy2);
+	SDB_Add_Other_Clue(kSuspectIzo, kClueMcCoyHelpedIzoIzoIsAReplicant);
 	SDB_Add_Other_Clue(kSuspectIzo, kClueRadiationGoggles);
+	if (_vm->_cutContent) {
+		SDB_Add_Other_Clue(kSuspectIzo, kClueIzosWarning);
+		SDB_Add_MO_Clue(kSuspectIzo, kClueGrigoriansResponse1);
+		SDB_Add_MO_Clue(kSuspectIzo, kClueShellCasings);
+		SDB_Add_Replicant_Clue(kSuspectIzo, kClueBobShotInColdBlood);
+		SDB_Add_Identity_Clue(kSuspectIzo, kCluePoliceWeaponUsed);
+		SDB_Add_MO_Clue(kSuspectIzo, kClueShellCasings);
+		SDB_Add_Whereabouts_Clue(kSuspectIzo, kClueChinaBar);
+		SDB_Add_Other_Clue(kSuspectIzo, kCluePhotoOfMcCoy1);
+		SDB_Add_Other_Clue(kSuspectIzo, kCluePhotoOfMcCoy2);
+		SDB_Add_Other_Clue(kSuspectIzo, kClueIzosFriend);
+		SDB_Add_Other_Clue(kSuspectIzo, kClueHomelessManInterview1);
+		SDB_Add_Identity_Clue(kSuspectIzo, kClueMoonbus1);
+		SDB_Add_Other_Clue(kSuspectIzo, kClueMoonbus1);
+		SDB_Add_Non_Replicant_Clue(kSuspectIzo, kClueCrystalRetiredIzo);
+		SDB_Add_Replicant_Clue(kSuspectIzo, kClueIzoIncept);
+		SDB_Add_Non_Replicant_Clue(kSuspectIzo, kClueMcCoyWarnedIzo);
+		SDB_Add_Non_Replicant_Clue(kSuspectIzo, kClueGrigoriansResponse1);
+	}
 	SDB_Add_Other_Clue(kSuspectIzo, kClueIzoInterview);
-	SDB_Add_Identity_Clue(kSuspectIzo, kClueGrigorianInterviewB2);
-	SDB_Add_Identity_Clue(kSuspectIzo, kClueBobInterview1);
-	SDB_Add_Identity_Clue(kSuspectIzo, kClueBobInterview2);
-	SDB_Add_Identity_Clue(kSuspectIzo, kCluePhotoOfMcCoy1);
-	SDB_Add_Identity_Clue(kSuspectIzo, kCluePhotoOfMcCoy2);
-	SDB_Add_Identity_Clue(kSuspectIzo, kClueRadiationGoggles);
-	SDB_Add_Identity_Clue(kSuspectIzo, kClueIzoInterview);
+	if (_vm->_cutContent) {
+		SDB_Add_Other_Clue(kSuspectIzo, kClueIzoInterview);
+		SDB_Add_Other_Clue(kSuspectIzo, kClueGrigorianInterviewB2);
+		SDB_Add_Whereabouts_Clue(kSuspectIzo,kClueBobInterview1);
+		SDB_Add_Identity_Clue(kSuspectIzo, kClueGrigorianInterviewB2);
+	} else {
+		SDB_Add_Identity_Clue(kSuspectIzo, kClueGrigorianInterviewB2);
+		SDB_Add_Identity_Clue(kSuspectIzo, kClueBobInterview1);
+	}
+	if (!_vm->_cutContent) {
+		SDB_Add_Identity_Clue(kSuspectIzo, kClueBobInterview2);
+	}
+	if (_vm->_cutContent) {
+		SDB_Add_Replicant_Clue(kSuspectIzo, kClueGogglesReplicantIssue);
+	} else {
+		SDB_Add_Identity_Clue(kSuspectIzo, kCluePhotoOfMcCoy1);
+		SDB_Add_Identity_Clue(kSuspectIzo, kCluePhotoOfMcCoy2);
+		SDB_Add_Identity_Clue(kSuspectIzo, kClueGogglesReplicantIssue);
+		SDB_Add_Identity_Clue(kSuspectIzo, kClueIzoInterview);
+	}
 	SDB_Add_Photo_Clue(kSuspectIzo, kClueIzo, 26);
 
 	SDB_Set_Actor(kSuspectMcCoy, kActorMcCoy);
@@ -2417,6 +2728,12 @@ void InitScript::Init_SDB() {
 	SDB_Add_Other_Clue(kSuspectMcCoy, kCluePhotoOfMcCoy1);
 	SDB_Add_Other_Clue(kSuspectMcCoy, kCluePhotoOfMcCoy2);
 	SDB_Add_Identity_Clue(kSuspectMcCoy, kClueMcCoyAtMoonbus);
+	if (_vm->_cutContent) {
+		SDB_Add_Replicant_Clue(kSuspectMcCoy, kClueMcCoyAtMoonbus);
+		SDB_Add_Replicant_Clue(kSuspectMcCoy, kClueHollowayInterview);
+		SDB_Add_Replicant_Clue(kSuspectMcCoy, kClueMcCoyIncept);
+		SDB_Add_Non_Replicant_Clue(kSuspectMcCoy, kClueMoonbusReflection);
+	}
 	SDB_Add_Photo_Clue(kSuspectMcCoy, kClueMcCoyAtMoonbus, 36);
 	SDB_Add_Photo_Clue(kSuspectMcCoy, kCluePhotoOfMcCoy1, 17);
 	SDB_Add_Photo_Clue(kSuspectMcCoy, kCluePhotoOfMcCoy2, 18);
@@ -2424,20 +2741,121 @@ void InitScript::Init_SDB() {
 	SDB_Set_Actor(kSuspectGuzza, kActorGuzza);
 	SDB_Add_Other_Clue(kSuspectGuzza, kClueGuzza);
 	SDB_Add_Other_Clue(kSuspectGuzza, kClueFolder);
-	SDB_Add_Other_Clue(kSuspectGuzza, kClueGuzzaFramedMcCoy);
-	SDB_Add_Identity_Clue(kSuspectGuzza, kClueGuzza);
+	if (_vm->_cutContent) {
+		SDB_Add_Other_Clue(kSuspectGuzza, kClueBriefcase);
+		SDB_Add_Whereabouts_Clue(kSuspectGuzza, kClueHomelessManInterview1);
+		SDB_Add_Whereabouts_Clue(kSuspectGuzza, kClueHomelessManInterview2);
+		SDB_Add_Other_Clue(kSuspectGuzza, kClueHomelessManKid);
+		SDB_Add_Other_Clue(kSuspectGuzza, kClueIzosStashRaided);
+		SDB_Add_Other_Clue(kSuspectGuzza, kClueMcCoyIsABladeRunner);
+		SDB_Add_MO_Clue(kSuspectGuzza, kClueSightingDektora);
+		SDB_Add_Other_Clue(kSuspectGuzza, kClueOriginalRequisitionForm);
+		SDB_Add_Whereabouts_Clue(kSuspectGuzza, kClueGuzzaAgreesToMeet);
+		SDB_Add_Other_Clue(kSuspectGuzza, kClueMcCoyShotGuzza);
+		SDB_Add_Other_Clue(kSuspectGuzza, kClueSadiksGun);
+		SDB_Add_MO_Clue(kSuspectGuzza, kClueRequisitionForm);
+		SDB_Add_MO_Clue(kSuspectGuzza, kClueShippingForm);
+		SDB_Add_MO_Clue(kSuspectGuzza, kClueOriginalShippingForm);
+		SDB_Add_MO_Clue(kSuspectGuzza, kClueBobInterview2);
+		SDB_Add_MO_Clue(kSuspectGuzza, kClueGordoBlabs);
+		SDB_Add_MO_Clue(kSuspectGuzza, kClueWeaponsOrderForm);
+		SDB_Add_MO_Clue(kSuspectGuzza, kClueGuzzasCash);
+		SDB_Add_MO_Clue(kSuspectGuzza, kClueWantedPoster);
+	}
+	if (_vm->_cutContent) {
+		SDB_Add_Whereabouts_Clue(kSuspectGuzza, kClueGuzza);
+	} else {
+		SDB_Add_Identity_Clue(kSuspectGuzza, kClueGuzza);
+	}
 	SDB_Add_Identity_Clue(kSuspectGuzza, kClueGuzzaFramedMcCoy);
 	SDB_Add_Identity_Clue(kSuspectGuzza, kClueFolder);
 	SDB_Add_Photo_Clue(kSuspectGuzza, kClueGuzza, 27);
+
+	//Added in Crazylegs as a suspect since he is helping harbor the replicants.
+	if (_vm->_cutContent) {
+		SDB_Set_Actor(kSuspectCrazylegs, kActorCrazylegs);
+		SDB_Set_Sex(kSuspectCrazylegs, 1);
+		SDB_Add_Identity_Clue(kSuspectCrazylegs, kClueCrazysInvolvement);
+		SDB_Add_Other_Clue(kSuspectCrazylegs, kClueCrazysInvolvement);
+		SDB_Add_Other_Clue(kSuspectCrazylegs, kClueCrazylegsInterview1);
+		SDB_Add_Identity_Clue(kSuspectCrazylegs, kClueCrazylegsInterview2);
+		SDB_Add_Other_Clue(kSuspectCrazylegs, kClueCrazylegsInterview2);
+		SDB_Add_MO_Clue(kSuspectCrazylegs, kClueCrazylegsInterview3);
+		SDB_Add_Other_Clue(kSuspectCrazylegs, kCluePhoneCallLucy1);
+		SDB_Add_MO_Clue(kSuspectCrazylegs, kCluePhoneCallDektora1);
+		SDB_Add_Identity_Clue(kSuspectCrazylegs, kClueCarRegistration1);
+		SDB_Add_Identity_Clue(kSuspectCrazylegs, kClueCarRegistration3);
+		SDB_Add_Other_Clue(kSuspectCrazylegs, kClueCarRegistration1);
+		SDB_Add_Other_Clue(kSuspectCrazylegs, kClueCarRegistration3);
+		SDB_Add_Other_Clue(kSuspectCrazylegs, kClueSpinnerKeys);
+		SDB_Add_MO_Clue(kSuspectCrazylegs, kClueCrazylegGrovels);
+		SDB_Add_Other_Clue(kSuspectCrazylegs, kClueGrigoriansResponse2);
+		SDB_Add_Replicant_Clue(kSuspectCrazylegs, kClueVKCrazylegsReplicant);
+		SDB_Add_Non_Replicant_Clue(kSuspectCrazylegs, kClueVKCrazylegsHuman);
+		SDB_Add_Other_Clue(kSuspectCrazylegs, kClueCrystalTestedCrazylegs);
+		SDB_Add_Other_Clue(kSuspectCrazylegs, kClueCrystalRetiredCrazylegs);
+		SDB_Add_Other_Clue(kSuspectCrazylegs, kClueCrystalArrestedCrazylegs);
+		SDB_Add_Other_Clue(kSuspectCrazylegs, kClueMcCoyPulledAGun);
+	}
+	if (_vm->_cutContent) {
+		SDB_Set_Actor(kSuspectEarlyQ, kActorEarlyQ);
+		SDB_Set_Sex(kSuspectEarlyQ, 1);
+		SDB_Add_Other_Clue(kSuspectEarlyQ, kClueDektorasDressingRoom);
+		SDB_Add_MO_Clue(kSuspectEarlyQ, kClueEarlyQAndLucy);
+		SDB_Add_Other_Clue(kSuspectEarlyQ, kClueCollectionReceipt);
+		if (Game_Flag_Query(kFlagEarlyQIsReplicant)
+		&& Game_Flag_Query(kFlagSadikIsReplicant)) {
+			SDB_Add_Identity_Clue(kSuspectEarlyQ, kClueDNAMarcus);
+			SDB_Add_Identity_Clue(kSuspectEarlyQ, kClueDNASebastian);
+			SDB_Add_Identity_Clue(kSuspectEarlyQ, kClueDNAMoraji);
+		}
+		SDB_Add_Other_Clue(kSuspectEarlyQ, kClueEarlyAttemptedToSeduceLucy);
+		SDB_Add_Whereabouts_Clue(kSuspectEarlyQ, kClueDragonflyCollection);
+		SDB_Add_Other_Clue(kSuspectEarlyQ, kClueDragonflyBelt);
+		SDB_Add_Other_Clue(kSuspectEarlyQ, kClueDragonflyAnklet);
+		SDB_Add_Other_Clue(kSuspectEarlyQ, kClueEarlyInterviewA);
+		SDB_Add_Other_Clue(kSuspectEarlyQ, kClueEarlyInterviewB1);
+		SDB_Add_Other_Clue(kSuspectEarlyQ, kClueEarlyInterviewB2);
+		SDB_Add_Other_Clue(kSuspectEarlyQ, kClueEarlyQInterview);
+		SDB_Add_MO_Clue(kSuspectEarlyQ, kClueEarlyQsClub);
+		SDB_Add_Whereabouts_Clue(kSuspectEarlyQ, kClueOuterDressingRoom);
+		SDB_Add_Non_Replicant_Clue(kSuspectEarlyQ, kClueVKEarlyQHuman);
+		SDB_Add_Replicant_Clue(kSuspectEarlyQ, kClueVKEarlyQReplicant);
+		SDB_Add_Photo_Clue(kSuspectEarlyQ, kClueEarlyQAndLucy, 1);
+	}
+	//Added in Grigorian as a suspect since he is helping harbor the replicants.
+	if (_vm->_cutContent) {
+		SDB_Set_Actor(kSuspectGrigorian, kActorGrigorian);
+		SDB_Set_Sex(kSuspectGrigorian, 1);
+		SDB_Add_MO_Clue(kSuspectGrigorian, kClueGrigoriansResources);
+		SDB_Add_MO_Clue(kSuspectGrigorian, kClueGrigoriansNote);
+		SDB_Add_Non_Replicant_Clue(kSuspectGrigorian, kClueVKGrigorianHuman);
+		SDB_Add_Replicant_Clue(kSuspectGrigorian, kClueVKGrigorianReplicant);
+		SDB_Add_Identity_Clue(kSuspectGrigorian, kClueGrigorianInterviewA);
+		SDB_Add_Other_Clue(kSuspectGrigorian, kClueGrigorianInterviewA);
+		SDB_Add_Other_Clue(kSuspectGrigorian, kClueGrigorianInterviewB1);
+		SDB_Add_Other_Clue(kSuspectGrigorian, kClueGrigorianInterviewB2);
+		SDB_Add_Other_Clue(kSuspectGrigorian, kClueGrigoriansResponse1);
+		SDB_Add_Other_Clue(kSuspectGrigorian, kClueGrigoriansNote);
+		SDB_Add_MO_Clue(kSuspectGrigorian, kClueGrigoriansResponse2);
+		SDB_Add_MO_Clue(kSuspectGrigorian, kClueCrazylegsInterview3);
+		SDB_Add_MO_Clue(kSuspectGrigorian, kClueEarlyInterviewB2);
+		if (Game_Flag_Query(kFlagCrazylegsTalkGrigorian)) {
+			SDB_Add_MO_Clue(kSuspectGrigorian, kClueCrazylegsInterview2);
+		}
+	}
 }
 
 void InitScript::Init_CDB() {
 	CDB_Set_Crime(kClueOfficersStatement, kCrimeAnimalMurder);
-	CDB_Set_Crime(kClueDoorForced1, kCrimeAnimalMurder);
-	CDB_Set_Crime(kClueDoorForced2, kCrimeAnimalMurder);
+	if (!_vm->_cutContent) {
+		CDB_Set_Crime(kClueDoorForced1, kCrimeAnimalMurder);
+	}
 	CDB_Set_Crime(kClueLimpingFootprints, kCrimeAnimalMurder);
-	CDB_Set_Crime(kClueGracefulFootprints, kCrimeAnimalMurder);
-	CDB_Set_Crime(kClueShellCasings, kCrimeAnimalMurder);
+	if (!_vm->_cutContent) {
+		CDB_Set_Crime(kClueGracefulFootprints, kCrimeAnimalMurder);
+		CDB_Set_Crime(kClueShellCasings, kCrimeAnimalMurder);
+	}
 	CDB_Set_Crime(kClueCandy, kCrimeAnimalMurder);
 	CDB_Set_Crime(kClueToyDog, kCrimeAnimalMurder);
 	CDB_Set_Crime(kClueChopstickWrapper, kCrimeAnimalMurder);
@@ -2456,7 +2874,13 @@ void InitScript::Init_CDB() {
 	CDB_Set_Crime(kClueRuncitersViewA, kCrimeAnimalMurder);
 	CDB_Set_Crime(kClueRuncitersViewB, kCrimeAnimalMurder);
 	CDB_Set_Crime(kClueCarColorAndMake, kCrimeAnimalMurder);
-	CDB_Set_Crime(kClueLicensePlate, kCrimeAnimalMurder);
+	if (_vm->_cutContent) {
+		if (Actor_Clue_Query(kActorMcCoy, kCluePartialLicenseNumber)) {
+			CDB_Set_Crime(kClueLicensePlate, kCrimeAnimalMurder);
+		}
+	} else {
+		CDB_Set_Crime(kClueLicensePlate, kCrimeAnimalMurder);
+	}
 	CDB_Set_Crime(kCluePartialLicenseNumber, kCrimeAnimalMurder);
 	CDB_Set_Crime(kClueLabPaintTransfer, kCrimeAnimalMurder);
 	CDB_Set_Crime(kClueAnimalMurderSuspect, kCrimeAnimalMurder);
@@ -2465,10 +2889,36 @@ void InitScript::Init_CDB() {
 	CDB_Set_Crime(kClueCarRegistration1, kCrimeAnimalMurder);
 	CDB_Set_Crime(kClueCarRegistration2, kCrimeAnimalMurder);
 	CDB_Set_Crime(kClueCarRegistration3, kCrimeAnimalMurder);
-	CDB_Set_Crime(kClueZubenInterview, kCrimeAnimalMurder);
+	if (!_vm->_cutContent) {
+		CDB_Set_Crime(kClueZubenInterview, kCrimeAnimalMurder);
+	}
 	CDB_Set_Crime(kClueLucy, kCrimeAnimalMurder);
-	CDB_Set_Crime(kClueDragonflyAnklet, kCrimeAnimalMurder);
-	CDB_Set_Crime(kClueZubenSquadPhoto, kCrimeAnimalMurder);
+	if (!_vm->_cutContent) {
+		CDB_Set_Crime(kClueDragonflyAnklet, kCrimeAnimalMurder);
+	}
+	// TODO Eevn though I have added in extra clues for the crimes within the KIA these clues do not seem to appear in the KIA in game. It works for the suspects but not the crimes.
+	// The game still reads these clues because it is cross referencing them with the suspects to connect them with certain crimes but the clues won't appear within the KIA.
+	// This could be something that you could look into and fix.
+	if (_vm->_cutContent) {
+		CDB_Set_Crime(kClueBigManLimping, kCrimeAnimalMurder);
+		CDB_Set_Crime(kClueCandyWrapper, kCrimeAnimalMurder);
+		CDB_Set_Crime(kClueDispatchHitAndRun, kCrimeAnimalMurder);
+		CDB_Set_Crime(kClueLichenDogWrapper, kCrimeAnimalMurder);
+		CDB_Set_Crime(kClueSightingMcCoyRuncitersShop, kCrimeAnimalMurder);
+		CDB_Set_Crime(kClueCrystalVisitedRunciters, kCrimeAnimalMurder);
+		CDB_Set_Crime(kClueRunciterConfession1, kCrimeAnimalMurder);
+		CDB_Set_Crime(kClueCrazylegsInterview1, kCrimeAnimalMurder);
+		CDB_Set_Crime(kClueCrazylegsInterview2, kCrimeAnimalMurder);
+		CDB_Set_Crime(kClueLicensePlateMatch, kCrimeAnimalMurder);
+		CDB_Set_Crime(kClueCar, kCrimeAnimalMurder);
+		CDB_Set_Crime(kClueCarWasStolen, kCrimeAnimalMurder);
+		CDB_Set_Crime(kClueCarIdentified, kCrimeAnimalMurder);
+		CDB_Set_Crime(kClueRunciterConfession2, kCrimeAnimalMurder);
+		CDB_Set_Crime(kClueZubensMotive, kCrimeAnimalMurder);
+	}
+	if (!_vm->_cutContent) {
+		CDB_Set_Crime(kClueZubenSquadPhoto, kCrimeAnimalMurder);
+	}
 
 	CDB_Set_Crime(kCluePhoneCallGuzza, kCrimeEisendullerMurder);
 	CDB_Set_Crime(kClueDragonflyEarring, kCrimeEisendullerMurder);
@@ -2487,6 +2937,16 @@ void InitScript::Init_CDB() {
 	CDB_Set_Crime(kClueDogCollar2, kCrimeEisendullerMurder);
 	CDB_Set_Crime(kClueKingstonKitchenBox2, kCrimeEisendullerMurder);
 	CDB_Set_Crime(kCluePlasticExplosive, kCrimeEisendullerMurder);
+	if (_vm->_cutContent) {
+		CDB_Set_Crime(kClueDNAMarcus, kCrimeEisendullerMurder);
+		CDB_Set_Crime(kClueChewInterview, kCrimeEisendullerMurder);
+		if (Actor_Clue_Query(kActorMcCoy, kClueKingstonKitchenBox1)
+		|| Actor_Clue_Query(kActorMcCoy, kClueKingstonKitchenBox2)) {
+			CDB_Set_Crime(kClueStolenCheese, kCrimeEisendullerMurder);
+			CDB_Set_Crime(kClueGordoConfession, kCrimeEisendullerMurder);
+			CDB_Set_Crime(kClueGordoInterview2, kCrimeEisendullerMurder);
+		}
+	}
 	CDB_Set_Crime(kClueTyrellSecurityPhoto, kCrimeEisendullerMurder);
 
 	CDB_Set_Crime(kClueGaffsInformation, kCrimeMoonbusHijacking);
@@ -2494,18 +2954,49 @@ void InitScript::Init_CDB() {
 	CDB_Set_Crime(kClueMcCoyAtMoonbus, kCrimeMoonbusHijacking);
 	CDB_Set_Crime(kClueClovisAtMoonbus, kCrimeMoonbusHijacking);
 	CDB_Set_Crime(kClueSadikAtMoonbus, kCrimeMoonbusHijacking);
-	CDB_Set_Crime(kClueVKLucyReplicant, kCrimeMoonbusHijacking);
 	CDB_Set_Crime(kClueCrystalsCase, kCrimeMoonbusHijacking);
+	if (_vm->_cutContent) {
+		CDB_Set_Crime(kClueMoonbus2, kCrimeMoonbusHijacking);
+		CDB_Set_Crime(kClueMoonbusCloseup, kCrimeMoonbusHijacking);
+		CDB_Set_Crime(kClueMoonbusReflection, kCrimeMoonbusHijacking);
+		CDB_Set_Crime(kCluePhoneCallClovis, kCrimeMoonbusHijacking);
+		CDB_Set_Crime(kCluePhoneCallCrystal, kCrimeMoonbusHijacking);
+		CDB_Set_Crime(kClueMcCoyShotGuzza, kCrimeMoonbusHijacking);
+		if (Game_Flag_Query(kFlagDektoraIsReplicant)) {
+			CDB_Set_Crime(kCluePhoneCallDektora2, kCrimeMoonbusHijacking);
+		}
+		if (Game_Flag_Query(kFlagLucyIsReplicant)) {
+			CDB_Set_Crime(kCluePhoneCallLucy2, kCrimeMoonbusHijacking);
+		}
+	}
 	CDB_Set_Crime(kCluePhoneCallCrystal, kCrimeMoonbusHijacking);
 
 	CDB_Set_Crime(kClueCrimeSceneNotes, kCrimeFactoryBombing);
 	CDB_Set_Crime(kClueGrigorianInterviewA, kCrimeFactoryBombing);
 	CDB_Set_Crime(kClueGrigorianInterviewB1, kCrimeFactoryBombing);
+	if (_vm->_cutContent) {
+		CDB_Set_Crime(kClueIzosWarning, kCrimeFactoryBombing);
+		CDB_Set_Crime(kClueGrigoriansResponse1, kCrimeFactoryBombing);
+		CDB_Set_Crime(kClueAmateurBomber, kCrimeFactoryBombing);
+	}
 	CDB_Set_Crime(kClueGrigorianInterviewB2, kCrimeFactoryBombing);
 
-	CDB_Set_Crime(kClueMorajiInterview, kCrimeMorajiMurder);
-	CDB_Set_Crime(kClueExpertBomber, kCrimeMorajiMurder);
-	CDB_Set_Crime(kClueAmateurBomber, kCrimeMorajiMurder);
+	if (_vm->_cutContent) {
+		if (Game_Flag_Query(kFlagMorajiDead)) {
+			CDB_Set_Crime(kClueMorajiInterview, kCrimeMorajiMurder);
+			CDB_Set_Crime(kClueExpertBomber, kCrimeMorajiMurder);
+			CDB_Set_Crime(kClueDNAMoraji, kCrimeMorajiMurder);
+			CDB_Set_Crime(kClueGordoInterview1, kCrimeMorajiMurder);
+			CDB_Set_Crime(kClueAmateurBomber, kCrimeMorajiMurder);
+			CDB_Set_Crime(kClueDoorForced1, kCrimeMorajiMurder);
+		}
+	} else {
+		CDB_Set_Crime(kClueMorajiInterview, kCrimeMorajiMurder);
+		CDB_Set_Crime(kClueExpertBomber, kCrimeMorajiMurder);
+		CDB_Set_Crime(kClueDNAMoraji, kCrimeMorajiMurder);
+		CDB_Set_Crime(kClueGordoInterview1, kCrimeMorajiMurder);
+		CDB_Set_Crime(kClueAmateurBomber, kCrimeMorajiMurder);
+	}
 
 	CDB_Set_Crime(kClueWeaponsCache, kCrimeArmsDealing);
 	CDB_Set_Crime(kClueFolder, kCrimeArmsDealing);
@@ -2515,11 +3006,28 @@ void InitScript::Init_CDB() {
 	CDB_Set_Crime(kClueHomelessManKid, kCrimeArmsDealing);
 	CDB_Set_Crime(kClueOriginalRequisitionForm, kCrimeArmsDealing);
 	CDB_Set_Crime(kCluePoliceIssueWeapons, kCrimeArmsDealing);
-	CDB_Set_Crime(kClueFolder, kCrimeArmsDealing);
-	CDB_Set_Crime(kClueGuzzaFramedMcCoy, kCrimeArmsDealing);
+	if (_vm->_cutContent) {
+		CDB_Set_Crime(kClueGuzzaFramedMcCoy, kCrimeArmsDealing);
+	}
 
 	CDB_Set_Crime(kClueStaggeredbyPunches, kCrimeBradburyAssault);
+	if (_vm->_cutContent) {
+		CDB_Set_Crime(kClueDoorForced2, kCrimeBradburyAssault);
+		CDB_Set_Crime(kClueSightingSadikBradbury, kCrimeBradburyAssault);
+		CDB_Set_Crime(kClueDNASebastian, kCrimeBradburyAssault);
+		CDB_Set_Crime(kClueSadikIncept, kCrimeBradburyAssault);
+	}
 	CDB_Set_Crime(kClueAct2Ended, kCrimeBradburyAssault);
+
+	if (_vm->_cutContent) {
+		CDB_Set_Crime(kClueCandyWrapper, kCrimeRunciterMurder);
+	}
+
+	if (_vm->_cutContent) {
+		CDB_Set_Crime(kClueBobShotInColdBlood, kCrimeBobMurder);
+		CDB_Set_Crime(kCluePoliceWeaponUsed, kCrimeBobMurder);
+		CDB_Set_Crime(kClueWeaponsCache, kCrimeBobMurder);
+	}
 
 	for (int i = 0; i != 288; ++i) {
 		CDB_Set_Clue_Asset_Type(i, kClueTypeIntangible);
@@ -2735,6 +3243,99 @@ void InitScript::Init_CDB() {
 		CDB_Set_Clue_Asset_Type(kClueDragonflyCollection, kClueTypeAudioRecording);
 		CDB_Set_Clue_Asset_Type(kClueDragonflyBelt, kClueTypeObject);
 		CDB_Set_Clue_Asset_Type(kClueEarlyQInterview, kClueTypeAudioRecording);
+		// These are the new clues which I will be adding in.
+		CDB_Set_Clue_Asset_Type(kClueClovisIncept, kClueTypeObject);
+		CDB_Set_Clue_Asset_Type(kClueSadikIncept, kClueTypeObject);
+		CDB_Set_Clue_Asset_Type(kClueDektoraIncept, kClueTypeObject);
+		CDB_Set_Clue_Asset_Type(kClueZubenIncept, kClueTypeObject);
+		CDB_Set_Clue_Asset_Type(kClueIzoIncept, kClueTypeObject);
+		CDB_Set_Clue_Asset_Type(kClueGordoIncept, kClueTypeObject);
+		CDB_Set_Clue_Asset_Type(kClueLucyIncept, kClueTypeObject);
+		CDB_Set_Clue_Asset_Type(kClueMcCoyIncept, kClueTypeObject);
+		CDB_Set_Clue_Asset_Type(kClueInceptShotRoy, kClueTypeObject);
+		CDB_Set_Clue_Asset_Type(kClueInceptShotsLeon, kClueTypeObject);
+		CDB_Set_Clue_Asset_Type(kClueRequisitionForm, kClueTypeObject);
+		CDB_Set_Clue_Asset_Type(kClueOriginalShippingForm, kClueTypeObject);
+		CDB_Set_Clue_Asset_Type(kClueCarWasStolen, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueGrigoriansResources, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueCar, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueCarIdentified,kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueLicensePlateMatch, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueCrazylegsInterview2, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueGordoBlabs, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueGuzzaAgreesToMeet, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueWarRecordsGordoFrizz, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueGrigoriansResponse1, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueGrigoriansResponse2, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueCrazylegGrovels, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueEarlyInterviewB1, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueEarlyInterviewB2, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueCrazylegsInterview2, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueCrazylegsInterview3, kClueTypeObject);
+		CDB_Set_Clue_Asset_Type(kClueSightingZuben, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueSightingGordo, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueCrystalTestedCrazylegs, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueCrystalArrestedCrazylegs, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueCrystalTestedRunciter, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueCrystalTestedBulletBob,kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueDektoraConfession, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueWantedPoster, kClueTypeObject);
+		CDB_Set_Clue_Asset_Type(kClueRuncitersConfession2, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueRuncitersConfession3, kClueTypeAudioRecording);
+	    CDB_Set_Clue_Asset_Type(kClueEarlyAttemptedToSeduceLucy, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueClovisOrdersMcCoysDeath, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueMcCoyRetiredGordo, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueMcCoyRecoveredHoldensBadge, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueCrystalRetiredGordo, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueSightingDektora, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueSightingClovis, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueMoonbus2, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueSuspectDektora, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueSightingSadikBradbury, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueCrystalRetiredIzo, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueMcCoyRetiredDektora, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueMcCoyRetiredLucy, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueEarlyInterviewA, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueBobRobbed, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueLabAnalysisGoldChain, kClueTypeObject);
+		CDB_Set_Clue_Asset_Type(kClueRequisitionForm, kClueTypeObject);
+		CDB_Set_Clue_Asset_Type(kClueOriginalShippingForm, kClueTypeObject);
+		CDB_Set_Clue_Asset_Type(kClueMcCoyRetiredZuben, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueMcCoysDescription, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueCrystalRetiredRunciter1, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueCrystalRetiredRunciter2, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueCrystalRetiredBob, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueCrystalRetiredCrazylegs, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueMcCoyKilledRunciter1, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueMcCoyKilledRunciter2, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueMcCoyBetrayal, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueMcCoyShotGuzza, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kCluePoliceWeaponUsed, kClueTypeObject);
+		CDB_Set_Clue_Asset_Type(kClueMoonbusCloseup, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueMcCoyLetZubenEscape, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueBobShotInSelfDefense, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueSadiksGun, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueRunciterConfession1, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueRunciterConfession2, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueSightingBulletBob, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueCrystalRetiredZuben, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueBobShotInColdBlood, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueMcCoyWarnedIzo, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueMcCoyRetiredSadik, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueMcCoyRetiredLutherLance, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueCrystalVisitedRunciters, kClueTypeObject);
+		CDB_Set_Clue_Asset_Type(kClueCrystalVisitedChinatown, kClueTypeObject);
+		CDB_Set_Clue_Asset_Type(kClueSightingMcCoyRuncitersShop, kClueTypeObject);
+		CDB_Set_Clue_Asset_Type(kClueMcCoyIsABladeRunner, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueMcCoyHelpedDektora, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueMcCoyHelpedLucy, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueMcCoyHelpedGordo, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueMcCoyShotZubenInTheBack, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueZubenRunsAway, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueMcCoyPulledAGun, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kCluePoliceIssueWeapons, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueMcCoyIsKind, kClueTypeAudioRecording);
+		CDB_Set_Clue_Asset_Type(kClueMcCoyHelpedIzoIzoIsAReplicant, kClueTypeAudioRecording);
 	}
 }
 
@@ -2752,7 +3353,9 @@ void InitScript::Init_Spinner() {
 }
 
 void InitScript::Init_Actor_Friendliness() {
-	Actor_Set_Friendliness_To_Other(kActorSteele, kActorMcCoy, 65);
+	if (!_vm->_cutContent) {
+		Actor_Set_Friendliness_To_Other(kActorSteele, kActorMcCoy, 65);
+	}
 	Actor_Set_Friendliness_To_Other(kActorSteele, kActorGuzza, 60);
 	Actor_Set_Friendliness_To_Other(kActorSteele, kActorGrigorian, 30);
 	Actor_Set_Friendliness_To_Other(kActorSteele, kActorRunciter, 35);
@@ -2784,8 +3387,10 @@ void InitScript::Init_Actor_Friendliness() {
 	Actor_Set_Friendliness_To_Other(kActorGuzza, kActorKlein, 60);
 	Actor_Set_Friendliness_To_Other(kActorGuzza, kActorSergeantWalls, 60);
 	Actor_Set_Friendliness_To_Other(kActorGuzza, kActorGaff, 65);
-	Actor_Set_Friendliness_To_Other(kActorClovis, kActorMcCoy, 63);
-	Actor_Set_Friendliness_To_Other(kActorLucy, kActorMcCoy, 50);
+	if (!_vm->_cutContent) {
+		Actor_Set_Friendliness_To_Other(kActorClovis, kActorMcCoy, 63);
+		Actor_Set_Friendliness_To_Other(kActorLucy, kActorMcCoy, 50);
+	}
 	Actor_Set_Friendliness_To_Other(kActorGrigorian, kActorSteele, 30);
 	Actor_Set_Friendliness_To_Other(kActorGrigorian, kActorGordo, 70);
 	Actor_Set_Friendliness_To_Other(kActorGrigorian, kActorGuzza, 30);
@@ -2845,7 +3450,9 @@ void InitScript::Init_Actor_Friendliness() {
 	Actor_Set_Friendliness_To_Other(kActorOfficerGrayford, kActorKlein, 80);
 	Actor_Set_Friendliness_To_Other(kActorOfficerGrayford, kActorSergeantWalls, 85);
 	Actor_Set_Friendliness_To_Other(kActorOfficerGrayford, kActorGaff, 85);
-	Actor_Set_Friendliness_To_Other(kActorHowieLee, kActorMcCoy, 60);
+	if (!_vm->_cutContent) {
+		Actor_Set_Friendliness_To_Other(kActorHowieLee, kActorMcCoy, 60);
+	}
 	Actor_Set_Friendliness_To_Other(kActorHowieLee, kActorSteele, 60);
 	Actor_Set_Friendliness_To_Other(kActorHowieLee, kActorGordo, 65);
 	Actor_Set_Friendliness_To_Other(kActorHowieLee, kActorGuzza, 65);
@@ -2879,6 +3486,34 @@ void InitScript::Init_Actor_Friendliness() {
 	Actor_Set_Friendliness_To_Other(kActorGaff, kActorHowieLee, 80);
 	Actor_Set_Friendliness_To_Other(kActorGaff, kActorKlein, 70);
 	Actor_Set_Friendliness_To_Other(kActorGaff, kActorSergeantWalls, 70);
+	if (_vm->_cutContent) {
+		Actor_Set_Friendliness_To_Other(kActorSteele, kActorMcCoy, 50);
+		Actor_Set_Friendliness_To_Other(kActorClovis, kActorMcCoy, 50);
+		Actor_Set_Friendliness_To_Other(kActorGuzza, kActorMcCoy, 50);
+		Actor_Set_Friendliness_To_Other(kActorGaff, kActorMcCoy, 50);
+		Actor_Set_Friendliness_To_Other(kActorRunciter, kActorMcCoy, 50);
+		Actor_Set_Friendliness_To_Other(kActorOfficerLeary, kActorMcCoy, 50);
+		Actor_Set_Friendliness_To_Other(kActorKlein, kActorMcCoy, 50);
+		Actor_Set_Friendliness_To_Other(kActorGrigorian, kActorMcCoy, 50);
+		Actor_Set_Friendliness_To_Other(kActorHowieLee, kActorMcCoy, 60);
+		Actor_Set_Friendliness_To_Other(kActorGordo, kActorMcCoy, 50);
+		Actor_Set_Friendliness_To_Other(kActorTransient, kActorMcCoy, 50);
+		Actor_Set_Friendliness_To_Other(kActorTyrellGuard, kActorMcCoy, 50);
+		Actor_Set_Friendliness_To_Other(kActorFishDealer, kActorMcCoy, 50);
+		Actor_Set_Friendliness_To_Other(kActorHasan, kActorMcCoy, 50);
+		Actor_Set_Friendliness_To_Other(kActorInsectDealer, kActorMcCoy, 50);
+		Actor_Set_Friendliness_To_Other(kActorBulletBob, kActorMcCoy, 50);
+		Actor_Set_Friendliness_To_Other(kActorIsabella, kActorMcCoy, 50);
+		Actor_Set_Friendliness_To_Other(kActorChew, kActorMcCoy, 50);
+		Actor_Set_Friendliness_To_Other(kActorRachael, kActorMcCoy, 50);
+		Actor_Set_Friendliness_To_Other(kActorSebastian, kActorMcCoy, 50);
+		Actor_Set_Friendliness_To_Other(kActorSadik, kActorMcCoy, 50);
+		Actor_Set_Friendliness_To_Other(kActorMurray, kActorMcCoy, 50);
+		Actor_Set_Friendliness_To_Other(kActorCrazylegs, kActorMcCoy, 50);
+		Actor_Set_Friendliness_To_Other(kActorDektora, kActorMcCoy, 50);
+		Actor_Set_Friendliness_To_Other(kActorIzo, kActorMcCoy, 50);
+		Actor_Set_Friendliness_To_Other(kActorLuther, kActorMcCoy, 50);
+	}
 }
 
 void InitScript::Init_Actor_Combat_Aggressiveness() {
@@ -2906,16 +3541,104 @@ void InitScript::Init_Actor_Honesty() {
 }
 
 void InitScript::Init_Actor_Intelligence() {
-	Actor_Set_Intelligence(kActorZuben, 20);
-	Actor_Set_Intelligence(kActorGordo, 70);
-	Actor_Set_Intelligence(kActorLucy, 60);
-	Actor_Set_Intelligence(kActorIzo, 75);
-	Actor_Set_Intelligence(kActorDektora, 80);
-	Actor_Set_Intelligence(kActorSteele, 80);
-	Actor_Set_Intelligence(kActorSadik, 80);
-	Actor_Set_Intelligence(kActorClovis, 100);
-	Actor_Set_Intelligence(kActorOfficerLeary, 50);
-	Actor_Set_Intelligence(kActorOfficerGrayford, 40);
+	if (_vm->_cutContent) {
+		if (Game_Flag_Query(kFlagZubenIsReplicant)) {
+			Actor_Set_Intelligence(kActorZuben, 10);
+		} else {
+			Actor_Set_Intelligence(kActorZuben, 30);
+		}
+	} else {
+		Actor_Set_Intelligence(kActorZuben, 20);
+	}
+	if (_vm->_cutContent) {
+		if (Random_Query(1, 2) == 1) {
+			Actor_Set_Intelligence(kActorGordo, 60);
+		} else {
+			Actor_Set_Intelligence(kActorGordo, 80);
+		}
+	} else {
+		Actor_Set_Intelligence(kActorGordo, 70);
+	}
+	if (_vm->_cutContent) {
+		if (Random_Query(1, 2) == 1) {
+			Actor_Set_Intelligence(kActorLucy, 50);
+		} else {
+			Actor_Set_Intelligence(kActorLucy, 70);
+		}
+	} else {
+		Actor_Set_Intelligence(kActorLucy, 60);
+	}
+	if (_vm->_cutContent) {
+		if (Random_Query(1, 2) == 1) {
+			Actor_Set_Intelligence(kActorIzo, 65);
+		} else {
+			Actor_Set_Intelligence(kActorIzo, 85);
+		}
+	} else {
+		Actor_Set_Intelligence(kActorIzo, 75);
+	}
+	if (_vm->_cutContent) {
+		if (Random_Query(1, 2) == 1) {
+			Actor_Set_Intelligence(kActorDektora, 70);
+		} else {
+			Actor_Set_Intelligence(kActorDektora, 90);
+		}
+	} else {
+		Actor_Set_Intelligence(kActorDektora, 80);
+	}
+	if (_vm->_cutContent) {
+		if (Random_Query(1, 2) == 1) {
+			Actor_Set_Intelligence(kActorSteele, 70);
+		} else {
+			Actor_Set_Intelligence(kActorSteele, 90);
+		}
+		if (Actor_Query_Intelligence(kActorSteele) == 70) {
+			Game_Flag_Set(kFlagGrigorianIsReplicant);
+		}
+	} else {
+		Actor_Set_Intelligence(kActorSteele, 80);
+	}
+	if (_vm->_cutContent) {
+		if (Random_Query(1, 2) == 1) {
+			Actor_Set_Intelligence(kActorSadik, 70);
+		} else {
+			Actor_Set_Intelligence(kActorSadik, 90);
+		}
+	} else {
+		Actor_Set_Intelligence(kActorSadik, 80);
+	}
+	if (_vm->_cutContent) {
+		if (Random_Query(1, 2) == 1) {
+			Actor_Set_Intelligence(kActorClovis, 80);
+		} else {
+			Actor_Set_Intelligence(kActorClovis, 100);
+		}
+	} else {
+		Actor_Set_Intelligence(kActorClovis, 100);
+	}
+	if (_vm->_cutContent) {
+		if (Random_Query(1, 2) == 1) {
+			Actor_Set_Intelligence(kActorOfficerLeary, 40);
+		} else {
+			Actor_Set_Intelligence(kActorOfficerLeary, 60);
+		}
+	} else {
+		Actor_Set_Intelligence(kActorOfficerLeary, 50);
+	}
+	if (_vm->_cutContent) {
+		if (Random_Query(1, 2) == 1) {
+			Actor_Set_Intelligence(kActorOfficerGrayford, 30);
+		} else {
+			Actor_Set_Intelligence(kActorOfficerGrayford, 50);
+		}
+	} else {
+		Actor_Set_Intelligence(kActorOfficerGrayford, 40);
+	}
+	if (_vm->_cutContent) {
+		if (Random_Query(1, 2) == 1) {
+			Game_Flag_Set(kFlagGuzzaIsStupid);
+		}
+	}
 	Actor_Set_Intelligence(kActorMutant1, 40);
 	Actor_Set_Intelligence(kActorMutant2, 20);
 	Actor_Set_Intelligence(kActorMutant3, 30);
