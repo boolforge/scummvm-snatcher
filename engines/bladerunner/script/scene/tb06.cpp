@@ -29,13 +29,15 @@ void SceneScriptTB06::InitializeScene() {
 	Ambient_Sounds_Add_Looping_Sound(kSfxTB5LOOP1, 50, 0, 1);
 	Ambient_Sounds_Add_Looping_Sound(kSfxTB5LOOP2, 50, 0, 1);
 	Ambient_Sounds_Add_Looping_Sound(kSfxTBLOOP1,  66, 0, 1);
-	if (!Game_Flag_Query(kFlagNotUsed103)) {
-		Actor_Put_In_Set(kActorMarcus, kSetTB06);
+	Actor_Put_In_Set(kActorMarcus, kSetTB06);
+	if (_vm->_cutContent) {
+		Actor_Set_At_XYZ(kActorMarcus, 101.42f, 150.76f, -577.92f, 300);
+	} else {
 		Actor_Set_At_XYZ(kActorMarcus, 135.0f, 151.0f, -671.0f, 800);
-		Actor_Retired_Here(kActorMarcus, 60, 32, true, -1);
-		//return true;
-		return;
 	}
+	Actor_Retired_Here(kActorMarcus, 60, 32, true, -1);
+	//return true;
+	return;
 	Scene_Loop_Set_Default(0);
 	//return false;
 }
@@ -44,22 +46,50 @@ void SceneScriptTB06::SceneLoaded() {
 	Obstacle_Object("DOOR", true);
 	Unobstacle_Object("GLASS01", true);
 	Clickable_Object("DOOR");
-	Unclickable_Object("SMUDGE_GLASS01");
+	if (_vm->_cutContent) {
+		if (!Game_Flag_Query(kFlagTB06Introduction)) {
+			Clickable_Object("SMUDGE_GLASS01");
+		}
+	} else {
+		Unclickable_Object("SMUDGE_GLASS01");
+	}
 
 	if (!Game_Flag_Query(kFlagTB06DogCollarTaken)
 	 &&  Actor_Query_Goal_Number(kActorPhotographer) != 199
 	) {
-		Item_Add_To_World(kItemDogCollar, kModelAnimationDogCollar, kSetTB06, 36.54f, 149.48f, -565.67f, 0, 6, 6, false, true, false, true);
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagSadikIsReplicant)) {
+				Item_Add_To_World(kItemDogCollar, kModelAnimationDogCollar, kSetTB06, 36.54f, 149.48f, -565.67f, 0, 6, 6, false, true, false, true);
+			}
+		} else {
+			Item_Add_To_World(kItemDogCollar, kModelAnimationDogCollar, kSetTB06, 36.54f, 149.48f, -565.67f, 0, 6, 6, false, true, false, true);
+		}
 	}
 
-	if (!Game_Flag_Query(kFlagTB06KitchenBoxTaken)) {
-		Item_Add_To_World(kItemKitchenBox, kModelAnimationKingstonKitchenBox, kSetTB06, 18.0f, 149.65f, -599.0f, 0, 6, 6, false, true, false, true);
+	if (_vm->_cutContent) {
+		if (!Game_Flag_Query(kFlagTB06KitchenBoxTaken)) {
+			if (Actor_Query_Intelligence(kActorSadik) == 70) {
+				Item_Add_To_World(kItemKitchenBox, kModelAnimationKingstonKitchenBox, kSetTB06, 18.0f, 149.65f, -599.0f, 0, 6, 6, false, true, false, true);
+			}
+		}
+	} else {
+		if (!Game_Flag_Query(kFlagTB06KitchenBoxTaken)) {
+			Item_Add_To_World(kItemKitchenBox, kModelAnimationKingstonKitchenBox, kSetTB06, 18.0f, 149.65f, -599.0f, 0, 6, 6, false, true, false, true);
+		}
 	}
 
 	if (Actor_Query_Goal_Number(kActorPhotographer) != 199) {
-		Item_Add_To_World(kItemDeadDogA, kModelAnimationDeadDogA, kSetTB06, -46.82f, 149.6f, -666.88f, 0, 12, 12, false, true, false, true);
-		Item_Add_To_World(kItemDeadDogB, kModelAnimationDeadDogB, kSetTB06, -30.27f, 149.6f, -610.7f, 0, 15, 45, false, true, false, true);
-		Item_Add_To_World(kItemDeadDogC, kModelAnimationDeadDogC, kSetTB06, 9.87f, 149.6f, -683.5f, 0, 12, 12, false, true, false, true);
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagSadikIsReplicant)) {
+				Item_Add_To_World(kItemDeadDogA, kModelAnimationDeadDogA, kSetTB06, -46.82f, 149.6f, -666.88f, 200, 12, 12, false, true, false, true);
+				Item_Add_To_World(kItemDeadDogB, kModelAnimationDeadDogB, kSetTB06, -30.27f, 149.6f, -610.7f, 200, 15, 45, false, true, false, true);
+				Item_Add_To_World(kItemDeadDogC, kModelAnimationDeadDogC, kSetTB06, 9.87f, 149.6f, -683.5f, 800, 12, 12, false, true, false, true);
+			}
+		} else {
+			Item_Add_To_World(kItemDeadDogA, kModelAnimationDeadDogA, kSetTB06, -46.82f, 149.6f, -666.88f, 0, 12, 12, false, true, false, true);
+			Item_Add_To_World(kItemDeadDogB, kModelAnimationDeadDogB, kSetTB06, -30.27f, 149.6f, -610.7f, 0, 15, 45, false, true, false, true);
+			Item_Add_To_World(kItemDeadDogC, kModelAnimationDeadDogC, kSetTB06, 9.87f, 149.6f, -683.5f, 0, 12, 12, false, true, false, true);
+		}
 	}
 }
 
@@ -74,10 +104,44 @@ bool SceneScriptTB06::ClickedOn3DObject(const char *objectName, bool a2) {
 bool SceneScriptTB06::ClickedOnActor(int actorId) {
 	if (actorId == kActorMarcus) {
 		if (!Loop_Actor_Walk_To_Actor(kActorMcCoy, kActorMarcus, 24, true, false)) {
-			if (!Actor_Clue_Query(kActorMcCoy, kClueDetonatorWire)) {
+			if (_vm->_cutContent) {
+				Actor_Face_Actor(kActorMcCoy, kActorMarcus, true);
+			}
+			if (_vm->_cutContent) {
+				if (!Game_Flag_Query(kFlagEisendullerExamined)) {
+					Actor_Voice_Over(2300, kActorVoiceOver);
+					if (Actor_Query_Intelligence(kActorSadik) == 70) {
+						if (Player_Query_Agenda() == kPlayerAgendaSurly
+						|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+							Actor_Voice_Over(2310, kActorVoiceOver); //99-2310.AUD	And not just because he'd been plastered on the wall with a thousand strokes.
+						}
+					}
+					if (Actor_Query_Intelligence(kActorSadik) == 70) {
+						Item_Pickup_Spin_Effect_From_Actor(kModelAnimationDetonatorWire, kActorMarcus, 0, 0);
+						Actor_Voice_Over(2320, kActorVoiceOver);
+						Actor_Clue_Acquire(kActorMcCoy, kClueDetonatorWire, true, -1);
+					}
+					if (Game_Flag_Query(kFlagSadikIsReplicant)) {
+						Actor_Voice_Over(2330, kActorVoiceOver);
+						Actor_Voice_Over(2340, kActorVoiceOver);
+					}
+					Actor_Voice_Over(2350, kActorVoiceOver);
+				} else {
+					if (Player_Query_Agenda() == kPlayerAgendaSurly
+					|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+						Actor_Says(kActorMcCoy, 8665, 13); //00-8665.AUD	Disgusting.
+					} else if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+						Delay(1000);
+						Actor_Says(kActorMcCoy, 2305, 13); //00-2305.AUD	I'm sorry.
+						Delay(1000);
+					} else {
+						Actor_Says(kActorMcCoy, 8630, 12);  // What a waste
+					}
+				}
+			} else {
 				Actor_Voice_Over(2300, kActorVoiceOver);
-				Actor_Voice_Over(2310, kActorVoiceOver);
-				Item_Pickup_Spin_Effect(kModelAnimationDetonatorWire, 66, 397);
+				Actor_Voice_Over(2310, kActorVoiceOver); //99-2310.AUD	And not just because he'd been plastered on the wall with a thousand strokes.
+				Item_Pickup_Spin_Effect_From_Actor(kModelAnimationDetonatorWire, kActorMarcus, 0, 0);
 				Actor_Voice_Over(2320, kActorVoiceOver);
 				if (Game_Flag_Query(kFlagSadikIsReplicant)) {
 					Actor_Voice_Over(2330, kActorVoiceOver);
@@ -85,9 +149,7 @@ bool SceneScriptTB06::ClickedOnActor(int actorId) {
 				}
 				Actor_Voice_Over(2350, kActorVoiceOver);
 				Actor_Clue_Acquire(kActorMcCoy, kClueDetonatorWire, true, -1);
-				return true;
 			}
-			Actor_Says(kActorMcCoy, 8665, 13);
 			return false;
 		}
 	}
@@ -101,7 +163,11 @@ bool SceneScriptTB06::ClickedOnItem(int itemId, bool a2) {
 			Actor_Clue_Acquire(kActorMcCoy, kClueDogCollar1, true, -1);
 			Item_Pickup_Spin_Effect(kModelAnimationDogCollar, 341, 368);
 			Item_Remove_From_World(kItemDogCollar);
-			Actor_Voice_Over(4160, kActorVoiceOver);
+			if (_vm->_cutContent) {
+				Actor_Says(kActorMcCoy, 8790, 13); //00-8790.AUD	A dog collar.
+			} else {
+				Actor_Voice_Over(4160, kActorVoiceOver);
+			}
 			Game_Flag_Set(kFlagTB06DogCollarTaken);
 			return true;
 		}
@@ -109,18 +175,24 @@ bool SceneScriptTB06::ClickedOnItem(int itemId, bool a2) {
 	if (itemId == kItemKitchenBox) {
 		if (!Loop_Actor_Walk_To_Item(kActorMcCoy, kItemKitchenBox, 12, true, false)) {
 			Actor_Face_Item(kActorMcCoy, kItemKitchenBox, true);
-			Actor_Clue_Acquire(kActorMcCoy, kClueKingstonKitchenBox1, true, -1);
-			Item_Remove_From_World(kItemKitchenBox);
-			Item_Pickup_Spin_Effect(kModelAnimationKingstonKitchenBox, 390, 368);
-			Actor_Says(kActorMcCoy, 8775, kAnimationModeTalk);
-			Game_Flag_Set(kFlagTB06KitchenBoxTaken);
-			return true;
-		}
-	}
-	if (itemId == kItemChopstickWrapper) { // this item is not here, it is in RC51
-		if (!Loop_Actor_Walk_To_Item(kActorMcCoy, kItemChopstickWrapper, 12, true, false)) {
-			Actor_Face_Item(kActorMcCoy, kItemChopstickWrapper, true);
-			Actor_Says(kActorMcCoy, 5285, kAnimationModeTalk);
+			if (_vm->_cutContent) {
+				if (!Actor_Clue_Query(kActorMcCoy, kClueTyrellGuardInterview)) {
+					Actor_Says(kActorMcCoy, 8775, kAnimationModeTalk);
+					Actor_Says(kActorMcCoy, 8525, 13); // 00-8525.AUD	Hmph.
+				} else {
+					Actor_Clue_Acquire(kActorMcCoy, kClueKingstonKitchenBox1, true, -1);
+					Item_Remove_From_World(kItemKitchenBox);
+					Item_Pickup_Spin_Effect(kModelAnimationKingstonKitchenBox, 390, 368);
+					Actor_Says(kActorMcCoy, 8775, kAnimationModeTalk);
+					Game_Flag_Set(kFlagTB06KitchenBoxTaken);
+				}
+			} else {
+				Actor_Clue_Acquire(kActorMcCoy, kClueKingstonKitchenBox1, true, -1);
+				Item_Remove_From_World(kItemKitchenBox);
+				Item_Pickup_Spin_Effect(kModelAnimationKingstonKitchenBox, 390, 368);
+				Actor_Says(kActorMcCoy, 8775, kAnimationModeTalk);
+				Game_Flag_Set(kFlagTB06KitchenBoxTaken);
+			}
 			return true;
 		}
 	}
@@ -129,11 +201,25 @@ bool SceneScriptTB06::ClickedOnItem(int itemId, bool a2) {
 	 || itemId == kItemDeadDogB
 	 || itemId == kItemDeadDogC
 	) {
-		if (!Loop_Actor_Walk_To_Item(kActorMcCoy, kItemDeadDogA, 24, true, false)) {
-			Actor_Face_Item(kActorMcCoy, kItemDeadDogA, true);
-			Actor_Voice_Over(2380, kActorVoiceOver);
-			Actor_Voice_Over(2390, kActorVoiceOver);
-			Actor_Voice_Over(2400, kActorVoiceOver);
+		if (!Loop_Actor_Walk_To_XYZ(kActorMcCoy, -27.97f, 148.68f, -659.41f, 12, true, false, false)) {
+			if (!Game_Flag_Query(kFlagDeadDogsTalk)) {
+				Actor_Face_Item(kActorMcCoy, kItemDeadDogA, true);
+				Actor_Voice_Over(2380, kActorVoiceOver);
+				Actor_Voice_Over(2390, kActorVoiceOver);
+				Actor_Voice_Over(2400, kActorVoiceOver);
+				// Added in some lines for when McCoy examines the dead dogs.
+				if (_vm->_cutContent) {
+					Game_Flag_Set(kFlagDeadDogsTalk);
+					if (Actor_Query_Is_In_Current_Set(kActorPhotographer)) {
+						Actor_Face_Actor(kActorMcCoy, kActorPhotographer, true);
+						Actor_Face_Actor(kActorPhotographer, kActorMcCoy, true);
+						Actor_Says(kActorMcCoy, 8516, kAnimationModeTalk); //00-8516.AUD	Any idea if they were real dogs?
+						Actor_Says(kActorPhotographer, 60, kAnimationModeTalk); //37-0060.AUD	I've hit a brick, McCoy. You're running this investigation, right?
+					}
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 8630, 12);  // What a waste
+			}
 			return true;
 		}
 	}
@@ -153,6 +239,13 @@ bool SceneScriptTB06::ClickedOnExit(int exitId) {
 }
 
 bool SceneScriptTB06::ClickedOn2DRegion(int region) {
+	// Made it so the player can now click on the burn marks on the wall and McCoy comments on it.
+	if (_vm->_cutContent) {
+		Actor_Face_Object(kActorMcCoy, "SMUDGE_GLASS01", true);
+		Actor_Says(kActorMcCoy, 5285, 13);
+		Unclickable_Object("SMUDGE_GLASS01");
+		return true;
+	}
 	return false;
 }
 
@@ -161,7 +254,11 @@ void SceneScriptTB06::SceneFrameAdvanced(int frame) {
 		Sound_Play(kSfxLABMISC5, Random_Query(52, 52), 0, 0, 50);
 	}
 	if (frame == 63) {
-		Sound_Play(kSfxTBDOOR1,  Random_Query(55, 55), 0, 0, 50);
+		if (_vm->_cutContent) {
+			Sound_Play(kSfxTBDOOR2,  Random_Query(55, 55), 0, 0, 50);
+		} else {
+			Sound_Play(kSfxTBDOOR1,  Random_Query(55, 55), 0, 0, 50);
+		}
 	}
 	//return true;
 }
@@ -193,20 +290,71 @@ void SceneScriptTB06::PlayerWalkedIn() {
 			AI_Movement_Track_Pause(kActorPhotographer);
 			Actor_Face_Actor(kActorMcCoy, kActorPhotographer, true);
 			Actor_Face_Actor(kActorPhotographer, kActorMcCoy, true);
-			Actor_Says(kActorPhotographer, 0, kAnimationModeTalk);
-			Actor_Says(kActorMcCoy, 5295, kAnimationModeTalk);
-			Actor_Face_Actor(kActorPhotographer, kActorMarcus, true);
-			Actor_Says(kActorPhotographer, 10, kAnimationModeTalk);
-			AI_Movement_Track_Unpause(kActorPhotographer);
+			Actor_Says(kActorPhotographer, 0, kAnimationModeTalk); //37-0000.AUD	I've seen worse but not by much.
+			if (_vm->_cutContent) {
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+					Actor_Says(kActorMcCoy, 6985, 16); //00-6985.AUD	Got the straight scoop for me or what?
+					Delay(1500);
+					Actor_Says(kActorPhotographer, 50, kAnimationModeTalk); //37-0050.AUD	Yeah, I dug up a couple of leads, let me clue you in.
+					Actor_Says(kActorMcCoy, 6990, 18); //00-6990.AUD	Enlighten me.
+					Actor_Says(kActorPhotographer, 90, kAnimationModeTalk); //37-0090.AUD	Gaff said you didn't need to hear this but I guess you deserve to know.
+					Actor_Says(kActorMcCoy, 4940, 13); //00-4940.AUD	Okay, let's have it.
+					Actor_Face_Actor(kActorPhotographer, kActorMarcus, true);
+					Actor_Says(kActorPhotographer, 10, kAnimationModeTalk); //37-0010.AUD	You could strain him through a sieve.
+					Actor_Face_Actor(kActorMcCoy, kActorPhotographer, true);
+					Actor_Face_Actor(kActorPhotographer, kActorMcCoy, true);
+					Delay(1000);
+					Actor_Face_Actor(kActorMcCoy, kActorMarcus, true);
+					Delay(1000);
+					Actor_Face_Actor(kActorMcCoy, kActorPhotographer, true);
+					Delay(1000);
+					Actor_Says(kActorMcCoy, 665, 16); //00-0665.AUD	Real funny, pal.
+					Actor_Says(kActorMcCoy, 4130, 18); //00-4130.AUD	Anything else?
+					Actor_Says(kActorPhotographer, 60, kAnimationModeTalk); //37-0060.AUD	I've hit a brick, McCoy. You're running this investigation, right?
+					AI_Movement_Track_Unpause(kActorPhotographer);
+				} else {
+					Actor_Says(kActorMcCoy, 5295, kAnimationModeTalk); //00-5295.AUD	Learn anything?
+					if (Actor_Query_Intelligence(kActorSadik) == 70
+					&& (Game_Flag_Query(kFlagGordoIsReplicant)
+					|| Game_Flag_Query(kFlagLucyIsReplicant))) {
+						Actor_Says(kActorPhotographer, 50, kAnimationModeTalk); //37-0050.AUD	Yeah, I dug up a couple of leads, let me clue you in.
+						Actor_Says(kActorMcCoy, 4940, 13); //00-4940.AUD	Okay, let's have it.
+						Delay(1000);
+						Actor_Says(kActorMcCoy, 8990, 14); //00-8990.AUD	What have you got there?
+						Player_Loses_Control();
+						Loop_Actor_Walk_To_Actor(kActorMcCoy, kActorPhotographer, 24, true, false);
+						Player_Gains_Control();
+						Actor_Change_Animation_Mode(kActorMcCoy, 23);
+						Actor_Change_Animation_Mode(kActorPhotographer, 23);
+						Delay(800);
+						Item_Pickup_Spin_Effect_From_Actor(kModelAnimationTyrellSalesPamphlet, kActorMcCoy, 0, 0);
+						Delay(800);
+						Actor_Says(kActorMcCoy, 8780, 13); //00-8780.AUD	A sales pamphlet.
+						Actor_Voice_Over(4280, kActorVoiceOver);
+						if (Game_Flag_Query(kFlagGordoIsReplicant)) {
+							Actor_Voice_Over(4290, kActorVoiceOver);
+							Actor_Clue_Acquire(kActorMcCoy, kClueTyrellSalesPamphletEntertainModel, true, -1);
+						} else if (Game_Flag_Query(kFlagLucyIsReplicant)) {
+							Actor_Voice_Over(4300, kActorVoiceOver);
+							Actor_Clue_Acquire(kActorMcCoy, kClueTyrellSalesPamphletLolita, true, -1);
+						}
+						Delay(1000);
+						Actor_Face_Actor(kActorMcCoy, kActorPhotographer, true);
+						Actor_Face_Actor(kActorPhotographer, kActorMcCoy, true);
+						Actor_Says(kActorMcCoy, 4130, 18); //00-4130.AUD	Anything else?
+					}
+					Actor_Says(kActorPhotographer, 70, kAnimationModeTalk); //37-0070.AUD	Zero that would interest you, detective.
+					AI_Movement_Track_Unpause(kActorPhotographer);
+				}
+			} else {
+				Actor_Says(kActorMcCoy, 5295, kAnimationModeTalk); //00-5295.AUD	Learn anything?
+				Actor_Face_Actor(kActorPhotographer, kActorMarcus, true);
+				Actor_Says(kActorPhotographer, 10, kAnimationModeTalk); //37-0010.AUD	You could strain him through a sieve.
+				AI_Movement_Track_Unpause(kActorPhotographer);
+			}
 		}
 		Game_Flag_Set(kFlagTB06Introduction);
-		//return true;
-		return;
-	}
-	if (Game_Flag_Query(kFlagNotUsed103)) {
-		Item_Remove_From_World(kItemDogCollar);
-		Item_Remove_From_World(kItemChopstickWrapper);
-		Item_Remove_From_World(kItemToyDog); // why? some unused branch
 		//return true;
 		return;
 	}
