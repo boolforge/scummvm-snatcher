@@ -179,8 +179,10 @@ bool SliceAnimations::PageFile::open(const Common::Path &name, int8 fileIdx) {
 		return false;
 
 	uint32 timestamp = _files[fileIdx].readUint32LE();
-	if (timestamp != _sliceAnimations->_timestamp)
+	if (timestamp != _sliceAnimations->_timestamp) {
+		_files[fileIdx].close();
 		return false;
+	}
 
 	if (!_sliceAnimations->_vm->_cutContent
 		|| (_pageOffsets.size() < _sliceAnimations->_pageCount) ) {

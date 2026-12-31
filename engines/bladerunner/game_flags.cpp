@@ -21,8 +21,6 @@
 
 #include "bladerunner/game_flags.h"
 
-#include "bladerunner/savefile.h"
-
 #include "common/debug.h"
 
 namespace BladeRunner {
@@ -44,6 +42,7 @@ void GameFlags::clear() {
 void GameFlags::setFlagCount(int count) {
 	assert(count > 0);
 
+	delete[] _flags;
 	_flagCount = count;
 	_flags = new uint32[count / 32 + 1]();
 
@@ -53,29 +52,29 @@ void GameFlags::setFlagCount(int count) {
 void GameFlags::set(int flag) {
 	assert(flag >= 0 && flag <= _flagCount);
 
-	_flags[flag / 32] |= (1 << (flag % 32));
+	_flags[flag / 32] |= (1u << (flag % 32));
 }
 
 void GameFlags::reset(int flag) {
 	assert(flag >= 0 && flag <= _flagCount);
 
-	_flags[flag / 32] &= ~(1 << (flag % 32));
+	_flags[flag / 32] &= ~(1u << (flag % 32));
 }
 
 bool GameFlags::query(int flag) const {
-	//debug("GameFlags::query(%d): %d", flag, !!(flags[flag / 32] & (1 << (flag % 32))));
+	//debug("GameFlags::query(%d): %d", flag, !!(flags[flag / 32] & (1u << (flag % 32))));
 	assert(flag >= 0 && flag <= _flagCount);
 
-	return !!(_flags[flag / 32] & (1 << (flag % 32)));
+	return !!(_flags[flag / 32] & (1u << (flag % 32)));
 }
 
-void GameFlags::save(SaveFileWriteStream &f) {
+void GameFlags::save(Common::WriteStream &f) {
 	for (int i = 0; i != _flagCount / 32 + 1; ++i) {
 		f.writeUint32LE(_flags[i]);
 	}
 }
 
-void GameFlags::load(SaveFileReadStream &f) {
+void GameFlags::load(Common::ReadStream &f) {
 	for (int i = 0; i != _flagCount / 32 + 1; ++i) {
 		_flags[i] = f.readUint32LE();
 	}

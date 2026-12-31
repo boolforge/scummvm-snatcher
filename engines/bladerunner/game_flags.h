@@ -23,11 +23,10 @@
 #define BLADERUNNER_GAME_FLAGS_H
 
 #include "common/scummsys.h"
+#include "common/stream.h"
 
 namespace BladeRunner {
 
-class SaveFileReadStream;
-class SaveFileWriteStream;
 
 class GameFlags {
 	uint32 *_flags;
@@ -44,8 +43,8 @@ public:
 	void reset(int flag);
 	bool query(int flag) const;
 
-	void save(SaveFileWriteStream &f);
-	void load(SaveFileReadStream &f);
+	void save(Common::WriteStream &f);
+	void load(Common::ReadStream &f);
 };
 
 } // End of namespace BladeRunner
