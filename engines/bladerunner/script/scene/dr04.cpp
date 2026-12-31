@@ -52,7 +52,13 @@ void SceneScriptDR04::InitializeScene() {
 	}
 
 	Ambient_Sounds_Remove_All_Non_Looping_Sounds(false);
-	Ambient_Sounds_Add_Looping_Sound(kSfxCTRAIN1, 50,    1,   1);
+	// Replaced China town rain with DNA row rain.
+	if (_vm->_cutContent) {
+		Ambient_Sounds_Add_Looping_Sound(kSfxDRRAIN1, 50,  0, 1);
+	} else {
+		Ambient_Sounds_Add_Looping_Sound(kSfxCTRAIN1, 50,  0, 1);
+	}
+	Ambient_Sounds_Add_Looping_Sound(kSfxDRRAIN1, 50,    1,   1);
 	Ambient_Sounds_Add_Looping_Sound(kSfxFIREBD1, 55, -100,   1);
 	Ambient_Sounds_Add_Looping_Sound(kSfxHUMMER1, 28, -100, 100);
 	Ambient_Sounds_Add_Speech_Sound(kActorBlimpGuy,  0, 10u, 260u, 17, 24, -100, 100, -101, -101, 1, 1);
@@ -111,7 +117,20 @@ bool SceneScriptDR04::ClickedOnActor(int actorId) {
 		if (Actor_Query_Goal_Number(kActorMoraji) == kGoalMorajiLayDown) {
 			if (!Loop_Actor_Walk_To_Waypoint(kActorMcCoy, 109, 0, true, true)) {
 				Actor_Face_Actor(kActorMcCoy, kActorMoraji, true);
-				Actor_Says(kActorMcCoy, 945, 13);
+				// Made it so you can now save Moraji life. In order to do this you have to as always shoot his handcuffs so he can escape.
+				// However if the player didn't waste time talking to Chew and went immediately to Dermo design, Moraji will get far enough from the explosion to survive.
+				// He will still be wounded but the injuries will not be fatal. Also McCoy will either show concern to Moraji or be indifferent based on his agenda.
+				// If Moraji survives he will give McCoy his DNA data, but only if McCoy was nice to him by calling him an ambulance.
+				if (_vm->_cutContent) {
+					if (Player_Query_Agenda() == kPlayerAgendaSurly
+					|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+						Actor_Says(kActorMcCoy, 3970, 15); //00-3970.AUD	Hey.
+					} else {
+						Actor_Says(kActorMcCoy, 2175, 14); //00-2175.AUD	Hold on, I'll get an ambulance out here.
+					}
+				} else {
+					Actor_Says(kActorMcCoy, 945, 13); //00-0945.AUD	Hold on. An ambulance will be coming.
+				}
 				Actor_Says(kActorMoraji, 0, kAnimationModeTalk);
 				Actor_Says(kActorMoraji, 10, kAnimationModeTalk);
 				Actor_Says(kActorMcCoy, 950, 13);
@@ -120,8 +139,32 @@ bool SceneScriptDR04::ClickedOnActor(int actorId) {
 				Actor_Says(kActorMcCoy, 955, 13);
 				Actor_Says_With_Pause(kActorMoraji, 40, 0.0f, kAnimationModeTalk);
 				Actor_Says(kActorMoraji, 50, kAnimationModeTalk);
-				Actor_Clue_Acquire(kActorMcCoy, kClueMorajiInterview, true, kActorMoraji);
-				Actor_Set_Goal_Number(kActorMoraji, kGoalMorajiDie);
+				if (_vm->_cutContent) {
+					Game_Flag_Set(kFlagMorajiTalkSuspects);
+					if (Actor_Clue_Query(kActorMcCoy, kClueChewInterview)) {
+						Actor_Clue_Acquire(kActorMcCoy, kClueMorajiInterview, true, kActorMoraji);
+					}
+				} else {
+					Actor_Clue_Acquire(kActorMcCoy, kClueMorajiInterview, true, kActorMoraji);
+				}
+				// Code which determines whether or not Moraji survives depending on whether you talked to Chew.
+				if (_vm->_cutContent) {
+					if (Game_Flag_Query(kFlagDR03ChewTalk1)
+					|| Game_Flag_Query(kFlagDR06Entered)
+					|| Game_Flag_Query(kFlagShoeshineManTalk)
+					|| Game_Flag_Query(kFlagGaffTalk)
+					|| Game_Flag_Query(kFlagGordoTalk1)
+					) {
+						Game_Flag_Set(kFlagMorajiDead);
+						Actor_Set_Goal_Number(kActorMoraji, kGoalMorajiDie);
+						CDB_Set_Crime(kClueMorajiInterview, kCrimeMorajiMurder);
+					} else {
+						Game_Flag_Set(kFlagMorajiAlive);
+						Actor_Set_Goal_Number(kActorMoraji, kGoalMorajiLives);
+					}
+				} else {
+					Actor_Set_Goal_Number(kActorMoraji, kGoalMorajiDie);
+				}
 				Actor_Set_Goal_Number(kActorOfficerGrayford, kGoalOfficerGrayfordArrivesToDR04); // Grayford arrives at scene of Moraji corpse
 				return true;
 			}
@@ -156,7 +199,18 @@ bool SceneScriptDR04::ClickedOnItem(int itemId, bool a2) {
 bool SceneScriptDR04::ClickedOnExit(int exitId) {
 	if (Actor_Query_Goal_Number(kActorMoraji) == kGoalMorajiLayDown) {
 		Actor_Force_Stop_Walking(kActorMcCoy);
-		Actor_Set_Goal_Number(kActorMoraji, kGoalMorajiDie);
+		if (_vm->_cutContent) {
+			if (Game_Flag_Query(kFlagDR03ChewTalk1)
+			|| Game_Flag_Query(kFlagDR06Entered)
+			|| Game_Flag_Query(kFlagShoeshineManTalk)
+			|| Game_Flag_Query(kFlagGaffTalk)
+			|| Game_Flag_Query(kFlagGordoTalk1)) {
+				Actor_Set_Goal_Number(kActorMoraji, kGoalMorajiDie);
+				CDB_Set_Crime(kClueDoorForced1, kCrimeMorajiMurder);
+			}
+		} else {
+			Actor_Set_Goal_Number(kActorMoraji, kGoalMorajiDie);
+		}
 		Actor_Set_Goal_Number(kActorOfficerGrayford, kGoalOfficerGrayfordArrivesToDR04);
 		return true;
 	}
@@ -183,7 +237,13 @@ bool SceneScriptDR04::ClickedOnExit(int exitId) {
 
 	if (exitId == 1) {
 		if (!Loop_Actor_Walk_To_XYZ(kActorMcCoy, -1067.0f, 7.18f, 421.0f, 0, true, false, false)) {
-			Game_Flag_Set(kFlagNotUsed232);
+			if (!Actor_Clue_Query(kActorMcCoy, kClueDoorForced1)) {
+				Actor_Voice_Over(0, kActorVoiceOver); // 99-0000.AUD	The lock had been forced.
+				Actor_Voice_Over(10, kActorVoiceOver); // 99-0010.AUD	Tyrell sub-cons might have been a little dingy...
+				Actor_Voice_Over(20, kActorVoiceOver); // 99-0020.AUD	But I didn't think they'd bust down their own doors, if they forgot their keys.
+				Actor_Clue_Acquire(kActorMcCoy, kClueDoorForced1, true, -1);
+				Delay(1000);
+			}
 			Game_Flag_Set(kFlagDR04toDR05);
 			Set_Enter(kSetDR05, kSceneDR05);
 		}
@@ -230,6 +290,9 @@ void SceneScriptDR04::SceneFrameAdvanced(int frame) {
 		Scene_Loop_Start_Special(kSceneLoopModeOnce, kDR04LoopDR04Explosion, true);
 		Music_Stop(4u);
 		Actor_Set_Goal_Number(kActorMoraji, kGoalMorajiPerished);
+		if (_vm->_cutContent) {
+			Scene_Exits_Enable();
+		}
 	} else {
 		if (Game_Flag_Query(kFlagDR05BombWillExplode)) {
 			Game_Flag_Reset(kFlagDR05BombWillExplode);
@@ -237,6 +300,9 @@ void SceneScriptDR04::SceneFrameAdvanced(int frame) {
 			Scene_Loop_Set_Default(kDR04LoopMainPostExplosion);
 			Scene_Loop_Start_Special(kSceneLoopModeOnce, kDR04LoopDR04Explosion, true);
 			Item_Remove_From_World(kItemBomb);
+			if (_vm->_cutContent) {
+				Scene_Exits_Enable();
+			}
 		}
 
 		switch (frame) {
@@ -250,6 +316,9 @@ void SceneScriptDR04::SceneFrameAdvanced(int frame) {
 					Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeCombatHit);
 				} else {
 					Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeHit);
+				}
+				if (_vm->_cutContent) {
+					Scene_Exits_Enable();
 				}
 			} else {
 				Sound_Play_Speech_Line(kActorMcCoy, 9905, 100, 0, 99);
@@ -266,7 +335,9 @@ void SceneScriptDR04::SceneFrameAdvanced(int frame) {
 			) {
 				Actor_Set_Goal_Number(kActorOfficerGrayford, kGoalOfficerGrayfordArrivesToDR04);
 			}
-			Scene_Exits_Enable();
+			// Removed code that enables the scene exits so you will have to talk to Moraji before you can leave the area.
+			// This is done so the player can't leave the area early which will trigger Morajis death animation.
+			// The exits will be enabled after either Moraji gives you the data or Grayford calls for backup.
 			break;
 
 		case 237:
@@ -299,9 +370,9 @@ void SceneScriptDR04::PlayerWalkedIn() {
 			Loop_Actor_Walk_To_XYZ(kActorMcCoy, -851.0f, 71.64f, 647.0f, 0, false, false, false);
 			Actor_Face_Heading(kActorMcCoy, 0, false);
 			Loop_Actor_Travel_Stairs(kActorMcCoy, 7, false, kAnimationModeIdle);
+			Footstep_Sound_Override_Off();
 			Loop_Actor_Walk_To_XYZ(kActorMcCoy, -774.85f, 7.18f, 386.67f, 0, false, false, false);
 			Actor_Set_Immunity_To_Obstacles(kActorMcCoy, false);
-			Footstep_Sound_Override_Off();
 		}
 	}
 	Game_Flag_Reset(kFlagDR01toDR04);

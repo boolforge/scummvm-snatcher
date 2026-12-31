@@ -49,6 +49,7 @@ void SceneScriptDR06::InitializeScene() {
 	if (Game_Flag_Query(kFlagDR06JesterActive)) {
 		Overlay_Play("DR06OVER", 1, true, false, 0);
 		Ambient_Sounds_Add_Looping_Sound(kSfxJESTMOV1, 47, -75, 0);
+		Ambient_Sounds_Add_Looping_Sound(kSfxJESTMUS1, 47, -75, 0);
 	} else {
 		Overlay_Play("DR06OVER", 0, true, false, 0);
 	}
@@ -78,16 +79,45 @@ bool SceneScriptDR06::ClickedOn3DObject(const char *objectName, bool a2) {
 	if (Object_Query_Click("BOX16", objectName)) {
 		Loop_Actor_Walk_To_XYZ(kActorMcCoy, -743.0f, 136.6f, -1091.0f, 0, true, false, false);
 		Actor_Face_Object(kActorMcCoy, "BOX16", true);
+		if (_vm->_cutContent) {
+			Actor_Change_Animation_Mode(kActorMcCoy, 23);
+			Delay(800);
+		}
 		if (!Game_Flag_Query(kFlagDR06JesterActive)) {
 			Overlay_Play("DR06OVER", 1, true, true, 0);
 			Ambient_Sounds_Add_Looping_Sound(kSfxJESTMOV1, 47, -75, 0);
+			if (_vm->_cutContent) {
+				Ambient_Sounds_Add_Looping_Sound(kSfxJESTMUS1, 47, -75, 0);
+			}
 			Game_Flag_Set(kFlagDR06JesterActive);
 		} else {
 			Overlay_Play("DR06OVER", 0, true, true, 0);
 			Ambient_Sounds_Remove_Looping_Sound(kSfxJESTMOV1, 0u);
+			if (_vm->_cutContent) {
+				Ambient_Sounds_Remove_Looping_Sound(kSfxJESTMUS1, 0u);
+			}
 			Game_Flag_Reset(kFlagDR06JesterActive);
 		}
 		return true;
+	}
+	// Made it so if you click on the ashtray and Lucy is a replicant you find the Lucy incept photo.
+	if (_vm->_cutContent) {
+		if (Object_Query_Click("X2_ASHTRAY", objectName)) {
+			if (!Loop_Actor_Walk_To_XYZ(kActorMcCoy, -645.03, 136.84, -1111.44, 0, true, false, false)) {
+				Actor_Face_Object(kActorMcCoy, "X2_ASHTRAY", true);
+				if (Game_Flag_Query(kFlagLucyIsReplicant)
+				&& !Actor_Clue_Query(kActorMcCoy, kClueLucyIncept)) {
+					Actor_Change_Animation_Mode(kActorMcCoy, 23);
+					Delay(800);
+					Item_Pickup_Spin_Effect(kModelAnimationPhoto, 365, 344);
+					Delay(800);
+					Actor_Voice_Over(4040, kActorVoiceOver);
+					Actor_Clue_Acquire(kActorMcCoy, kClueLucyIncept, true, -1);
+				} else {
+					Actor_Says(kActorMcCoy, 8525, 13); // 00-8525.AUD	Hmph.
+				}
+			}
+		}
 	}
 
 	if (Object_Query_Click("X2_MON01A04", objectName)) {
@@ -97,6 +127,12 @@ bool SceneScriptDR06::ClickedOn3DObject(const char *objectName, bool a2) {
 		} else {
 			if (!Loop_Actor_Walk_To_XYZ(kActorMcCoy, -684.94f, 136.6f, -1136.12f, 0, true, false, false)) {
 				Actor_Face_Object(kActorMcCoy, "X2_MON01A04", true);
+				if (_vm->_cutContent) {
+					Actor_Change_Animation_Mode(kActorMcCoy, 23);
+					Delay(800);
+					Sound_Play(kSfxSPNBEEP9, 50, 0, 0, 50);
+					Delay(800);
+				}
 				Actor_Says(kActorAnsweringMachine, 10, kAnimationModeTalk);
 				Actor_Says(kActorAnsweringMachine, 20, kAnimationModeTalk);
 				Actor_Says(kActorAnsweringMachine, 30, kAnimationModeTalk);
@@ -108,9 +144,23 @@ bool SceneScriptDR06::ClickedOn3DObject(const char *objectName, bool a2) {
 				Actor_Says(kActorSebastian, 40, kAnimationModeTalk);
 				Actor_Says(kActorSebastian, 50, kAnimationModeTalk);
 				Actor_Says(kActorAnsweringMachine, 40, kAnimationModeTalk);
-				Actor_Says(kActorMcCoy, 1030, 13);
+				if (_vm->_cutContent) {
+					if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+						Actor_Says(kActorMcCoy, 6420, 14); //00-6420.AUD	Not right now.
+					} else {
+						Actor_Says(kActorMcCoy, 1030, 13); //00-1030.AUD	Not right now, thanks.
+					}
+				} else {
+					Actor_Says(kActorMcCoy, 1030, 13);
+				}
 				Actor_Says(kActorAnsweringMachine, 50, kAnimationModeTalk);
-				Actor_Clue_Acquire(kActorMcCoy, kClueAnsweringMachineMessage, true, kActorAnsweringMachine);
+				if (_vm->_cutContent) {
+					Actor_Change_Animation_Mode(kActorMcCoy, 23);
+					Delay(800);
+					Sound_Play(kSfxSPNBEEP9, 50, 0, 0, 50);
+					Delay(800);
+				}
+				Actor_Clue_Acquire(kActorMcCoy, kClueAnsweringMachineMessage, true, kActorSebastian);
 			}
 		}
 		return true;
@@ -119,7 +169,48 @@ bool SceneScriptDR06::ClickedOn3DObject(const char *objectName, bool a2) {
 	if (Object_Query_Click("X2_MON01D01", objectName)) {
 		if (!Loop_Actor_Walk_To_XYZ(kActorMcCoy, -645.34f, 136.6f, -1047.37f, 0, true, false, false)) {
 			Actor_Face_Heading(kActorMcCoy, 329, false);
-			if ( Actor_Clue_Query(kActorMcCoy, kClueFolder)
+			// Made it so Luther and Lances vidphone won't work if you have affection towards Dektora and you haven't met her yet in act 4.
+			// This will get the player to go to Taffys to use the phone the phone there instead and that's when they will meet up with Dektora.
+			// I did this because I would really like the player to see this scene especially after putting a lot of time and effort into restoring it.
+			if (_vm->_cutContent) {
+				if (Actor_Clue_Query(kActorMcCoy, kClueFolder)
+				&& Actor_Clue_Query(kActorMcCoy, kClueGuzzaFramedMcCoy)
+				&& !Game_Flag_Query(kFlagCallWithGuzza)) {
+					if (Global_Variable_Query(kVariableAffectionTowards) == kAffectionTowardsDektora
+					&& !Actor_Clue_Query(kActorDektora, kClueMcCoyRetiredZuben)
+					&& !Actor_Clue_Query(kActorDektora, kClueMcCoyRetiredLucy)
+					&& !Actor_Clue_Query(kActorDektora, kClueMcCoyRetiredGordo)) {
+						Actor_Change_Animation_Mode(kActorMcCoy, 23);
+						Delay(800);
+						Sound_Play(kSfxSPNBEEP9, 50, 0, 0, 50);
+						Delay(2000);
+						Actor_Says(kActorMcCoy, 170, 13); //00-0170.AUD	Damn.
+						Actor_Says(kActorMcCoy, 8575, 14); // More useless junk.
+						Delay(2000);
+						Actor_Says(kActorMcCoy, 8525, kAnimationModeTalk); // generic "hmph"
+						Delay(1000);
+						Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
+						Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+						Game_Flag_Set(kFlagNR01toNR02);
+						Set_Enter(kSetNR02, kSceneNR02);
+					} else {
+						Actor_Change_Animation_Mode(kActorMcCoy, 23);
+						Delay(800);
+						Actor_Set_Goal_Number(kActorMcCoy, kGoalMcCoyCallWithGuzza);
+						Game_Flag_Set(kFlagCallWithGuzza);
+					}
+				} else if (!Game_Flag_Query(kFlagDR06VidphoneChecked)) {
+					Actor_Voice_Over(770, kActorVoiceOver);
+					Actor_Voice_Over(780, kActorVoiceOver);
+					Actor_Voice_Over(790, kActorVoiceOver);
+					if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+						Actor_Voice_Over(800, kActorVoiceOver); //99-0800.AUD	No wonder this sucker was on the blink.
+					}
+					Game_Flag_Set(kFlagDR06VidphoneChecked);
+				} else {
+					Actor_Says(kActorMcCoy, 8570, 13);
+				}
+			} else if ( Actor_Clue_Query(kActorMcCoy, kClueFolder)
 			 &&  Actor_Clue_Query(kActorMcCoy, kClueGuzzaFramedMcCoy)
 			 && !Game_Flag_Query(kFlagCallWithGuzza)
 			) {
@@ -153,7 +244,41 @@ bool SceneScriptDR06::ClickedOn3DObject(const char *objectName, bool a2) {
 		Loop_Actor_Walk_To_XYZ(kActorMcCoy, -655.57f, 136.6f, -1092.64f, 0, true, false, false);
 		Actor_Face_Object(kActorMcCoy, "X2KEYBRD02", true);
 		Actor_Voice_Over(830, kActorVoiceOver);
-		Actor_Voice_Over(840, kActorVoiceOver);
+		if (_vm->_cutContent) {
+			if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+				Actor_Voice_Over(840, kActorVoiceOver);
+			}
+			if (!Actor_Clue_Query(kActorMcCoy, kClueEnvelope)
+			&& !Game_Flag_Query(kFlagLutherLanceIsReplicant)) {
+				Delay(1000);
+				Actor_Says(kActorMcCoy, 8525, 13); // 00-8525.AUD	Hmph.
+				Actor_Change_Animation_Mode(kActorMcCoy, 23);
+				Delay(800);
+				Item_Pickup_Spin_Effect(kModelAnimationEnvelope, 451, 333);
+				Delay(800);
+				Actor_Says(kActorMcCoy, 8800, 13); //00-8800.AUD	An envelope full of money.
+				Actor_Voice_Over(850, kActorVoiceOver);
+				Actor_Voice_Over(860, kActorVoiceOver);
+				Actor_Clue_Acquire(kActorMcCoy, kClueEnvelope, true, kActorLance);
+				Actor_Voice_Over(870, kActorVoiceOver); //99-0870.AUD	But I didn't expect to find hundreds of chinyen inside.
+				if (Player_Query_Agenda() == kPlayerAgendaSurly
+				|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+					Delay(1000);
+					Actor_Says(kActorMcCoy, 8525, 13); // 00-8525.AUD	Hmph.
+					Actor_Change_Animation_Mode(kActorMcCoy, 23);
+					Delay(2000);
+					Actor_Voice_Over(3480, kActorVoiceOver); //99-3480.AUD	Yeah, what a difference a day makes.
+					if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+						Global_Variable_Increment(kVariableChinyen, 200);
+					}
+					Delay(1000);
+				} else {
+					Actor_Voice_Over(880, kActorVoiceOver); //99-0880.AUD	I didn't know what it was for but I'd bet the farm it wasn't on Runciter's books.
+				}
+			}
+		} else {
+			Actor_Voice_Over(840, kActorVoiceOver);
+		}
 		Game_Flag_Set(kFlagDR06KeyboardChecked);
 		return true;
 	}
@@ -167,24 +292,102 @@ bool SceneScriptDR06::ClickedOn3DObject(const char *objectName, bool a2) {
 			}
 
 			if (!Game_Flag_Query(kFlagDR06MannequinHeadOpen)) {
-				Overlay_Play("DR06OVR2", 0, true, false, 0);
-				Game_Flag_Set(kFlagDR06MannequinHeadOpen);
-				Sound_Play(kSfxCEMENTL1, 100, 0, 0, 50);
-				if (!Actor_Clue_Query(kActorMcCoy, kClueEnvelope)) {
+				if (_vm->_cutContent) {
+					Actor_Change_Animation_Mode(kActorMcCoy, 23);
+					Delay(800);
+					Overlay_Play("DR06OVR2", 0, true, false, 0);
+					Game_Flag_Set(kFlagDR06MannequinHeadOpen);
+					Sound_Play(kSfxCEMENTL1, 100, 0, 0, 50);
+					Delay(800);
+				} else {
+					Overlay_Play("DR06OVR2", 0, true, false, 0);
+					Game_Flag_Set(kFlagDR06MannequinHeadOpen);
+					Sound_Play(kSfxCEMENTL1, 100, 0, 0, 50);
+				}
+				if (_vm->_cutContent) {
+					if (!Actor_Clue_Query(kActorMcCoy, kClueEnvelope)
+					&& Game_Flag_Query(kFlagLutherLanceIsReplicant)) {
+						Item_Pickup_Spin_Effect(kModelAnimationEnvelope, 171, 280);
+						Actor_Says(kActorMcCoy, 8800, 13); //00-8800.AUD	An envelope full of money.
+						Delay(800);
+						Actor_Voice_Over(850, kActorVoiceOver);
+						Actor_Voice_Over(860, kActorVoiceOver);
+						Actor_Voice_Over(870, kActorVoiceOver); //99-0870.AUD	But I didn't expect to find hundreds of chinyen inside.
+						Actor_Clue_Acquire(kActorMcCoy, kClueEnvelope, true, kActorLance);
+						if (Player_Query_Agenda() == kPlayerAgendaSurly
+						|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+							Delay(1000);
+							Actor_Says(kActorMcCoy, 8525, -1); // 00-8525.AUD	Hmph.
+							Actor_Change_Animation_Mode(kActorMcCoy, 23);
+							Delay(2000);
+							Actor_Voice_Over(3480, kActorVoiceOver); //99-3480.AUD	Yeah, what a difference a day makes.
+							if (Query_Difficulty_Level() != kGameDifficultyEasy) {
+								Global_Variable_Increment(kVariableChinyen, 200);
+							}
+						} else {
+							Actor_Voice_Over(880, kActorVoiceOver); //99-0880.AUD	I didn't know what it was for but I'd bet the farm it wasn't on Runciter's books.
+						}
+						if (Player_Query_Agenda() == kPlayerAgendaSurly
+						|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+							Actor_Change_Animation_Mode(kActorMcCoy, 23);
+							Delay(800);
+							Overlay_Remove("DR06OVR2");
+							Game_Flag_Reset(kFlagDR06MannequinHeadOpen);
+							Sound_Play(kSfxCEMENTL1, 100, 0, 0, 50);
+							Delay(800);
+							Actor_Says(kActorMcCoy, 8525, -1); // 00-8525.AUD	Hmph.
+							Actor_Change_Animation_Mode(kActorMcCoy, 23);
+							Delay(800);
+							Overlay_Play("DR06OVR2", 0, true, false, 0);
+							Game_Flag_Set(kFlagDR06MannequinHeadOpen);
+							Sound_Play(kSfxBIGPOT3, 100, 0, 0, 50);
+							Unclickable_Object("X2_TORSO04HIRES");
+							Delay(1500);
+							Actor_Says(kActorMcCoy, 7275, 14); //  00-7275.AUD	Sometimes I just can't help myself.
+						}
+					} else if (Player_Query_Agenda() == kPlayerAgendaSurly
+					|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+						Delay(800);
+						Actor_Change_Animation_Mode(kActorMcCoy, 23);
+						Delay(800);
+						Overlay_Remove("DR06OVR2");
+						Game_Flag_Reset(kFlagDR06MannequinHeadOpen);
+						Sound_Play(kSfxCEMENTL1, 100, 0, 0, 50);
+						Delay(800);
+						Actor_Says(kActorMcCoy, 8525, -1); // 00-8525.AUD	Hmph.
+						Actor_Change_Animation_Mode(kActorMcCoy, 23);
+						Delay(800);
+						Overlay_Play("DR06OVR2", 0, true, false, 0);
+						Game_Flag_Set(kFlagDR06MannequinHeadOpen);
+						Sound_Play(kSfxBIGPOT3, 100, 0, 0, 50);
+						Unclickable_Object("X2_TORSO04HIRES");
+						Delay(1500);
+						Actor_Says(kActorMcCoy, 7275, 14); //  00-7275.AUD	Sometimes I just can't help myself.
+					}
+				} else if (!Actor_Clue_Query(kActorMcCoy, kClueEnvelope)) {
 					Actor_Voice_Over(850, kActorVoiceOver);
 					Item_Pickup_Spin_Effect(kModelAnimationEnvelope, 171, 280);
 					Actor_Voice_Over(860, kActorVoiceOver);
-					Actor_Voice_Over(870, kActorVoiceOver);
-					Actor_Voice_Over(880, kActorVoiceOver);
+					Actor_Voice_Over(870, kActorVoiceOver); //99-0870.AUD	But I didn't expect to find hundreds of chinyen inside.
+					Actor_Voice_Over(880, kActorVoiceOver); //99-0880.AUD	I didn't know what it was for but I'd bet the farm it wasn't on Runciter's books.
 					Actor_Clue_Acquire(kActorMcCoy, kClueEnvelope, true, kActorLance);
 					if (Query_Difficulty_Level() != kGameDifficultyEasy) {
 						Global_Variable_Increment(kVariableChinyen, 200);
 					}
 				}
 			} else {
-				Overlay_Remove("DR06OVR2");
-				Game_Flag_Reset(kFlagDR06MannequinHeadOpen);
-				Sound_Play(kSfxCEMENTL2, 100, 0, 0, 50);
+				if (_vm->_cutContent) {
+					Actor_Change_Animation_Mode(kActorMcCoy, 23);
+					Delay(800);
+					Overlay_Remove("DR06OVR2");
+					Game_Flag_Reset(kFlagDR06MannequinHeadOpen);
+					Sound_Play(kSfxCEMENTL1, 100, 0, 0, 50);
+					Delay(800);
+				} else {
+					Overlay_Remove("DR06OVR2");
+					Game_Flag_Reset(kFlagDR06MannequinHeadOpen);
+					Sound_Play(kSfxCEMENTL2, 100, 0, 0, 50);
+				}
 			}
 
 			Global_Variable_Increment(kVariableDR06MannequinHeadOpened, 1);
@@ -233,8 +436,11 @@ if (_vm->_cutContent) {
 		if (!Game_Flag_Query(kFlagMcCoyCommentsOnStatues) && (region == 0 || region == 1 || region == 2) ) {
 			Game_Flag_Set(kFlagMcCoyCommentsOnStatues);
 			Actor_Face_Heading(kActorMcCoy, 88, true);
-			Actor_Voice_Over(810, kActorVoiceOver);
-			Actor_Voice_Over(820, kActorVoiceOver);
+			if (Player_Query_Agenda() != kPlayerAgendaPolite) {
+				Actor_Voice_Over(820, kActorVoiceOver); //99-0820.AUD	I didn't know art from Kipple but I did know that real people were never that perfect.
+			} else {
+				Actor_Voice_Over(810, kActorVoiceOver); //99-0810.AUD	They certainly looked good.
+			}
 			Scene_2D_Region_Remove(0);
 			Scene_2D_Region_Remove(1);
 			Scene_2D_Region_Remove(2);
@@ -251,6 +457,9 @@ void SceneScriptDR06::ActorChangedGoal(int actorId, int newGoal, int oldGoal, bo
 }
 
 void SceneScriptDR06::PlayerWalkedIn() {
+	if (_vm->_cutContent) {
+		Game_Flag_Set(kFlagDR06Entered);
+	}
 	if (Game_Flag_Query(kFlagDR04toDR06)) {
 		if (_vm->_cutContent) {
 			ADQ_Add(kActorAnsweringMachine, 60, kAnimationModeTalk);
