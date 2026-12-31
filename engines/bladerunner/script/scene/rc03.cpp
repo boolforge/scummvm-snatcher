@@ -243,7 +243,20 @@ bool SceneScriptRC03::ClickedOnExit(int exitId) {
 	}
 	if (exitId == 4) { // To Bullet Bob's
 		if (!Loop_Actor_Walk_To_XYZ(kActorMcCoy, -22.0f, 1.0f, -63.0f, 0, true, false, false)) {
-			if (Global_Variable_Query(kVariableChapter) == 3
+			// Made it so Bobs shop is open in act 3
+			if (_vm->_cutContent)  {
+				if (Global_Variable_Query(kVariableChapter) == 5
+				|| Game_Flag_Query(kFlagOfficerLearyBobMeeting)
+				|| Game_Flag_Query(kFlagBulletBobArrested)
+				|| Game_Flag_Query(kFlagBobAttackedMcCoy)
+				|| Actor_Query_Goal_Number(kActorBulletBob) >= kGoalBulletBobGone
+				|| Actor_Clue_Query(kActorMcCoy, kClueCrystalRetiredBob)
+				|| Actor_Clue_Query(kActorMcCoy, kClueBobShotInColdBlood)) {
+					Actor_Says(kActorMcCoy, 7815, 15); //00-7815.AUD	No.
+				} else {
+					Set_Enter(kSetRC04, kSceneRC04);
+				}
+			} else if (Global_Variable_Query(kVariableChapter) == 3
 			 || Global_Variable_Query(kVariableChapter) == 5
 			 || Game_Flag_Query(kFlagBulletBobDead)
 			) {
@@ -292,9 +305,6 @@ void SceneScriptRC03::talkWithSteele() {
 	Actor_Says(kActorSteele, 1840, kAnimationModeTalk);
 	Actor_Says(kActorMcCoy, 4820, 12);
 	Actor_Says(kActorSteele, 1850, kAnimationModeTalk);
-	if (_vm->_cutContent) {
-		Actor_Says(kActorMcCoy, 4825, 13);
-	}
 	Actor_Says(kActorSteele, 1950, kAnimationModeTalk);
 	Actor_Says(kActorMcCoy, 4835, 14);
 	Actor_Says(kActorSteele, 1960, kAnimationModeTalk);
@@ -305,61 +315,141 @@ void SceneScriptRC03::talkWithSteele() {
 }
 
 void SceneScriptRC03::PlayerWalkedIn() {
-	if (Actor_Query_Goal_Number(kActorIzo) == kGoalIzoWaitingAtRC03) {
+	if (_vm->_cutContent) {
+		if (Actor_Query_Goal_Number(kActorIzo) == kGoalIzoWaitingAtRC03) {
+			Scene_Exits_Disable();
+			if (Game_Flag_Query(kFlagUG01toRC03)) {
+				// Music will play during the confrontation with Izo.
+				if (Game_Flag_Query(kFlagIzoIsReplicant)) {
+					Music_Play(kMusicBeating1, 71, 0, 0, -1, kMusicLoopPlayOnce, 2);
+					Player_Set_Combat_Mode(false);
+					Player_Loses_Control();
+					Actor_Set_At_XYZ(kActorMcCoy, 147.51f, -4.0f, 166.48f, 500);
+					Actor_Put_In_Set(kActorIzo, kSetRC03);
+					Actor_Set_At_XYZ(kActorIzo, 196.0f, -4.0f, 184.0f, 775);
+					Actor_Face_Actor(kActorIzo, kActorMcCoy, true);
+					Actor_Face_Actor(kActorMcCoy, kActorIzo, true);
+					Actor_Change_Animation_Mode(kActorIzo, kAnimationModeCombatIdle);
+					Actor_Says_With_Pause(kActorIzo, 630, 0.0f, -1); // TODO: A bug? why is animation mode set as -1? and why is "With_Pause" version used?
+					Actor_Says_With_Pause(kActorIzo, 640, 0.0f, -1); // TODO: A bug? why is animation mode set as -1? and why is "With_Pause" version used?
+					Actor_Says_With_Pause(kActorIzo, 650, 0.0f, -1); // TODO: A bug? why is animation mode set as -1? and why is "With_Pause" version used?
+					if (Actor_Query_Goal_Number(kActorIzo) != kGoalIzoDie
+						&& Actor_Query_Goal_Number(kActorIzo) != kGoalIzoDieHidden
+						&& Actor_Query_Goal_Number(kActorIzo) != kGoalIzoRC03RanAwayDone
+						&& Actor_Query_Goal_Number(kActorIzo) != kGoalIzoEscape
+						&& Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleShootIzo
+						&& Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleIzoBlockedByMcCoy
+						&& Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleLeaveRC03
+						&& Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleGoToPoliceStation
+					) {
+						if (Player_Query_Agenda() != kPlayerAgendaSurly
+						&& Player_Query_Agenda() != kPlayerAgendaErratic) {
+							AI_Movement_Track_Flush(kActorSteele);
+							AI_Movement_Track_Append_Run(kActorSteele, 202, 0);
+							AI_Movement_Track_Append_Run(kActorSteele, 203, 0);
+							AI_Movement_Track_Repeat(kActorSteele);
+							Sound_Play(kSfxSHOTCOK1, 75, 0, 0, 50);
+							Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
+							Loop_Actor_Walk_To_XYZ(kActorIzo, 180.0f, -4.0f, 184.0f, 0, false, false, false);
+							Actor_Change_Animation_Mode(kActorIzo, kAnimationModeCombatAttack);
+							Actor_Set_Goal_Number(kActorSteele, kGoalSteeleIzoBlockedByMcCoy);
+							Player_Gains_Control();
+							Game_Flag_Set(kFlagIzoBlockedByMcCoy);
+						} else {
+							Actor_Set_Goal_Number(kActorSteele, kGoalSteeleApprehendIzo);
+							Player_Gains_Control();
+							Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeDodge);
+							Loop_Actor_Walk_To_XYZ(kActorIzo, 180.0f, -4.0f, 184.0f, 0, false, false, false);
+							Actor_Change_Animation_Mode(kActorIzo, kAnimationModeCombatAttack);
+						}
+					}
+				} else {
+					Player_Set_Combat_Mode(false);
+					Player_Loses_Control();
+					Actor_Set_At_XYZ(kActorMcCoy, 147.51f, -4.0f, 166.48f, 500);
+					Actor_Put_In_Set(kActorIzo, kSetRC03);
+					Actor_Set_At_XYZ(kActorIzo, 196.0f, -4.0f, 184.0f, 775);
+					Actor_Face_Actor(kActorIzo, kActorMcCoy, true);
+					Actor_Face_Actor(kActorMcCoy, kActorIzo, true);
+					Actor_Says(kActorMcCoy, 8950, 14); //00-8950.AUD	Hold it right there!
+					if (Actor_Query_Goal_Number(kActorIzo) != kGoalIzoDie
+						&& Actor_Query_Goal_Number(kActorIzo) != kGoalIzoDieHidden
+						&& Actor_Query_Goal_Number(kActorIzo) != kGoalIzoRC03RanAwayDone
+						&& Actor_Query_Goal_Number(kActorIzo) != kGoalIzoEscape
+						&& Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleShootIzo
+						&& Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleIzoBlockedByMcCoy
+						&& Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleLeaveRC03
+						&& Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleGoToPoliceStation
+					) {
+						Actor_Set_Goal_Number(kActorSteele, kGoalSteeleApprehendIzo);
+					}
+					Player_Gains_Control();
+					Scene_Exits_Enable();
+				}
+			} else {
+				Actor_Put_In_Set(kActorIzo, kSetRC03);
+				Actor_Set_At_XYZ(kActorIzo, -226.0f, 1.72f, 86.0f, 0);
+				Actor_Set_Targetable(kActorIzo, true);
+				Actor_Set_Goal_Number(kActorIzo, kGoalIzoRC03Walk);
+			}
+		}
+	} else if (Actor_Query_Goal_Number(kActorIzo) == kGoalIzoWaitingAtRC03) {
 		Scene_Exits_Disable();
 		if (Game_Flag_Query(kFlagUG01toRC03)) {
-			Player_Set_Combat_Mode(false);
-			Player_Loses_Control();
-			Actor_Set_At_XYZ(kActorMcCoy, 147.51f, -4.0f, 166.48f, 500);
-			Actor_Put_In_Set(kActorIzo, kSetRC03);
-			Actor_Set_At_XYZ(kActorIzo, 196.0f, -4.0f, 184.0f, 775);
-			Actor_Face_Actor(kActorIzo, kActorMcCoy, true);
-			Actor_Face_Actor(kActorMcCoy, kActorIzo, true);
-			Actor_Change_Animation_Mode(kActorIzo, kAnimationModeCombatIdle);
-			Actor_Says_With_Pause(kActorIzo, 630, 0.0f, -1); // TODO: A bug? why is animation mode set as -1? and why is "With_Pause" version used?
-			Actor_Says_With_Pause(kActorIzo, 640, 0.0f, -1); // TODO: A bug? why is animation mode set as -1? and why is "With_Pause" version used?
-			Actor_Says_With_Pause(kActorIzo, 650, 0.0f, -1); // TODO: A bug? why is animation mode set as -1? and why is "With_Pause" version used?
-			if (Game_Flag_Query(kFlagIzoIsReplicant) ) {
-#if BLADERUNNER_ORIGINAL_BUGS
-				Actor_Set_Goal_Number(kActorSteele, kGoalSteeleApprehendIzo);
-#else
-				// prevent re-apprehending of Izo
-				if (Actor_Query_Goal_Number(kActorIzo) != kGoalIzoDie
-				    && Actor_Query_Goal_Number(kActorIzo) != kGoalIzoDieHidden
-				    && Actor_Query_Goal_Number(kActorIzo) != kGoalIzoRC03RanAwayDone
-				    && Actor_Query_Goal_Number(kActorIzo) != kGoalIzoEscape
-				    && Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleShootIzo
-				    && Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleIzoBlockedByMcCoy
-				    && Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleLeaveRC03
-				    && Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleGoToPoliceStation
-				) {
+			if (Game_Flag_Query(kFlagIzoIsReplicant)) {
+				Player_Set_Combat_Mode(false);
+				Player_Loses_Control();
+				Actor_Set_At_XYZ(kActorMcCoy, 147.51f, -4.0f, 166.48f, 500);
+				Actor_Put_In_Set(kActorIzo, kSetRC03);
+				Actor_Set_At_XYZ(kActorIzo, 196.0f, -4.0f, 184.0f, 775);
+				Actor_Face_Actor(kActorIzo, kActorMcCoy, true);
+				Actor_Face_Actor(kActorMcCoy, kActorIzo, true);
+				Actor_Change_Animation_Mode(kActorIzo, kAnimationModeCombatIdle);
+				Actor_Says_With_Pause(kActorIzo, 630, 0.0f, -1); // TODO: A bug? why is animation mode set as -1? and why is "With_Pause" version used?
+				Actor_Says_With_Pause(kActorIzo, 640, 0.0f, -1); // TODO: A bug? why is animation mode set as -1? and why is "With_Pause" version used?
+				Actor_Says_With_Pause(kActorIzo, 650, 0.0f, -1); // TODO: A bug? why is animation mode set as -1? and why is "With_Pause" version used?
+				if (Game_Flag_Query(kFlagIzoIsReplicant) ) {
+	#if BLADERUNNER_ORIGINAL_BUGS
 					Actor_Set_Goal_Number(kActorSteele, kGoalSteeleApprehendIzo);
+	#else
+					// prevent re-apprehending of Izo
+					if (Actor_Query_Goal_Number(kActorIzo) != kGoalIzoDie
+						&& Actor_Query_Goal_Number(kActorIzo) != kGoalIzoDieHidden
+						&& Actor_Query_Goal_Number(kActorIzo) != kGoalIzoRC03RanAwayDone
+						&& Actor_Query_Goal_Number(kActorIzo) != kGoalIzoEscape
+						&& Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleShootIzo
+						&& Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleIzoBlockedByMcCoy
+						&& Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleLeaveRC03
+						&& Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleGoToPoliceStation
+					) {
+						Actor_Set_Goal_Number(kActorSteele, kGoalSteeleApprehendIzo);
+					}
+	#endif // BLADERUNNER_ORIGINAL_BUGS
 				}
-#endif // BLADERUNNER_ORIGINAL_BUGS
-			}
-			Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeDodge);
-			Loop_Actor_Walk_To_XYZ(kActorIzo, 180.0f, -4.0f, 184.0f, 0, false, false, false);
-			Actor_Change_Animation_Mode(kActorIzo, kAnimationModeCombatAttack);
-			if (!Game_Flag_Query(kFlagIzoIsReplicant)) {
-#if BLADERUNNER_ORIGINAL_BUGS
-				Actor_Set_Goal_Number(kActorSteele, kGoalSteeleApprehendIzo);
-#else
-				// prevent re-apprehending of Izo
-				if (Actor_Query_Goal_Number(kActorIzo) != kGoalIzoGetArrested
-				    && Actor_Query_Goal_Number(kActorIzo) != kGoalIzoGotArrested
-				    && Actor_Query_Goal_Number(kActorIzo) != kGoalIzoRC03RanAwayDone
-				    && Actor_Query_Goal_Number(kActorIzo) != kGoalIzoEscape
-				    && Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleApprehendIzo
-				    && Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleArrestIzo
-				    && Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleIzoBlockedByMcCoy
-				    && Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleLeaveRC03
-				    && Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleGoToPoliceStation
-				) {
+				Actor_Change_Animation_Mode(kActorMcCoy, kAnimationModeDodge);
+				Loop_Actor_Walk_To_XYZ(kActorIzo, 180.0f, -4.0f, 184.0f, 0, false, false, false);
+				Actor_Change_Animation_Mode(kActorIzo, kAnimationModeCombatAttack);
+				if (!Game_Flag_Query(kFlagIzoIsReplicant)) {
+	#if BLADERUNNER_ORIGINAL_BUGS
 					Actor_Set_Goal_Number(kActorSteele, kGoalSteeleApprehendIzo);
+	#else
+					// prevent re-apprehending of Izo
+					if (Actor_Query_Goal_Number(kActorIzo) != kGoalIzoGetArrested
+						&& Actor_Query_Goal_Number(kActorIzo) != kGoalIzoGotArrested
+						&& Actor_Query_Goal_Number(kActorIzo) != kGoalIzoRC03RanAwayDone
+						&& Actor_Query_Goal_Number(kActorIzo) != kGoalIzoEscape
+						&& Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleApprehendIzo
+						&& Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleArrestIzo
+						&& Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleIzoBlockedByMcCoy
+						&& Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleLeaveRC03
+						&& Actor_Query_Goal_Number(kActorSteele) != kGoalSteeleGoToPoliceStation
+					) {
+						Actor_Set_Goal_Number(kActorSteele, kGoalSteeleApprehendIzo);
+					}
+	#endif // BLADERUNNER_ORIGINAL_BUGS
 				}
-#endif // BLADERUNNER_ORIGINAL_BUGS
+				Player_Gains_Control();
 			}
-			Player_Gains_Control();
 		} else {
 			Actor_Put_In_Set(kActorIzo, kSetRC03);
 			Actor_Set_At_XYZ(kActorIzo, -226.0f, 1.72f, 86.0f, 0);
@@ -367,22 +457,79 @@ void SceneScriptRC03::PlayerWalkedIn() {
 			Actor_Set_Goal_Number(kActorIzo, kGoalIzoRC03Walk);
 		}
 	}
-
-	if (Actor_Query_Goal_Number(kActorIzo) == kGoalIzoEscape) {
-		Player_Loses_Control();
-		Actor_Set_Goal_Number(kActorSteele, 200);
-		Actor_Put_In_Set(kActorSteele, kSetRC03);
-		if (Game_Flag_Query(kFlagUG01toRC03)
-		 || Game_Flag_Query(kFlagRC04toRC03)
-		) {
-			Actor_Set_At_Waypoint(kActorSteele, 175, 0);
-		} else {
-			Actor_Set_At_Waypoint(kActorSteele, 203, 0);
+	if (_vm->_cutContent) {
+		if (Game_Flag_Query(kFlagIzoGotAway)
+		&& !Game_Flag_Query(kFlagIzoBlockedByMcCoy)) {
+			Player_Loses_Control();
+			Actor_Set_Goal_Number(kActorSteele, 200);
+			Actor_Put_In_Set(kActorSteele, kSetRC03);
+			if (Game_Flag_Query(kFlagUG01toRC03)
+			|| Game_Flag_Query(kFlagRC04toRC03)
+			) {
+				Actor_Set_At_Waypoint(kActorSteele, 175, 0);
+			} else {
+				Actor_Set_At_Waypoint(kActorSteele, 203, 0);
+			}
+			// Code for the scene where you talk to Crystal after Izo has escaped. The scene will play out differently depending on whether
+			// or not you warned Izo about Crystal.
+			Player_Set_Combat_Mode(false);
+			Async_Actor_Walk_To_Waypoint(kActorSteele, 174, 0, false);
+			Actor_Face_Actor(kActorSteele, kActorMcCoy, true);
+			Actor_Face_Actor(kActorMcCoy, kActorSteele, true);
+			Actor_Says(kActorSteele, 1820, 58); //01-1820.AUD	Where's Izo?
+			Actor_Says(kActorMcCoy, 4815, 13); //00-4815.AUD	You're looking for him, too?
+			Actor_Says(kActorSteele, 1830, 59); //01-1830.AUD	I was at the bar over in Hawker's circle. I saw him pop that flash in your face.
+			Actor_Says(kActorSteele, 1840, 59); //01-1840.AUD	Then some lummox got in my way and I didn't see where it disappeared to.
+			Actor_Says(kActorMcCoy, 4820, 16); //00-4820.AUD	He probably went down in the sewers.
+			Actor_Says(kActorSteele, 1850, 59); //01-1850.AUD	Right where that dirt-bag belongs.
+			Actor_Says(kActorSteele, 1950, 59); //01-1950.AUD	I've been tracking Izo for a week and you ruined my whole plan in two seconds.
+			Game_Flag_Reset(kFlagIzoGotAway);
+			Game_Flag_Reset(kFlagIzoWarnedAboutCrystal);
+			Game_Flag_Set(kFlagIzoFled);
+			Actor_Set_Goal_Number(kActorIzo, kGoalIzoRC03RunAway);
+			if (!Game_Flag_Query(kFlagIzoWarned)) {
+				if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+					Actor_Says(kActorMcCoy, 4835, 13); //00-4835.AUD	Sorry, I bet you can still catch him if you want.
+					Actor_Says(kActorSteele, 1960, 60); //01-1960.AUD	Crawl down that hole and ruin a twenty thousand chinyen Yamamoto suit? I don't think so.
+					Actor_Says(kActorMcCoy, 2305, 13); //00-2305.AUD	I'm sorry.
+					if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) > 52) {
+						Delay(2000);
+						Actor_Says(kActorSteele, 2110, 15); //01-2110.AUD	That's okay.
+					} else {
+						Actor_Says(kActorSteele, 1980, 60); //01-1980.AUD	If I didn't know any better, I'd think you wanted him to get away.
+						Actor_Says(kActorMcCoy, 4840, 15); //00-4840.AUD	You crazy? I've been tailing him myself.
+						Actor_Says(kActorSteele, 1990, 60); //01-1990.AUD	A little word of advice, Slim. Stay out of my way.
+						Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -2);
+						Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, -2);
+					}
+				} else {
+					Actor_Says(kActorMcCoy, 7835, 18); //00-7835.AUD	Is that so?
+					if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 53) {
+						Actor_Says(kActorSteele, 1980, 60); //01-1980.AUD	If I didn't know any better, I'd think you wanted him to get away.
+						Actor_Says(kActorMcCoy, 4840, 15); //00-4840.AUD	You crazy? I've been tailing him myself.
+					}
+					Actor_Says(kActorSteele, 1990, 60); //01-1990.AUD	A little word of advice, Slim. Stay out of my way.
+					Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -2);
+					Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, -2);
+				}
+				Player_Gains_Control();
+				Actor_Set_Goal_Number(kActorSteele, kGoalSteeleLeaveRC03);
+			} else {
+				Actor_Says(kActorMcCoy, 8320, 15);
+				if (Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy) < 53) {
+					Actor_Says(kActorSteele, 1980, 60); //01-1980.AUD	If I didn't know any better, I'd think you wanted him to get away.
+					Actor_Says(kActorMcCoy, 4840, 16); //00-4840.AUD	You crazy? I've been tailing him myself.
+				}
+				Actor_Says(kActorSteele, 1990, 60); //01-1990.AUD	A little word of advice, Slim. Stay out of my way.
+				Actor_Modify_Friendliness_To_Other(kActorSteele, kActorMcCoy, -2);
+				Actor_Modify_Friendliness_To_Other(kActorGuzza, kActorMcCoy, -2);
+				if (Actor_Clue_Query(kActorMcCoy, kClueWeaponsCache)) {
+					Actor_Says(kActorMcCoy, 5150, 15); //00-5150.AUD	One more thing.
+					Actor_Says(kActorSteele, 670, 60); //01-0670.AUD	Look. I'll give you two minutes. That's all.
+					Actor_Set_Goal_Number(kActorSteele, kGoalSteeleRC03GoToAR02);
+				}
+			}
 		}
-		talkWithSteele();
-		Async_Actor_Walk_To_Waypoint(kActorSteele, 174, 0, false);
-		Actor_Set_Goal_Number(kActorIzo, kGoalIzoEscapedSteeleKnows);
-		Player_Gains_Control();
 	}
 	Game_Flag_Reset(kFlagUG01toRC03);
 	Game_Flag_Reset(kFlagAR02toRC03);

@@ -89,12 +89,43 @@ bool SceneScriptPS05::ClickedOn3DObject(const char *objectName, bool a2) {
 	}
 	if (Object_Query_Click("WIRE BASKET", objectName) && !Loop_Actor_Walk_To_Scene_Object(kActorMcCoy, "WIRE BASKET", 12, true, false)) {
 		Actor_Face_Object(kActorMcCoy, "WIRE BASKET", true);
-		Actor_Voice_Over(1810, kActorVoiceOver);
-		Actor_Voice_Over(1820, kActorVoiceOver);
+		// Jake - Restored the wanted poster clue. In place of the missing wanted poster asset will be the Grigorians note model. Made adjustments to script CT09 so
+		// the player can run away from Leon if he realizes you are a blade runner. Essentially I enabled the scene exits because when Leon approaches you
+		// the game gives you control of McCoy so you can exit the area and escape Leon. Also I put the poster in the trashcan because someone is trying
+		// to cover for the reps, Guzza perhaps?
+		if (_vm->_cutContent) {
+			if (!Actor_Clue_Query(kActorMcCoy, kClueWantedPoster)
+			&& !Game_Flag_Query(kFlagGuzzaIsStupid)) {
+				Ambient_Sounds_Play_Sound(kSfxGARBAGE, 45, 30, 30, 0);
+				Delay(1000);
+				Item_Pickup_Spin_Effect(kModelAnimationGrigoriansNote, 513, 285);
+				Actor_Voice_Over(4080, kActorVoiceOver); //	99-4080.AUD	He looks familiar.
+				Actor_Clue_Acquire(kActorMcCoy, kClueWantedPoster, true, -1);
+			} else {
+				Actor_Voice_Over(1810, kActorVoiceOver);
+				Actor_Voice_Over(1820, kActorVoiceOver);
+			}
+		} else {
+			Actor_Voice_Over(1810, kActorVoiceOver);
+			Actor_Voice_Over(1820, kActorVoiceOver);
+	  	}
 	}
 	if (Object_Query_Click("WANTED POSTERS", objectName) && !Loop_Actor_Walk_To_Scene_Object(kActorMcCoy, "WANTED POSTERS", 12, true, false)) {
 		Actor_Face_Object(kActorMcCoy, "WANTED POSTERS", true);
-		Actor_Voice_Over(1800, kActorVoiceOver);
+		if (_vm->_cutContent) {
+			if (!Actor_Clue_Query (kActorMcCoy, kClueWantedPoster)
+			&& Game_Flag_Query(kFlagGuzzaIsStupid)) {
+				Actor_Change_Animation_Mode(kActorMcCoy, 23);
+				Delay(800);
+				Item_Pickup_Spin_Effect(kModelAnimationGrigoriansNote, 601, 207);
+				Actor_Voice_Over(4080, kActorVoiceOver); //	99-4080.AUD	He looks familiar.
+				Actor_Clue_Acquire(kActorMcCoy, kClueWantedPoster, true, -1);
+			} else {
+				Actor_Voice_Over(1800, kActorVoiceOver);
+			}
+		} else {
+			Actor_Voice_Over(1800, kActorVoiceOver);
+		}
 	}
 	return false;
 }
@@ -170,6 +201,27 @@ void SceneScriptPS05::ActorChangedGoal(int actorId, int newGoal, int oldGoal, bo
 }
 
 void SceneScriptPS05::PlayerWalkedIn() {
+	if (_vm->_cutContent) {
+		if (!Game_Flag_Query(kFlagPS05Entered)) {
+			Player_Loses_Control();
+			Delay(1000);
+			Actor_Face_Object(kActorMcCoy, "ASHTRAY", true);
+			Actor_Says(kActorMcCoy, 8525, -1); // 00-8525.AUD	Hmph.
+			Delay(1000);
+			Loop_Actor_Walk_To_XYZ(kActorMcCoy, 662.0f, 0.37f, -180.0f, 0, true, false, false);
+			Actor_Face_Object(kActorMcCoy, "ASHTRAY", true);
+			Actor_Voice_Over(1770, kActorVoiceOver);
+			Actor_Voice_Over(1780, kActorVoiceOver);
+			Actor_Voice_Over(1790, kActorVoiceOver);
+			Delay(1000);
+			Loop_Actor_Walk_To_Waypoint(kActorMcCoy, 2, 24, true, false);
+			Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
+			Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+			Game_Flag_Set(kFlagPS05TV1);
+			Game_Flag_Set(kFlagPS05Entered);
+			Set_Enter(kSetPS15, kScenePS15);
+		}
+	}
 	if (Game_Flag_Query(kFlagPS06toPS05)) {
 #if BLADERUNNER_ORIGINAL_BUGS
 		Actor_Set_At_XYZ(kActorMcCoy, 718.72f, 0.37f, -461.26f, 600);
@@ -242,32 +294,45 @@ void SceneScriptPS05::turnOnTV() {
 	case 2:
 		if (!Game_Flag_Query(kFlagPS05TV2)) {
 			Overlay_Play("PS05OVER", 0, true, false, 0);
-			if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy)) {
-				ADQ_Add(kActorNewscaster, 120, kAnimationModeTalk);
-				ADQ_Add(kActorNewscaster, 130, kAnimationModeTalk);
-				ADQ_Add(kActorNewscaster, 140, kAnimationModeTalk);
-				ADQ_Add(kActorNewscaster, 150, kAnimationModeTalk);
-				if (_vm->_cutContent && Game_Flag_Query(kFlagLutherLanceIsReplicant)) {
-					// NOTE This cut content restoration (Guzza saying "No comment") is intentionally
-					// made dependent on the flag for Luther and Lance being Replicants.
-					// This is because the news item can be replayed multiple times,
-					// so making Guzza's alternative quote depend on a random "dice" roll
-					// could create inconsistent statement from Guzza for the same situation.
-					// However, since this is a minor content restoration, not worth using
-					// a separate flag for it, we re-use kFlagLutherLanceIsReplicant here.
-					ADQ_Add(kActorGuzza, 1600, kAnimationModeTalk);
-				} else {
+			if (_vm->_cutContent) {
+				Game_Flag_Set(kFlagZhoraNewsReport);
+				if (!Game_Flag_Query(kFlagGuzzaIsStupid)) {
+					ADQ_Add(kActorNewscaster, 120, kAnimationModeTalk);
+					ADQ_Add(kActorNewscaster, 130, kAnimationModeTalk);
+					ADQ_Add(kActorNewscaster, 140, kAnimationModeTalk);
+					ADQ_Add(kActorNewscaster, 150, kAnimationModeTalk);
 					ADQ_Add(kActorGuzza, 1570, kAnimationModeTalk);
 					ADQ_Add(kActorGuzza, 1580, kAnimationModeTalk);
 					ADQ_Add(kActorGuzza, 1590, kAnimationModeTalk);
+					ADQ_Add_Pause(1000);
+					ADQ_Add(kActorGuzza, 1600, kAnimationModeTalk);
+				} else {
+					ADQ_Add(kActorNewscaster, 90, kAnimationModeTalk);
+					ADQ_Add(kActorNewscaster, 100, kAnimationModeTalk);
+					ADQ_Add(kActorNewscaster, 110, kAnimationModeTalk);
+					ADQ_Add(kActorGuzza, 1540, kAnimationModeTalk); //04-1540.AUD	It was a good clean take-down.
+					ADQ_Add(kActorGuzza, 1550, kAnimationModeTalk); //04-1550.AUD	The public should thank us for retiring these skin-jobs before they get into the real trouble.
+					ADQ_Add(kActorGuzza, 1560, kAnimationModeTalk); //04-1560.AUD	You want to get that thing out of my face before it ends up shooting film where the sun don't shine?
 				}
 			} else {
-				ADQ_Add(kActorNewscaster, 90, kAnimationModeTalk);
-				ADQ_Add(kActorNewscaster, 100, kAnimationModeTalk);
-				ADQ_Add(kActorNewscaster, 110, kAnimationModeTalk);
-				ADQ_Add(kActorGuzza, 1540, kAnimationModeTalk);
-				ADQ_Add(kActorGuzza, 1550, kAnimationModeTalk);
-				ADQ_Add(kActorGuzza, 1560, kAnimationModeTalk);
+				if (Actor_Query_Friendliness_To_Other(kActorClovis, kActorMcCoy) > Actor_Query_Friendliness_To_Other(kActorSteele, kActorMcCoy)) {
+					ADQ_Add(kActorNewscaster, 120, kAnimationModeTalk);
+					ADQ_Add(kActorNewscaster, 130, kAnimationModeTalk);
+					ADQ_Add(kActorNewscaster, 140, kAnimationModeTalk);
+					ADQ_Add(kActorNewscaster, 150, kAnimationModeTalk);
+					ADQ_Add(kActorGuzza, 1570, kAnimationModeTalk);
+					ADQ_Add(kActorGuzza, 1580, kAnimationModeTalk);
+					ADQ_Add(kActorGuzza, 1590, kAnimationModeTalk);
+					ADQ_Add_Pause(1000);
+					ADQ_Add(kActorGuzza, 1600, kAnimationModeTalk);
+				} else {
+					ADQ_Add(kActorNewscaster, 90, kAnimationModeTalk);
+					ADQ_Add(kActorNewscaster, 100, kAnimationModeTalk);
+					ADQ_Add(kActorNewscaster, 110, kAnimationModeTalk);
+					ADQ_Add(kActorGuzza, 1540, kAnimationModeTalk);
+					ADQ_Add(kActorGuzza, 1550, kAnimationModeTalk);
+					ADQ_Add(kActorGuzza, 1560, kAnimationModeTalk);
+				}
 			}
 			Game_Flag_Set(kFlagPS05TV2);
 		}

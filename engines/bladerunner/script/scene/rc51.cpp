@@ -59,14 +59,31 @@ void SceneScriptRC51::SceneLoaded() {
 	Unclickable_Object("DRAPE08");
 #endif // BLADERUNNER_ORIGINAL_BUGS
 
-	if (!Game_Flag_Query(kFlagRC51ChopstickWrapperTaken)) {
+	if (_vm->_cutContent) {
+		if (!Game_Flag_Query(kFlagRC51ChopstickWrapperTaken)) {
+			if (Actor_Query_Intelligence(kActorZuben) == 10) {
+				Item_Add_To_World(kItemChopstickWrapper, kModelAnimationChopstickWrapper, kSetRC02_RC51, 47.56f, -1238.89f, 108048.61f, 0, 6, 18, false, true, false, true);
+			}
+		}
+	} else if (!Game_Flag_Query(kFlagRC51ChopstickWrapperTaken)) {
 		Item_Add_To_World(kItemChopstickWrapper, kModelAnimationChopstickWrapper, kSetRC02_RC51, 47.56f, -1238.89f, 108048.61f, 0, 6, 18, false, true, false, true);
 	}
 	if (!Game_Flag_Query(kFlagRC51CandyTaken)) {
 		Item_Add_To_World(kItemCandy, kModelAnimationCandy, kSetRC02_RC51, 67.28f, -1193.38f, 108011.27f, 0, 6, 6, false, true, false, true);
 	}
 	if (!Game_Flag_Query(kFlagRC51ToyDogTaken)) {
-		Item_Add_To_World(kItemToyDog, kModelAnimationToyDog, kSetRC02_RC51, -69.65f, -1238.89f, 107995.24f, 256, 18, 18, false, true, false, true);
+		if (_vm->_cutContent) {
+			Item_Add_To_World(kItemToyDog, kModelAnimationToyDog, kSetRC02_RC51, 17.43f, -1238.71f, 108002.29f, 256, 18, 18, false, true, false, true);
+		} else {
+			Item_Add_To_World(kItemToyDog, kModelAnimationToyDog, kSetRC02_RC51, -69.65f, -1238.89f, 107995.24f, 256, 18, 18, false, true, false, true);
+		}
+	}
+	if (_vm->_cutContent) {
+		if (!Game_Flag_Query(kFlagCardTaken)) {
+			if (Actor_Query_Intelligence(kActorZuben) == 10) {
+				Item_Add_To_World(kItemNote, kModelAnimationDektorasCard, kSetRC02_RC51, 49.59f, -1194.42f, 107997.89f, 0, 6, 6, false, true, false, true);
+			}
+		}
 	}
 }
 
@@ -91,10 +108,18 @@ bool SceneScriptRC51::ClickedOnItem(int itemId, bool a2) {
 	if (itemId == kItemChopstickWrapper) {
 		if (!Loop_Actor_Walk_To_XYZ(kActorMcCoy, 17.97f, -1238.89f, 108053.5f, 0, false, false, false)) {
 			Actor_Face_Item(kActorMcCoy, kItemChopstickWrapper, true);
-			Actor_Clue_Acquire(kActorMcCoy, kClueChopstickWrapper, true, -1);
+			if (_vm->_cutContent) {
+				Actor_Clue_Acquire(kActorMcCoy, kClueChopstickWrapper, true, kActorLucy);
+			} else {
+				Actor_Clue_Acquire(kActorMcCoy, kClueChopstickWrapper, true, -1);
+			}
 			Item_Remove_From_World(kItemChopstickWrapper);
 			Item_Pickup_Spin_Effect(kModelAnimationChopstickWrapper, 437, 407);
-			Actor_Voice_Over(2010, kActorVoiceOver);
+			if (_vm->_cutContent) {
+				Actor_Says(kActorMcCoy, 8745, 13); //00-8745.AUD	A chopstick wrapper.
+			} else {
+				Actor_Voice_Over(2010, kActorVoiceOver);
+			}
 			Game_Flag_Set(kFlagRC51ChopstickWrapperTaken);
 			return true;
 		}
@@ -103,9 +128,18 @@ bool SceneScriptRC51::ClickedOnItem(int itemId, bool a2) {
 	if (itemId == kItemCandy) {
 		if (!Loop_Actor_Walk_To_Item(kActorMcCoy, kItemCandy, 36, true, false)) {
 			Actor_Face_Item(kActorMcCoy, kItemCandy, true);
-			Actor_Clue_Acquire(kActorMcCoy, kClueCandy, true, -1);
+			if (_vm->_cutContent) {
+				Actor_Clue_Acquire(kActorMcCoy, kClueCandy, true, kActorLucy);
+				Actor_Change_Animation_Mode(kActorMcCoy, 23);
+				Delay(800);
+			} else {
+				Actor_Clue_Acquire(kActorMcCoy, kClueCandy, true, -1);
+			}
 			Item_Remove_From_World(kItemCandy);
 			Item_Pickup_Spin_Effect(kModelAnimationCandy, 445, 230);
+			if (_vm->_cutContent) {
+				Delay(800);
+			}
 			Actor_Says(kActorMcCoy, 8735, 3);
 			Actor_Says(kActorMcCoy, 8529, 3);
 			Game_Flag_Set(kFlagRC51CandyTaken);
@@ -116,13 +150,40 @@ bool SceneScriptRC51::ClickedOnItem(int itemId, bool a2) {
 	if (itemId == kItemToyDog) {
 		if (!Loop_Actor_Walk_To_Item(kActorMcCoy, kItemToyDog, 36, true, false)) {
 			Actor_Face_Item(kActorMcCoy, kItemToyDog, true);
-			Actor_Clue_Acquire(kActorMcCoy, kClueToyDog, true, -1);
+			if (_vm->_cutContent) {
+				Actor_Clue_Acquire(kActorMcCoy, kClueToyDog, true, kActorLucy);
+			} else {
+				Actor_Clue_Acquire(kActorMcCoy, kClueToyDog, true, -1);
+			}
 			Item_Remove_From_World(kItemToyDog);
-			Item_Pickup_Spin_Effect(kModelAnimationToyDog, 55, 376);
-			Actor_Says(kActorMcCoy, 8525, 3);
+			if (_vm->_cutContent) {
+				Item_Pickup_Spin_Effect(kModelAnimationToyDog, 306, 357);
+			} else {
+				Item_Pickup_Spin_Effect(kModelAnimationToyDog, 55, 376);
+			}
 			Actor_Says(kActorMcCoy, 8740, 3);
 			Game_Flag_Set(kFlagRC51ToyDogTaken);
 			return true;
+		}
+	}
+
+	if (_vm->_cutContent) {
+		if (itemId == kItemNote) {
+			if (!Loop_Actor_Walk_To_Item(kActorMcCoy, kItemNote, 36, true, false)) {
+				Actor_Face_Item(kActorMcCoy, kItemNote, true);
+				Actor_Change_Animation_Mode(kActorMcCoy, 23);
+				Delay(800);
+				Item_Remove_From_World(kItemNote);
+				Item_Pickup_Spin_Effect(kModelAnimationDektorasCard, 386, 232);
+				Delay(800);
+				Actor_Says(kActorMcCoy, 8835, 13);	//00-8835.AUD	A card.
+				Delay(1000);
+				Actor_Says(kActorMcCoy, 250, 3); //00-0250.AUD	Frog and toad are friends. What the hell is that?
+				Delay(500);
+				Actor_Says(kActorMcCoy, 8525, 3); //00-8525.AUD	Hmph.
+				Game_Flag_Set(kFlagCardTaken);
+				return true;
+			}
 		}
 	}
 	return false;

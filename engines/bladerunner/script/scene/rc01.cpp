@@ -159,7 +159,9 @@ void SceneScriptRC01::SceneLoaded() {
 	Obstacle_Object("DOOR LEFT", true);
 	Unobstacle_Object("BOX06", true);
 	Clickable_Object("DOORWAY01");
-	Clickable_Object("DOOR LEFT");
+	if (!_vm->_cutContent) {
+		Clickable_Object("DOOR LEFT");
+	}
 	Clickable_Object("HYDRANT02");
 	Clickable_Object("T-CAN01");
 	Clickable_Object("BARICADE01");
@@ -204,15 +206,25 @@ void SceneScriptRC01::SceneLoaded() {
 		Preload(kModelAnimationOfficerLearyOscillateIdle);
 	}
 
-	if (!Game_Flag_Query(kFlagRC01ChromeDebrisTaken)) {
-		Item_Add_To_World(kItemChromeDebris, kModelAnimationChromeDebris, kSetRC01, -148.60f, -0.30f, 225.15f, 256, 24, 24, false, true, false, true);
+	if (_vm->_cutContent) {
+		if (!Game_Flag_Query(kFlagRC01ChromeDebrisTaken)) {
+			if (Game_Flag_Query(kFlagGordoIsReplicant)) {
+				Item_Add_To_World(kItemChromeDebris, kModelAnimationChromeDebris, kSetRC01, -148.60f, -0.30f, 225.15f, 256, 24, 24, false, true, false, true);
+			}
+		}
+	} else {
+		if (!Game_Flag_Query(kFlagRC01ChromeDebrisTaken)) {
+			Item_Add_To_World(kItemChromeDebris, kModelAnimationChromeDebris, kSetRC01, -148.60f, -0.30f, 225.15f, 256, 24, 24, false, true, false, true);
+		}
 	}
 
 	if (!Game_Flag_Query(kFlagIntroPlayed)) {
 		ADQ_Flush();
 		Actor_Voice_Over(1830, kActorVoiceOver);
 		Actor_Voice_Over(1850, kActorVoiceOver);
-		if (!Game_Flag_Query(kFlagDirectorsCut)) {
+		if (!_vm->_cutContent
+		&& !Game_Flag_Query(kFlagDirectorsCut)) {
+			Actor_Voice_Over(1860, kActorVoiceOver);
 #if BLADERUNNER_ORIGINAL_BUGS
 			Actor_Voice_Over(1860, kActorVoiceOver);
 #else
@@ -250,14 +262,74 @@ bool SceneScriptRC01::ClickedOn3DObject(const char *objectName, bool a2) {
 
 	if (Object_Query_Click("HYDRANT02", objectName)) {
 		if (!Loop_Actor_Walk_To_Scene_Object(kActorMcCoy, "HYDRANT02", 60, true, false)) {
+			Actor_Face_Object(kActorMcCoy, "HYDRANT02", true);
 			if (Actor_Clue_Query(kActorMcCoy, kCluePaintTransfer)) {
 				Actor_Says(kActorMcCoy, 6975, kAnimationModeTalk);
 			} else {
-				Actor_Face_Object(kActorMcCoy, "HYDRANT02", true);
-				Actor_Voice_Over(1880, kActorVoiceOver);
-				Actor_Voice_Over(1890, kActorVoiceOver);
-				I_Sez("JM: That McCoy--he's one funny guy! Jet-black fire truck, hehehehe...");
-				Actor_Clue_Acquire(kActorMcCoy, kCluePaintTransfer, true, -1);
+				if (_vm->_cutContent) {
+					if (!Actor_Clue_Query(kActorMcCoy, kClueCrowdInterviewB)) {
+						if (Game_Flag_Query(kFlagGordoIsReplicant)) {
+							Actor_Says(kActorMcCoy, 8524, 13); //00-8524.AUD	That's a washout.
+							Actor_Says(kActorMcCoy, 8525, -1); // 00-8525.AUD	Hmph.
+							Game_Flag_Set(kFlagHydrantChecked);
+						} else {
+							Actor_Says(kActorMcCoy, 8528, 13); //00-8528.AUD	Totally uninteresting.
+						}
+					} else {
+						if (Game_Flag_Query(kFlagGordoIsReplicant)) {
+							Actor_Voice_Over(1880, kActorVoiceOver);
+							Actor_Voice_Over(1890, kActorVoiceOver);
+							I_Sez("JM: That McCoy--he's one funny guy! Jet-black fire truck, hehehehe...");
+							Actor_Clue_Acquire(kActorMcCoy, kCluePaintTransfer, true, -1);
+						} else {
+							Actor_Says(kActorMcCoy, 8525, -1); // 00-8525.AUD	Hmph.
+						}
+					}
+				} else {
+					Actor_Voice_Over(1880, kActorVoiceOver);
+					Actor_Voice_Over(1890, kActorVoiceOver);
+					I_Sez("JM: That McCoy--he's one funny guy! Jet-black fire truck, hehehehe...");
+					Actor_Clue_Acquire(kActorMcCoy, kCluePaintTransfer, true, -1);
+				}
+				if (_vm->_cutContent) {
+					if (Game_Flag_Query(kFlagChromeChecked)
+					&& Actor_Clue_Query(kActorMcCoy, kClueCrowdInterviewB)) {
+						Delay(1000);
+						Player_Loses_Control();
+						Loop_Actor_Walk_To_Item(kActorMcCoy, kItemChromeDebris, 36, true, false);
+						Player_Gains_Control();
+						Actor_Face_Item(kActorMcCoy, kItemChromeDebris, true);
+						Player_Gains_Control();
+						Actor_Face_Actor(kActorOfficerLeary, kActorMcCoy, true);
+						Actor_Says(kActorMcCoy, 8525, 13); // 00-8525.AUD	Hmph.
+						Loop_Actor_Walk_To_Actor(kActorOfficerLeary, kActorMcCoy, 36, false, false);
+						Actor_Says(kActorOfficerLeary, 20, 12);
+						Game_Flag_Set(kFlagRC01ChromeDebrisTaken);
+						Item_Remove_From_World(kItemChromeDebris);
+						Item_Pickup_Spin_Effect(kModelAnimationChromeDebris, 426, 316);
+						Actor_Clue_Acquire(kActorMcCoy, kClueChromeDebris, true, -1);
+						I_Sez("JM: Chrome...is that what that is?");
+						Actor_Says(kActorMcCoy, 4505, 13);
+						// Jake - Added in a line where Leary is annoyed at McCoy for him being condescending towards him.
+						if (Actor_Query_Intelligence(kActorOfficerLeary) == 40) {
+							Actor_Face_Actor(kActorOfficerLeary, kActorMcCoy, true);
+							Actor_Says(kActorOfficerLeary, 30, 14);
+							Actor_Face_Actor(kActorMcCoy, kActorOfficerLeary, true);
+							if (Player_Query_Agenda() == kPlayerAgendaSurly
+							|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+								Actor_Says(kActorMcCoy, 4510, 14); //00-4510.AUD	No, I think it's horse chrome. Bag it and tag it.
+								Actor_Says(kActorOfficerLeary, 170, 13); //23-0170.AUD	You ain't talking to some flunky, McCoy.
+								Actor_Modify_Friendliness_To_Other(kActorOfficerLeary, kActorMcCoy, -2);
+							} else {
+								Actor_Says(kActorMcCoy, 1025, 13);
+								Delay (500);
+								Actor_Says(kActorMcCoy, 5310, 11); //00-5310.AUD	You spot anything you think I ought to know about, tell me.
+							}
+						}
+						Delay(1000);
+						ADQ_Add(kActorDispatcher, 70, kAnimationModeTalk); //38-0070.AUD	BR-61661, report to precinct Headquarters. Code 3, repeat, code 3.
+					}
+				}
 			}
 		}
 		return true;
@@ -290,17 +362,23 @@ bool SceneScriptRC01::ClickedOn3DObject(const char *objectName, bool a2) {
 			}
 #if BLADERUNNER_ORIGINAL_BUGS
 #else
+				// Made some alteration to the door forced 1 clue. After the police have left from act 2 onwards the door to Runciters is LOCKED meaning the lock has been replaced.
+				// It would not make any sense for McCoy to make a comment on the lock being busted for a door that is LOCKED. So I reworked the clue to play the cut dialogue of McCoy commenting
+				// on Sebastians busted lock instead. I mean how else would Sebastian know if there was a break in unless the door had been forced, nothing was stolen after all.
+				// Also McCoy just says hmph when he clicks on the door again since him repeating his initial description wouldn't make sense.
 			else if (!Actor_Clue_Query(kActorMcCoy, kClueDoorForced2)
 			         && !Actor_Clue_Query(kActorMcCoy, kClueDoorForced1)
 			         && !Actor_Query_In_Set(kActorOfficerLeary, kSetRC01)
 			         && Global_Variable_Query(kVariableChapter) == 1) {
 				if (_vm->_cutContent) {
 					// keep in mind, this line in only available in Act 1 (1.TLK) unless _vm->_cutContent is selected (provided that cut content now loads all TLKs)
-					Actor_Voice_Over(1870, kActorVoiceOver);
+					Actor_Says(kActorMcCoy, 8525, 14); // 00-8525.AUD	Hmph.
 				} else {
 					Actor_Says(kActorMcCoy, 8570, 14);
 				}
-				Actor_Clue_Acquire(kActorMcCoy, kClueDoorForced1, true, -1);
+				if (!_vm->_cutContent) {
+					Actor_Clue_Acquire(kActorMcCoy, kClueDoorForced1, true, -1);
+				}
 			}
 #endif // BLADERUNNER_ORIGINAL_BUGS
 			else {
@@ -316,8 +394,36 @@ bool SceneScriptRC01::ClickedOn3DObject(const char *objectName, bool a2) {
 	if (Object_Query_Click("T-CAN01", objectName)) {
 		if (!Loop_Actor_Walk_To_Scene_Object(kActorMcCoy, "T-CAN01", 24, true, false)) {
 			Actor_Face_Object(kActorMcCoy, "T-CAN01", true);
-			Actor_Voice_Over(1810, kActorVoiceOver);
-			Actor_Voice_Over(1820, kActorVoiceOver);
+			if (_vm->_cutContent) {
+				if (Global_Variable_Query(kVariableChapter) == 1) {
+					if (!Actor_Clue_Query(kActorMcCoy, kClueSightingMcCoyRuncitersShop)) {
+						if (Actor_Query_Intelligence(kActorZuben) == 10) {
+							Ambient_Sounds_Play_Sound(kSfxGARBAGE, 45, 30, 30, 0);
+							Actor_Change_Animation_Mode(kActorMcCoy, 23);
+							Delay(2000);
+							Actor_Says(kActorMcCoy, 4165, 13); //00-4165.AUD	Butcher knife?
+							Actor_Change_Animation_Mode(kActorMcCoy, 23);
+							Delay(2000);
+							Actor_Says(kActorMcCoy, 6975, kAnimationModeTalk); //00-6975.AUD	Interesting.
+							Actor_Clue_Acquire(kActorMcCoy, kClueSightingMcCoyRuncitersShop, true, -1);
+						} else if (Actor_Query_Intelligence(kActorZuben) == 30) {
+							Actor_Change_Animation_Mode(kActorMcCoy, 23);
+							Ambient_Sounds_Play_Sound(kSfxGARBAGE, 45, 30, 30, 0);
+							Delay(2000);
+							Actor_Voice_Over(1810, kActorVoiceOver);
+							Actor_Voice_Over(1820, kActorVoiceOver);
+						}
+					} else {
+						Actor_Voice_Over(1810, kActorVoiceOver);
+						Actor_Voice_Over(1820, kActorVoiceOver);
+					}
+				} else {
+					Actor_Voice_Over(270, kActorVoiceOver); //99-0270.AUD	The trash had been collected.
+				}
+			} else {
+				Actor_Voice_Over(1810, kActorVoiceOver);
+				Actor_Voice_Over(1820, kActorVoiceOver);
+			}
 		}
 		return true;
 	}
@@ -340,9 +446,13 @@ bool SceneScriptRC01::ClickedOnActor(int actorId) {
 				Actor_Set_Goal_Number(kActorOfficerLeary, kGoalOfficerLearyDefault);
 			}
 			if (Game_Flag_Query(kFlagRC01GotOfficersStatement)) {
-				Actor_Says(kActorMcCoy, 4535, 13);
+				Actor_Says(kActorMcCoy, 4535, 13); ////00-4535.AUD	Find anything else out here?
 				Game_Flag_Set(kFlagRC01McCoyAndOfficerLearyTalking);
 				if (Actor_Clue_Query(kActorOfficerLeary, kClueCrowdInterviewA) && !Actor_Clue_Query(kActorMcCoy, kClueCrowdInterviewA)) {
+					if (_vm->_cutContent) {
+						Actor_Face_Actor(kActorOfficerLeary, kActorMcCoy, true);
+						Actor_Says(kActorOfficerLeary, 140, 15); //	23-0140.AUD	Yeah, I dug up a couple of leads. Let me clue you in
+					}
 					Actor_Face_Object(kActorOfficerLeary, "70_1", true);
 					if (_vm->_cutContent
 					    && (_vm->_language == Common::ES_ESP
@@ -353,7 +463,7 @@ bool SceneScriptRC01::ClickedOnActor(int actorId) {
 						Actor_Says_With_Pause(kActorOfficerLeary, 100, 0.0f, 15);
 						Actor_Says(kActorOfficerLeary, 110, kAnimationModeTalk);
 					} else {
-						Actor_Says(kActorOfficerLeary, 100, 15);
+						Actor_Says(kActorOfficerLeary, 100, 15); ////23-0100.AUD	This woman says she saw that kid who worked for Runciter hanging around with a big fat guy last week.
 					}
 					Actor_Face_Actor(kActorOfficerLeary, kActorMcCoy, true);
 					Actor_Clue_Acquire(kActorMcCoy, kClueCrowdInterviewA, true, kActorOfficerLeary);
@@ -364,35 +474,148 @@ bool SceneScriptRC01::ClickedOnActor(int actorId) {
 					Actor_Face_Actor(kActorOfficerLeary, kActorMcCoy, true);
 					Actor_Says(kActorOfficerLeary, 130, 14);
 					I_Sez("JM: Did it have a huge, ugly piece of chrome on it?");
+					if (_vm->_cutContent) {
+						if (Actor_Query_Intelligence(kActorOfficerLeary) == 40) {
+							Delay(500);
+							Actor_Says(kActorOfficerLeary, 280, 13); //23-0280.AUD	Sounds like another nutcase overdosed on too many lichen-dogs.
+							Actor_Says(kActorMcCoy, 8320, 18); //00-8320.AUD	Really?
+							Actor_Says(kActorOfficerLeary, 460, 13); //23-0460.AUD	Either that or another street punk that sucked one too many sugar cubes.
+						}
+					}
 					Actor_Clue_Acquire(kActorMcCoy, kClueCrowdInterviewB, true, kActorOfficerLeary);
 					Game_Flag_Reset(kFlagRC01McCoyAndOfficerLearyTalking);
-				} else {
-					Actor_Says(kActorOfficerLeary, 90, 16);
-					I_Sez("JM: This officer has a talent for vivid metaphors.");
-					if (!Game_Flag_Query(kFlagRC01McCoyAndOfficerLearyArtMetaphor)) {
-						I_Sez("DL: What is that supposed to mean?  I didn't write this line...");
-						Actor_Says(kActorMcCoy, 4540, 16);
-						Game_Flag_Set(kFlagRC01McCoyAndOfficerLearyArtMetaphor);
+					if (_vm->_cutContent) {
+						if (Game_Flag_Query(kFlagHydrantChecked)) {
+							Delay(1000);
+							Actor_Face_Object(kActorMcCoy, "HYDRANT02", true);
+							Delay(1000);
+							Actor_Says(kActorMcCoy, 8525, kAnimationModeTalk);
+							Player_Loses_Control();
+							Loop_Actor_Walk_To_XYZ(kActorMcCoy, -121.45f, 0.32f, 158.04f, 0, false, false, false);
+							Player_Gains_Control();
+							Actor_Face_Object(kActorMcCoy, "HYDRANT02", true);
+							Actor_Voice_Over(1880, kActorVoiceOver);
+							Actor_Voice_Over(1890, kActorVoiceOver);
+							I_Sez("JM: That McCoy--he's one funny guy! Jet-black fire truck, hehehehe...");
+							Actor_Clue_Acquire(kActorMcCoy, kCluePaintTransfer, true, -1);
+						}
+						if (Game_Flag_Query(kFlagChromeChecked)) {
+							Actor_Face_Item(kActorMcCoy, kItemChromeDebris, true);
+							Delay(1000);
+							Player_Loses_Control();
+							Loop_Actor_Walk_To_Item(kActorMcCoy, kItemChromeDebris, 36, true, false);
+							Player_Gains_Control();
+							Actor_Face_Item(kActorMcCoy, kItemChromeDebris, true);
+							Actor_Face_Actor(kActorOfficerLeary, kActorMcCoy, true);
+							Actor_Says(kActorMcCoy, 8525, 13); // 00-8525.AUD	Hmph.
+							Loop_Actor_Walk_To_Actor(kActorOfficerLeary, kActorMcCoy, 36, false, false);
+							Actor_Says(kActorOfficerLeary, 20, 12);
+							Game_Flag_Set(kFlagRC01ChromeDebrisTaken);
+							Item_Remove_From_World(kItemChromeDebris);
+							Item_Pickup_Spin_Effect(kModelAnimationChromeDebris, 426, 316);
+							Actor_Clue_Acquire(kActorMcCoy, kClueChromeDebris, true, -1);
+							I_Sez("JM: Chrome...is that what that is?");
+							Actor_Says(kActorMcCoy, 4505, 13);
+							if (Actor_Query_Intelligence(kActorOfficerLeary) == 40) {
+								Actor_Face_Actor(kActorOfficerLeary, kActorMcCoy, true);
+								Actor_Says(kActorOfficerLeary, 30, 14);
+								Actor_Face_Actor(kActorMcCoy, kActorOfficerLeary, true);
+								if (Player_Query_Agenda() == kPlayerAgendaSurly
+								|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+									Actor_Says(kActorMcCoy, 4510, 14); //00-4510.AUD	No, I think it's horse chrome. Bag it and tag it.
+									Actor_Says(kActorOfficerLeary, 170, 13); //23-0170.AUD	You ain't talking to some flunky, McCoy.
+									Actor_Modify_Friendliness_To_Other(kActorOfficerLeary, kActorMcCoy, -2);
+								} else {
+									Actor_Says(kActorMcCoy, 1025, 13);
+									Delay (500);
+									Actor_Says(kActorMcCoy, 5310, 11); //00-5310.AUD	You spot anything you think I ought to know about, tell me.
+								}
+							}
+							Delay(1000);
+							ADQ_Add(kActorDispatcher, 70, kAnimationModeTalk); //38-0070.AUD	BR-61661, report to precinct Headquarters. Code 3, repeat, code 3.
+						}
 					}
-					Game_Flag_Reset(kFlagRC01McCoyAndOfficerLearyTalking);
+				} else {
+					if (_vm->_cutContent) {
+						if (Actor_Query_Friendliness_To_Other(kActorOfficerLeary, kActorMcCoy) < 50) {
+							Actor_Says(kActorOfficerLeary, 160, 19); //23-0160.AUD	Zero that would interest you, detective.
+							Actor_Says(kActorMcCoy, 4180, 14); //00-4180.AUD	You sure?
+							Actor_Says(kActorOfficerLeary, 150, 16); //23-0150.AUD	I've hit a brick, McCoy. You're running this investigation, right?
+						} else {
+							if (!Game_Flag_Query(kFlagRC01McCoyAndOfficerLearyArtMetaphor)) {
+								Actor_Says(kActorOfficerLeary, 90, 16); //23-0090.AUD	Zilcho. Real action's inside. Abstract art all over the walls and ceiling.
+								I_Sez("JM: This officer has a talent for vivid metaphors.");
+								I_Sez("DL: What is that supposed to mean?  I didn't write this line...");
+								Actor_Says(kActorMcCoy, 4540, 16);
+								Game_Flag_Set(kFlagRC01McCoyAndOfficerLearyArtMetaphor);
+							} else {
+								Actor_Says(kActorOfficerLeary, 470, 16); //23-0470.AUD	Zilcho.
+							}
+						}
+						Game_Flag_Reset(kFlagRC01McCoyAndOfficerLearyTalking);
+					} else {
+						Actor_Says(kActorOfficerLeary, 90, 16);
+						I_Sez("JM: This officer has a talent for vivid metaphors.");
+						if (!Game_Flag_Query(kFlagRC01McCoyAndOfficerLearyArtMetaphor)) {
+							I_Sez("DL: What is that supposed to mean?  I didn't write this line...");
+							Actor_Says(kActorMcCoy, 4540, 16);
+							Game_Flag_Set(kFlagRC01McCoyAndOfficerLearyArtMetaphor);
+						}
+						Game_Flag_Reset(kFlagRC01McCoyAndOfficerLearyTalking);
+					}
 				}
 			} else {
 				I_Sez("MG: Hey, leave that officer alone. Can't you see he's busy?");
 				I_Sez("JM: (...mmm, donuts...)");
 				Game_Flag_Set(kFlagRC01GotOfficersStatement);
-				Actor_Clue_Acquire(kActorMcCoy, kClueOfficersStatement, true, kActorOfficerLeary);
+				if (!_vm->_cutContent) {
+					Actor_Clue_Acquire(kActorMcCoy, kClueOfficersStatement, true, kActorOfficerLeary);
+				}
 				Actor_Says(kActorMcCoy, 4515, 13);
 				Game_Flag_Set(kFlagRC01McCoyAndOfficerLearyTalking);
-				Actor_Says(kActorOfficerLeary, 40, 13);
-				if (!Game_Flag_Query(kFlagRC02Entered)) {
+				if (_vm->_cutContent) {
+					Actor_Says(kActorOfficerLeary, 40, 13);
 					Actor_Says(kActorOfficerLeary, 50, 14);
 					Actor_Says(kActorOfficerLeary, 60, 15);
-					I_Sez("MG: It's all fun and games until someone loses a tiger cub.");
-					Actor_Says(kActorMcCoy, 4520, 18);
-					Actor_Says(kActorOfficerLeary, 70, 16);
-					Actor_Says(kActorMcCoy, 4525, 14);
-					Actor_Says(kActorOfficerLeary, 80, 18);
-					Actor_Says(kActorMcCoy, 4530, 15);
+					Actor_Clue_Acquire(kActorMcCoy, kClueOfficersStatement, true, kActorOfficerLeary);
+					if (!Game_Flag_Query(kFlagRC02Entered)) {
+						I_Sez("MG: It's all fun and games until someone loses a tiger cub.");
+						if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+							Actor_Says(kActorMcCoy, 4520, 18);
+							Actor_Says(kActorOfficerLeary, 70, 16);
+							Actor_Says(kActorMcCoy, 4525, 14);
+							if (Actor_Query_Intelligence(kActorOfficerLeary) == 40) {
+								Delay(2000);
+								Actor_Says(kActorMcCoy, 8395, 18); //00-8395.AUD	You don't have anything to say?
+								Actor_Says(kActorOfficerLeary, 150, 16); //23-0150.AUD	I've hit a brick, McCoy. You're running this investigation, right?
+							} else if (Actor_Query_Intelligence(kActorOfficerLeary) == 60) {
+								Actor_Says(kActorOfficerLeary, 80, 18);
+								Actor_Says(kActorMcCoy, 4130, 18); //00-4130.AUD	Anything else?
+								if (Actor_Query_Intelligence(kActorZuben) < 20) {
+									Actor_Says(kActorOfficerLeary, 180, 14); //23-0180.AUD	Gaff said you didn't need to hear this, but I guess you deserve to know.
+									Actor_Says(kActorMcCoy, 2635, 18); //00-2635.AUD	I'm all ears..
+									Actor_Says(kActorOfficerLeary, 0, 12); //23-0000.AUD	I already checked for a crowbar or some kind of tool. No luck but it looks like we've got some latents.
+									Actor_Says(kActorMcCoy, 4495, 13); //00-4495.AUD	Make sure the lab boys run them through the mainframe. Human and Rep.
+								} else {
+									Actor_Says(kActorOfficerLeary, 160, 19); //23-0160.AUD	Zero that would interest you, detective.
+								}
+							}
+						} else {
+							Actor_Says(kActorMcCoy, 4530, 15);
+						}
+					}
+				} else {
+					Actor_Says(kActorOfficerLeary, 40, 13);
+					if (!Game_Flag_Query(kFlagRC02Entered)) {
+						Actor_Says(kActorOfficerLeary, 50, 14);
+						Actor_Says(kActorOfficerLeary, 60, 15);
+						I_Sez("MG: It's all fun and games until someone loses a tiger cub.");
+						Actor_Says(kActorMcCoy, 4520, 18);
+						Actor_Says(kActorOfficerLeary, 70, 16);
+						Actor_Says(kActorMcCoy, 4525, 14);
+						Actor_Says(kActorOfficerLeary, 80, 18);
+						Actor_Says(kActorMcCoy, 4530, 15);
+					}
 				}
 				Game_Flag_Reset(kFlagRC01McCoyAndOfficerLearyTalking);
 			}
@@ -419,21 +642,68 @@ bool SceneScriptRC01::ClickedOnItem(int itemId, bool a2) {
 		Actor_Set_Goal_Number(kActorOfficerLeary, kGoalOfficerLearyDefault);
 		if (!Loop_Actor_Walk_To_Item(kActorMcCoy, kItemChromeDebris, 36, true, false)) {
 			Actor_Face_Item(kActorMcCoy, kItemChromeDebris, true);
-			Actor_Clue_Acquire(kActorMcCoy, kClueChromeDebris, true, -1);
-			Actor_Face_Actor(kActorOfficerLeary, kActorMcCoy, true);
-			Actor_Says(kActorOfficerLeary, 20, 12);
-			Game_Flag_Set(kFlagRC01ChromeDebrisTaken);
-			Item_Remove_From_World(kItemChromeDebris);
-			Item_Pickup_Spin_Effect(kModelAnimationChromeDebris, 426, 316);
-			I_Sez("JM: Chrome...is that what that is?");
-			Actor_Says(kActorMcCoy, 4505, 13);
-			ADQ_Flush();
-			ADQ_Add(kActorOfficerLeary, 30, -1);
-			ADQ_Add(kActorMcCoy, 4510, 13);
-			I_Sez("JM: It's hard to imagine that thing on either a car or a horse.");
-			I_Sez("MG: McCoy! What a witty chap...");
-			I_Sez("JM: He keeps me chuckling non-stop!\n");
-			Loop_Actor_Walk_To_Actor(kActorOfficerLeary, kActorMcCoy, 36, false, false);
+			if (_vm->_cutContent) {
+				if (!Actor_Clue_Query(kActorMcCoy, kClueCrowdInterviewB)) {
+					Actor_Says(kActorMcCoy, 8755, 15); //00-8755.AUD	A piece of chrome.
+					Actor_Says(kActorMcCoy, 8525, 13); // 00-8525.AUD	Hmph.
+					Game_Flag_Set(kFlagChromeChecked);
+				} else {
+					Actor_Face_Actor(kActorOfficerLeary, kActorMcCoy, true);
+					Actor_Says(kActorMcCoy, 8755, 15); //00-8755.AUD	A piece of chrome.
+					Loop_Actor_Walk_To_Actor(kActorOfficerLeary, kActorMcCoy, 36, false, false);
+					Actor_Says(kActorOfficerLeary, 20, 12);
+					Game_Flag_Set(kFlagRC01ChromeDebrisTaken);
+					Item_Remove_From_World(kItemChromeDebris);
+					Item_Pickup_Spin_Effect(kModelAnimationChromeDebris, 426, 316);
+					Actor_Clue_Acquire(kActorMcCoy, kClueChromeDebris, true, -1);
+					I_Sez("JM: Chrome...is that what that is?");
+					Actor_Says(kActorMcCoy, 4505, 13);
+					// Jake - Added in a line where Leary is annoyed at McCoy for him being condescending towards him.
+					if (Actor_Query_Intelligence(kActorOfficerLeary) == 40) {
+						Actor_Face_Actor(kActorOfficerLeary, kActorMcCoy, true);
+						Actor_Says(kActorOfficerLeary, 30, 14);
+						Actor_Face_Actor(kActorMcCoy, kActorOfficerLeary, true);
+						if (Player_Query_Agenda() == kPlayerAgendaSurly
+						|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+							Actor_Says(kActorMcCoy, 4510, 14); //00-4510.AUD	No, I think it's horse chrome. Bag it and tag it.
+							Actor_Says(kActorOfficerLeary, 170, 13); //23-0170.AUD	You ain't talking to some flunky, McCoy.
+							Actor_Modify_Friendliness_To_Other(kActorOfficerLeary, kActorMcCoy, -2);
+						} else {
+							Actor_Says(kActorMcCoy, 1025, 13);
+							Delay (500);
+							Actor_Says(kActorMcCoy, 5310, 11); //00-5310.AUD	You spot anything you think I ought to know about, tell me.
+						}
+					}
+					if (!Actor_Clue_Query(kActorMcCoy, kCluePaintTransfer)) {
+						Delay(1000);
+						Actor_Face_Object(kActorMcCoy, "HYDRANT02", true);
+						Delay(1000);
+						Actor_Says(kActorMcCoy, 8525, 13); // 00-8525.AUD	Hmph.
+						Loop_Actor_Walk_To_XYZ(kActorMcCoy, -121.45f, 0.32f, 158.04f, 0, false, false, false);
+						Actor_Face_Object(kActorMcCoy, "HYDRANT02", true);
+						Actor_Voice_Over(1880, kActorVoiceOver);
+						Actor_Voice_Over(1890, kActorVoiceOver);
+						I_Sez("JM: That McCoy--he's one funny guy! Jet-black fire truck, hehehehe...");
+						Actor_Clue_Acquire(kActorMcCoy, kCluePaintTransfer, true, -1);
+					}
+					Delay(1000);
+					ADQ_Add(kActorDispatcher, 70, kAnimationModeTalk); //38-0070.AUD	BR-61661, report to precinct Headquarters. Code 3, repeat, code 3.
+				}
+			} else {
+				Actor_Says(kActorOfficerLeary, 20, 12);
+				Game_Flag_Set(kFlagRC01ChromeDebrisTaken);
+				Item_Remove_From_World(kItemChromeDebris);
+				Item_Pickup_Spin_Effect(kModelAnimationChromeDebris, 426, 316);
+				I_Sez("JM: Chrome...is that what that is?");
+				Actor_Says(kActorMcCoy, 4505, 13);
+				ADQ_Flush();
+				ADQ_Add(kActorOfficerLeary, 30, -1);
+				ADQ_Add(kActorMcCoy, 4510, 13);
+				I_Sez("JM: It's hard to imagine that thing on either a car or a horse.");
+				I_Sez("MG: McCoy! What a witty chap...");
+				I_Sez("JM: He keeps me chuckling non-stop!\n");
+				Loop_Actor_Walk_To_Actor(kActorOfficerLeary, kActorMcCoy, 36, false, false);
+			}
 		}
 #if BLADERUNNER_ORIGINAL_BUGS
 #else
@@ -465,8 +735,17 @@ bool SceneScriptRC01::ClickedOnExit(int exitId) {
 		bool walkToRC02ExitResult = Loop_Actor_Walk_To_XYZ(kActorMcCoy, -170.38f, 5.55f, 35.00f, 12, true, false, false);
 #endif // BLADERUNNER_ORIGINAL_BUGS
 		if (!walkToRC02ExitResult) {
-			if (Game_Flag_Query(kFlagRC02RunciterTalkWithGun)) {
-				Actor_Says(kActorMcCoy, 8522, 14); // Locked
+			if (Game_Flag_Query(kFlagRC02RunciterTalkWithGun)
+			|| Game_Flag_Query(kFlagRunciterArrested)
+			|| Actor_Query_Goal_Number(kActorRunciter) >= kGoalRunciterDead
+			|| Actor_Clue_Query(kActorMcCoy, kClueCrystalRetiredRunciter1)
+			|| Actor_Clue_Query(kActorMcCoy, kClueMcCoyKilledRunciter1)
+			|| Actor_Clue_Query(kActorMcCoy, kClueCandyWrapper)) {
+				if (!_vm->_cutContent) {
+					Actor_Says(kActorMcCoy, 8522, 14); // Locked
+				} else {
+					Actor_Says(kActorMcCoy, 7815, 13); //00-7815.AUD	No.
+				}
 			} else {
 				switch (Global_Variable_Query(kVariableChapter)) {
 				case 1:
@@ -499,11 +778,62 @@ bool SceneScriptRC01::ClickedOnExit(int exitId) {
 			if ( Game_Flag_Query(kFlagDNARowAvailable)
 			 && !Game_Flag_Query(kFlagDNARowAvailableTalk)
 			) {
-				Actor_Voice_Over(4310, kActorVoiceOver);
-				Actor_Voice_Over(4320, kActorVoiceOver);
-				Actor_Voice_Over(4330, kActorVoiceOver);
-				Actor_Voice_Over(4340, kActorVoiceOver);
+				if (_vm->_cutContent) {
+					if (Actor_Clue_Query(kActorMcCoy, kClueWeaponsCache)
+					&& (Actor_Clue_Query(kActorMcCoy, kClueDetonatorWire)
+					|| Actor_Clue_Query(kActorMcCoy, kCluePoliceWeaponUsed)
+					|| Actor_Clue_Query(kActorMcCoy, kCluePlasticExplosive))) {
+						Actor_Voice_Over(3480, kActorVoiceOver); //99-3480.AUD	Yeah, what a difference a day makes.
+						Delay(1000);
+						Actor_Voice_Over(3510, kActorVoiceOver); //99-3510.AUD	The picture was still a little blurry.
+					} else if (Game_Flag_Query(kFlagDragonflyEarringTaken)) {
+						Actor_Voice_Over(3480, kActorVoiceOver); //99-3480.AUD	Yeah, what a difference a day makes.
+						Delay(1000);
+						Actor_Voice_Over(3510, kActorVoiceOver); //99-3510.AUD	The picture was still a little blurry.
+					} else {
+						Actor_Voice_Over(4310, kActorVoiceOver); // 99-4310.AUD	I was fresh out of leads.
+					}
+				} else {
+					Actor_Voice_Over(4310, kActorVoiceOver); // 99-4310.AUD	I was fresh out of leads.
+				}
+				if (_vm->_cutContent) {
+					if (!Actor_Clue_Query(kActorMcCoy, kClueWeaponsCache)
+					&& !Actor_Clue_Query(kActorMcCoy, kClueBobShotInSelfDefense)
+					&& !Game_Flag_Query(kFlagMcCoyShotIzo)
+					&& !Game_Flag_Query(kFlagDragonflyEarringTaken)) {
+						Actor_Voice_Over(4320, kActorVoiceOver); //99-4320.AUD	Poking around Hawker's Circle had been a waste of time.
+					}
+				} else {
+					Actor_Voice_Over(4320, kActorVoiceOver); //99-4320.AUD	Poking around Hawker's Circle had been a waste of time.
+				}
+				if (_vm->_cutContent) {
+					if (!Actor_Clue_Query(kActorMcCoy, kClueWeaponsCache)
+					&& !Game_Flag_Query(kFlagDragonflyEarringTaken)) {
+						Actor_Voice_Over(4330, kActorVoiceOver); //99-4330.AUD	I had nothing to connect this Izo character to the Eisenduller murder.
+					} else if (Actor_Clue_Query(kActorMcCoy, kClueWeaponsCache)
+					&& (!Actor_Clue_Query(kActorMcCoy, kClueDetonatorWire)
+					&& !Actor_Clue_Query(kActorMcCoy, kCluePoliceWeaponUsed)
+					&& !Actor_Clue_Query(kActorMcCoy, kCluePlasticExplosive))) {
+						Actor_Voice_Over(4330, kActorVoiceOver); //99-4330.AUD	I had nothing to connect this Izo character to the Eisenduller murder.
+					}
+				} else {
+					Actor_Voice_Over(4330, kActorVoiceOver);
+				}
+				Actor_Voice_Over(4340, kActorVoiceOver); //99-4340.AUD	But if the Replicants had done in one Tyrell scientist, maybe they'd go after another.
 				Actor_Voice_Over(4350, kActorVoiceOver);
+				if (_vm->_cutContent) {
+					if (Player_Query_Agenda() == kPlayerAgendaPolite) {
+						Delay(500);
+						Actor_Says(kActorMcCoy, 170, 14); //00-0170.AUD	Damn.
+						Delay(1000);
+						Actor_Says(kActorMcCoy, 6875, 13); //00-6875.AUD	I gotta go.
+					}
+				}
+				if (_vm->_cutContent) {
+					Game_Flag_Reset(kFlagIzoGotAway);
+					Game_Flag_Reset(kFlagIzoOnTheRun);
+					Game_Flag_Reset(kFlagIzoWarnedAboutCrystal);
+				}
 				Game_Flag_Set(kFlagDNARowAvailableTalk);
 			}
 			Actor_Set_Immunity_To_Obstacles(kActorMcCoy, false);
@@ -663,6 +993,12 @@ void SceneScriptRC01::interrogateCrowd() {
 			Actor_Says(kActorMcCoy, 4500, 14);
 			I_Sez("MG: We don't want any of that abstract art oozing out onto the street.");
 			Actor_Says(kActorOfficerLeary, 10, 14);
+			if (_vm->_cutContent) {
+				Actor_Clue_Acquire(kActorOfficerLeary, kClueCrowdInterviewA, true, -1);
+				if (Game_Flag_Query(kFlagGordoIsReplicant)) {
+					Actor_Clue_Acquire(kActorOfficerLeary, kClueCrowdInterviewB, true, -1);
+				}
+			}
 			Actor_Set_Goal_Number(kActorOfficerLeary, kGoalOfficerLearyRC01WalkToCrowd);
 		}
 	}
@@ -704,6 +1040,9 @@ void SceneScriptRC01::ActorChangedGoal(int actorId, int newGoal, int oldGoal, bo
 }
 
 void SceneScriptRC01::PlayerWalkedIn() {
+	if (_vm->_cutContent) {
+		Music_Stop(1u);
+	}
 	if (Game_Flag_Query(kFlagSpinnerAtRC01)
 	    && !Game_Flag_Query(kFlagRC02toRC01)
 	    && !Game_Flag_Query(kFlagRC03toRC01)
@@ -724,12 +1063,39 @@ void SceneScriptRC01::PlayerWalkedIn() {
 		Player_Gains_Control();
 		Game_Flag_Reset(kFlagRC02toRC01);
 
-		if ( Game_Flag_Query(kFlagRC02Entered)
-		 && !Game_Flag_Query(kFlagRC02Left)
-		) {
-			Actor_Voice_Over(1910, kActorVoiceOver);
-			Actor_Voice_Over(1920, kActorVoiceOver);
-			Actor_Voice_Over(1930, kActorVoiceOver);
+		// Jake - Added in some code so McCoy will only come to the conclusion that the suspects motive is vengeance if he learned
+		// from Runciter that nothing was stolen. Also added in a line where McCoy reflects on the massacre that he saw in the shop. The line seems to be in the past
+		// so it makes sense to put it here. It will only be said however if McCoy didn't ask Runciter about the suspects motives.
+		// The flag RunciterTalkMotives will be the trigger for this and has been added in the game constants sheet.
+		// The trigger for RunciterTalkMotives will be placed in RC02 and will be set at the end of the conversation where McCoy
+		// asks Runciter about the suspects motives.
+		if (Game_Flag_Query(kFlagRC02Entered) && !Game_Flag_Query(kFlagRC02Left)) {
+			if (_vm->_cutContent) {
+				if (Game_Flag_Query(kFlagRunciterTalkMotives)) {
+					Actor_Voice_Over(1910, kActorVoiceOver); //99-1910.AUD	It didn't add up. Animal murders, the lack of any theft.
+					Actor_Voice_Over(1920, kActorVoiceOver); //99-1920.AUD	The small animals alone were worth a good chunk of change on the street.
+					Actor_Voice_Over(1930, kActorVoiceOver); //99-1930.AUD	It seemed more like an act of vengeance.
+					Delay(1000);
+				}
+				Actor_Voice_Over(1940, kActorVoiceOver); //99-1940.AUD	I'd never seen so many authentic animals under the same roof. It was beautiful... and horrendous.
+				// Note: Quote 1950 is *boop* in ENG version
+				//       However it is voiced in FRA, DEU, ESP and ITA versions
+				//       In ESP and FRA this quote roughly translates to:
+				//       "Seeing them slaughtered was worse than any of my nightmares."
+				//       In DEU and ITA it seems to be the second (missing) half of the previous quote (1940)
+				//       and it is required for those.
+				if (_vm->_language == Common::FR_FRA
+					|| _vm->_language == Common::DE_DEU
+					|| _vm->_language == Common::ES_ESP
+					|| _vm->_language == Common::IT_ITA
+				) {
+					Actor_Voice_Over(1950, kActorVoiceOver);
+				}
+			} else {
+				Actor_Voice_Over(1910, kActorVoiceOver);
+				Actor_Voice_Over(1920, kActorVoiceOver);
+				Actor_Voice_Over(1930, kActorVoiceOver);
+			}
 			Game_Flag_Set(kFlagRC02Left);
 		}
 		//return true;
