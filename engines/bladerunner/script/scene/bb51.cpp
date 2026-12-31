@@ -25,7 +25,6 @@ namespace BladeRunner {
 
 void SceneScriptBB51::InitializeScene() {
 	Setup_Scene_Information(101.0f, 0.0f, -25.0f, 152);
-	Game_Flag_Reset(kFlagBB06toBB51);
 
 	Scene_Exit_Add_2D_Exit(0, 615,   0, 639, 479, 1);
 	Scene_Exit_Add_2D_Exit(1,   0, 323, 241, 479, 2);
@@ -72,11 +71,22 @@ bool SceneScriptBB51::ClickedOn3DObject(const char *objectName, bool a2) {
 #else
 		// acquire chess clue
 		if (!Actor_Clue_Query(kActorMcCoy, kClueChessTable)) {
-			Actor_Clue_Acquire(kActorMcCoy, kClueChessTable, true, -1);
+			if (_vm->_cutContent) {
+				Game_Flag_Set(kFlagChessTableChecked);
+			} else {
+				Actor_Clue_Acquire(kActorMcCoy, kClueChessTable, true, -1);
+			}
 		}
 #endif // BLADERUNNER_ORIGINAL_BUGS
 		Actor_Face_Object(kActorMcCoy, "V2CHESSTBL01", true);
-		Actor_Voice_Over(80, kActorVoiceOver);
+		if (_vm->_cutContent) {
+			if (Player_Query_Agenda() == kPlayerAgendaSurly
+			|| Player_Query_Agenda() == kPlayerAgendaErratic) {
+				Actor_Voice_Over(80, kActorVoiceOver);
+			}
+		} else {
+			Actor_Voice_Over(80, kActorVoiceOver);
+		}
 		Actor_Voice_Over(90, kActorVoiceOver);
 	}
 
@@ -84,7 +94,14 @@ bool SceneScriptBB51::ClickedOn3DObject(const char *objectName, bool a2) {
 		Actor_Face_Object(kActorMcCoy, "TOP02", true);
 		Actor_Voice_Over(100, kActorVoiceOver);
 		Actor_Voice_Over(110, kActorVoiceOver);
-		Actor_Voice_Over(120, kActorVoiceOver);
+		if (_vm->_cutContent) {
+			if (Player_Query_Agenda() != kPlayerAgendaSurly
+			&& Player_Query_Agenda() != kPlayerAgendaErratic) {
+				Actor_Voice_Over(120, kActorVoiceOver); //99-0120.AUD	It was like liquid sunshine. Damn tasty.
+			}
+		} else {
+			Actor_Voice_Over(120, kActorVoiceOver);
+		}
 	}
 	return false;
 }

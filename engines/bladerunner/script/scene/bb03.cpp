@@ -106,25 +106,77 @@ bool SceneScriptBB03::ClickedOnExit(int exitId) {
 	}
 
 	if (exitId == 2) {
+		// Added in dialogue where McCoy makes a comment on Sebastians door which has been busted open.
 		if (!Loop_Actor_Walk_To_XYZ(kActorMcCoy, 204.0f, 60.16f, -164.0f, 0, true, false, false)) {
-			if (Global_Variable_Query(kVariableChapter) < 4) {
-				if (Actor_Query_Goal_Number(kActorSebastian) == 200) {
-					Actor_Says(kActorSebastian, 70, kAnimationModeTalk);
-					Actor_Says(kActorMcCoy, 7010, 13);
-					Actor_Says(kActorSebastian, 80, kAnimationModeTalk);
-					Actor_Says(kActorMcCoy, 7015, 12);
-					Actor_Says(kActorSebastian, 90, kAnimationModeTalk);
-					Actor_Says(kActorMcCoy, 7020, 14);
-					Actor_Says(kActorSebastian, 100, kAnimationModeTalk);
-					Actor_Says(kActorMcCoy, 7025, 15);
-					Actor_Says(kActorSebastian, 110, kAnimationModeTalk);
-					Actor_Set_Targetable(kActorBryant, false);
-					Actor_Set_Targetable(kActorGeneralDoll, false);
+			if (_vm->_cutContent) {
+				if (!Game_Flag_Query(kFlagBB05Visited)) {
+					Actor_Voice_Over(1870, kActorVoiceOver); //99-1870.AUD	Whoever did it showed some serious strength. They busted the lock clean off.
+					Actor_Clue_Acquire(kActorMcCoy, kClueDoorForced2, true, -1);
+					Delay(1000);
+					Game_Flag_Set(kFlagBB05Visited);
+					Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
+					Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+					Game_Flag_Set(kFlagBB03toBB05);
+					Set_Enter(kSetBB05, kSceneBB05);
+				} else if (Actor_Clue_Query(kActorSebastian, kClueMcCoyIsABladeRunner)) {
+					Actor_Says(kActorMcCoy, 6985, 16); //00-6985.AUD	Got the straight scoop for me or what?
+					Actor_Says(kActorSebastian, 610, 14); //56-0610.AUD	I think you should leave now, Mr. McCoy.
+				} else if (Actor_Query_Goal_Number(kActorSebastian) != 200) {
+					Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
+					Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+					Game_Flag_Set(kFlagBB03toBB05);
+					Set_Enter(kSetBB05, kSceneBB05);
 				}
-				Game_Flag_Set(kFlagBB03toBB05);
+			} else {
 				Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
 				Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+				Game_Flag_Set(kFlagBB03toBB05);
 				Set_Enter(kSetBB05, kSceneBB05);
+			}
+		}
+		if (Global_Variable_Query(kVariableChapter) < 4) {
+			if (Actor_Query_Goal_Number(kActorSebastian) == 200) {
+				Actor_Says(kActorSebastian, 70, kAnimationModeTalk);
+				Actor_Says(kActorMcCoy, 7010, 13);
+				Actor_Says(kActorSebastian, 80, kAnimationModeTalk);
+				if (_vm->_cutContent) {
+					Actor_Says(kActorMcCoy, 7015, 23);
+				} else {
+					Actor_Says(kActorMcCoy, 7015, 12);
+				}
+				Actor_Says(kActorSebastian, 90, kAnimationModeTalk);
+				Actor_Says(kActorMcCoy, 7020, 14);
+				Actor_Says(kActorSebastian, 100, kAnimationModeTalk); //56-0100.AUD	Well, everything's all right now. I'm pretty sure I can handle it.
+				if (_vm->_cutContent) {
+					if (Player_Query_Agenda() != kPlayerAgendaSurly
+					&& Player_Query_Agenda() != kPlayerAgendaErratic) {
+						Actor_Says(kActorMcCoy, 7025, 15); //00-7025.AUD	You may think you can but believe me you can't. Better if I check it out.
+					} else {
+						Player_Set_Combat_Mode(true);
+						Actor_Says(kActorSebastian, 680, 12); //56-0680.AUD	Hey, you don't need to do that.
+						Delay(500);
+						Actor_Says(kActorSebastian, 700, 15); //56-0700.AUD	Please! You don't have to pull your gun in here.
+						Actor_Says_With_Pause(kActorMcCoy, 7265, 0.0f, -1); //00-7265.AUD	Think real hard JF. You got anything here that someone would want?
+						Actor_Says(kActorSebastian, 690, 16);//56-0690.AUD	There's nothing in here. People don't even like to come inside my building.
+						Actor_Says(kActorMcCoy, 8519, -1);//00-8519.AUD	What do you say we dish each other the straight goods.
+						Actor_Modify_Friendliness_To_Other(kActorSebastian, kActorMcCoy, -2);
+						Delay(2000);
+						Player_Set_Combat_Mode(false);
+					}
+				} else {
+					Actor_Says(kActorMcCoy, 7025, 15); //00-7025.AUD	You may think you can but believe me you can't. Better if I check it out.
+				}
+				Actor_Says(kActorSebastian, 110, kAnimationModeTalk); //56-0110.AUD	Well, if you insist...
+				Actor_Set_Targetable(kActorBryant, false);
+				Actor_Set_Targetable(kActorGeneralDoll, false);
+				Ambient_Sounds_Remove_All_Non_Looping_Sounds(true);
+				Ambient_Sounds_Remove_All_Looping_Sounds(1u);
+				Game_Flag_Set(kFlagBB03toBB05);
+				Set_Enter(kSetBB05, kSceneBB05);
+			}
+		} else {
+			if (_vm->_cutContent) {
+				Actor_Says(kActorMcCoy, 7815, 13); //00-7815.AUD	No.
 			} else {
 				Actor_Says(kActorMcCoy, 8522, kAnimationModeTalk);
 			}
